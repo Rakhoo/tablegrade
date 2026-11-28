@@ -21,7 +21,7 @@ func TestAdmin(t *testing.T) {
 	}
 	ctx := context.Background()
 	u, _ := db.CreateUser(ctx)
-	_ = db.SetContact(ctx, u.ID, "Anna@example.org", "Empfohlen\tvon Frau M.")
+	_ = db.SetContact(ctx, u.ID, "Anna@example.org", "Recommended\tby a colleague")
 	_ = db.Close()
 
 	run := func(args ...string) string {
@@ -32,7 +32,7 @@ func TestAdmin(t *testing.T) {
 		}
 		return out.String()
 	}
-	if got := run("pending"); !strings.Contains(got, "wartet") || !strings.Contains(got, "Empfohlen von Frau M.") {
+	if got := run("pending"); !strings.Contains(got, "pending") || !strings.Contains(got, "Recommended by a colleague") {
 		t.Errorf("pending:\n%s", got)
 	}
 	if got := run("approve", "anna@example.org"); !strings.Contains(got, "Anna@example.org") {
@@ -49,18 +49,18 @@ func TestAdmin(t *testing.T) {
 		t.Error("unknown account accepted")
 	}
 
-	// Delete: without --ja only a preview, with it the account and its photos are gone.
+	// Delete: without --yes only a preview, with it the account and its photos are gone.
 	photos := filepath.Join(dir, blob.DirName, u.ID)
 	if err := os.MkdirAll(photos, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if got := run("delete", u.ID); !strings.Contains(got, "--ja") {
+	if got := run("delete", u.ID); !strings.Contains(got, "--yes") {
 		t.Errorf("preview: %s", got)
 	}
 	if got := run("list"); !strings.Contains(got, u.ID) {
 		t.Error("preview deleted the account")
 	}
-	run("delete", u.ID, "--ja")
+	run("delete", u.ID, "--yes")
 	if got := run("list"); strings.Contains(got, u.ID) {
 		t.Errorf("account still listed:\n%s", got)
 	}

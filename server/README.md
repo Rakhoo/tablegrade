@@ -175,7 +175,7 @@ docker compose exec server /notenfeder-server admin approve <id|mail>  # approve
 docker compose exec server /notenfeder-server admin revoke <id|mail>   # take back
 docker compose exec server /notenfeder-server admin emails             # addresses for mailings
 docker compose exec server /notenfeder-server admin delete <id|mail>   # preview: which account
-docker compose exec server /notenfeder-server admin delete <id> --ja   # delete account, data and photos
+docker compose exec server /notenfeder-server admin delete <id> --yes   # delete account, data and photos
 ```
 
 The server sends no mails. After `approve`, notify the person yourself. For mailings about

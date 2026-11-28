@@ -27,7 +27,7 @@ func TestApprovalAndContact(t *testing.T) {
 	put := func(body string) int {
 		return e.do(http.MethodPut, "/api/v1/account/contact", s.SessionToken, body, nil).Code
 	}
-	if code := put(`{"email":" anna@example.org ","note":"Empfohlen von Frau M."}`); code != http.StatusNoContent {
+	if code := put(`{"email":" anna@example.org ","note":"Recommended by a colleague"}`); code != http.StatusNoContent {
 		t.Fatalf("contact: %d", code)
 	}
 	for _, body := range []string{
@@ -44,7 +44,7 @@ func TestApprovalAndContact(t *testing.T) {
 		t.Fatal(err)
 	}
 	e.do(http.MethodGet, "/api/v1/auth/session", s.SessionToken, "", &info)
-	if !info.Approved || *info.ContactEmail != "anna@example.org" || *info.AccessNote != "Empfohlen von Frau M." {
+	if !info.Approved || *info.ContactEmail != "anna@example.org" || *info.AccessNote != "Recommended by a colleague" {
 		t.Errorf("approved account: %+v", info)
 	}
 	if rec := e.do(http.MethodGet, "/api/v1/keys", s.SessionToken, "", nil); rec.Code != http.StatusOK {

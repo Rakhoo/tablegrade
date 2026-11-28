@@ -115,8 +115,8 @@ func testUsers(t *testing.T, s store.Store, clock *Clock) {
 		t.Errorf("new user = %+v", u)
 	}
 	check(t, s.SetApproved(ctx, u.ID, 42))
-	check(t, s.SetContact(ctx, u.ID, "a@example.org", "Empfohlen"))
-	if got := must(s.GetUser(ctx, u.ID)); got.ApprovedAt != 42 || got.ContactEmail != "a@example.org" || got.AccessNote != "Empfohlen" {
+	check(t, s.SetContact(ctx, u.ID, "a@example.org", "Recommended"))
+	if got := must(s.GetUser(ctx, u.ID)); got.ApprovedAt != 42 || got.ContactEmail != "a@example.org" || got.AccessNote != "Recommended" {
 		t.Errorf("after approval = %+v", got)
 	}
 	wantErr(t, s.SetApproved(ctx, "missing", 1), store.ErrNotFound)

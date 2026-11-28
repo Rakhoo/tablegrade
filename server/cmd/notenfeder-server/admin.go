@@ -18,14 +18,14 @@ import (
 )
 
 // adminUsage lists the operator commands; they run next to the server via docker compose exec.
-const adminUsage = `Befehle:
-  admin list              alle Konten (Status, E-Mail, Begründung)
-  admin pending           nur Konten, die auf Freischaltung warten
-  admin approve <id|mail> Konto freischalten
-  admin revoke <id|mail>  Freischaltung zurücknehmen
-  admin emails            Kontakt-Adressen freigeschalteter Konten, für Rundmails (BCC)
-  admin delete <id|mail> --ja
-                          Konto mit allen Daten und Fotos löschen (ohne --ja nur Vorschau)`
+const adminUsage = `Commands:
+  admin list              all accounts (status, email, reason)
+  admin pending           only accounts waiting for approval
+  admin approve <id|mail> approve an account
+  admin revoke <id|mail>  take back the approval
+  admin emails            contact addresses of approved accounts, for mailings (BCC)
+  admin delete <id|mail> --yes
+                          delete an account with all data and photos (without --yes: preview)`
 
 // admin runs one operator command on the database of DATA_DIR.
 func admin(args []string, out io.Writer) error {
@@ -71,15 +71,15 @@ func admin(args []string, out io.Writer) error {
 			return err
 		}
 		// Mails are sent by hand, so the command reminds of it.
-		fmt.Fprintf(out, "Freigeschaltet. Benachrichtigung an: %s\n", orDash(u.ContactEmail))
+		fmt.Fprintf(out, "Approved. Notify: %s\n", orDash(u.ContactEmail))
 	case args[0] == "delete" && (len(args) == 2 || len(args) == 3):
 		u, err := findUser(users, args[1])
 		if err != nil {
 			return err
 		}
 		// A typo in the id must not delete an account, so the command first only names it
-		if len(args) == 2 || args[2] != "--ja" {
-			fmt.Fprintf(out, "Löscht Konto %s (%s) mit allen Daten und Fotos. Zum Ausführen: admin delete %s --ja\n",
+		if len(args) == 2 || args[2] != "--yes" {
+			fmt.Fprintf(out, "Deletes account %s (%s) with all data and photos. To run: admin delete %s --yes\n",
 				orDash(u.ContactEmail), u.ID, u.ID)
 			return nil
 		}
@@ -96,9 +96,9 @@ func deleteUser(ctx context.Context, db *sqlite.DB, dataDir string, u store.User
 		return err
 	}
 	if err := blob.NewFS(filepath.Join(dataDir, blob.DirName)).DeleteUser(ctx, u.ID); err != nil {
-		return fmt.Errorf("konto gelöscht, Fotos nicht: %w", err)
+		return fmt.Errorf("account deleted, photos not: %w", err)
 	}
-	fmt.Fprintf(out, "Gelöscht: %s (%s). In den Sicherungen bleibt es höchstens 7 Tage, im Papierkorb des Cloud-Speichers bis zu 30 weitere.\n",
+	fmt.Fprintf(out, "Deleted: %s (%s). The backups keep it for at most 7 days, the trash of the cloud storage for up to 30 more.\n",
 		orDash(u.ContactEmail), u.ID)
 	return nil
 }
@@ -110,11 +110,11 @@ func findUser(users []store.User, key string) (store.User, error) {
 	})
 	switch len(found) {
 	case 0:
-		return store.User{}, fmt.Errorf("kein Konto für %q", key)
+		return store.User{}, fmt.Errorf("no account for %q", key)
 	case 1:
 		return found[0], nil
 	default:
-		return store.User{}, fmt.Errorf("%q passt zu %d Konten, bitte die id nehmen", key, len(found))
+		return store.User{}, fmt.Errorf("%q matches %d accounts, use the id", key, len(found))
 	}
 }
 
@@ -132,11 +132,11 @@ func filterUsers(users []store.User, keep func(store.User) bool) []store.User {
 // printUsers writes one line per account, aligned in columns.
 func printUsers(out io.Writer, users []store.User) {
 	w := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(w, "STATUS\tANGELEGT\tE-MAIL\tBEGRÜNDUNG\tID")
+	fmt.Fprintln(w, "STATUS\tCREATED\tEMAIL\tREASON\tID")
 	for _, u := range users {
-		status := "frei"
+		status := "approved"
 		if u.ApprovedAt == 0 {
-			status = "wartet"
+			status = "pending"
 		}
 		created := time.UnixMilli(u.CreatedAt).Format("2006-01-02")
 		// Tabs and line breaks in the note would break the columns.

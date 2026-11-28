@@ -138,7 +138,7 @@ export async function loadHolidays(
     await storeHolidays(entries, settings.federalState, years);
     return entries;
   } catch (error) {
-    console.warn("Ferien konnten nicht geladen werden", error);
+    console.warn("Holidays could not be loaded", error);
     return getHolidays();
   }
 }
