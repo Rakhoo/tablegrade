@@ -14,7 +14,7 @@ and photos. It never sees plaintext.
 | `internal/oidc/` | Microsoft and Google: code exchange, ID token check; `oidctest/` is a test provider |
 | `internal/ratelimit/` | Rate limits per IP or account (token bucket in memory) |
 | `internal/store/` | Store interface (data model, errors) |
-| `internal/store/sqlite/` | SQLite implementation: WAL, one write connection, append-only migrations |
+| `internal/store/sqlite/` | SQLite implementation: WAL, one write connection, baseline (version 2) plus append-only migrations |
 | `internal/store/storetest/` | Shared tests for every store implementation (later also Postgres) |
 | `internal/hub/` | WebSocket notifications per account (interface, in-memory implementation) |
 | `internal/blob/` | Encrypted photos as files (`DATA_DIR/blobs/<userId>/<blobId>`), interface for S3 later |

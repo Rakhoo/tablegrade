@@ -1,7 +1,8 @@
 import { Button, Step, StepContent, StepLabel, Stepper } from "@mui/material";
 import type { ReactNode } from "react";
 import type { SyncView } from "../../lib/syncView";
-import { disableSync } from "../../sync";
+import { logout } from "../../sync";
+import { BackupImport } from "./BackupImport";
 import { SyncErrorAlert } from "./SyncErrorAlert";
 import { SyncPending } from "./SyncPending";
 import { SyncRecoveryKey } from "./SyncRecoveryKey";
@@ -49,24 +50,28 @@ const KEY_LABELS: Partial<Record<SetupView, string>> = {
 type SyncSetupWizardProps = {
   /** Current step of the setup. */
   view: SetupView;
-  /** Called once the new recovery key was saved and checked. */
-  onKeyDone: () => void;
 };
+
+/** Nothing to do after the key check: the upload moves the setup on by itself. */
+const NOTHING = () => {};
 
 /**
  * The setup of sync as a list of required steps: done steps are checked, only the current one
  * is open. Sync starts only after the last step, so nothing looks finished before.
  */
-export function SyncSetupWizard({ view, onKeyDone }: SyncSetupWizardProps) {
+export function SyncSetupWizard({ view }: SyncSetupWizardProps) {
   const active = STEPS.findIndex((step) => step.views.includes(view));
   const content: Record<SetupView, ReactNode> = {
     setup: <SyncSignIn />,
     pending: <SyncPending />,
     createKey: (
-      <SyncRecoveryKey
-        intro="Das Konto ist angelegt. Jetzt den Wiederherstellungsschlüssel erstellen und sicher aufbewahren."
-        onDone={onKeyDone}
-      />
+      <>
+        <BackupImport />
+        <SyncRecoveryKey
+          intro="Das Konto ist angelegt. Jetzt den Wiederherstellungsschlüssel erstellen und sicher aufbewahren."
+          onDone={NOTHING}
+        />
+      </>
     ),
     missingKey: <SyncUnlock />,
     replace: <SyncReplaceCheck />,
@@ -95,13 +100,20 @@ export function SyncSetupWizard({ view, onKeyDone }: SyncSetupWizardProps) {
           </Step>
         ))}
       </Stepper>
-      <CancelSetup />
+      {SIGNED_IN_STEPS.includes(view) && <SignOut />}
     </>
   );
 }
 
-/** Ends an unfinished setup; sync is then off again. */
-function CancelSetup() {
+/** Steps after the sign-in that offer signing out; the consent step has its own button. */
+const SIGNED_IN_STEPS: readonly SetupView[] = [
+  "pending",
+  "createKey",
+  "missingKey",
+];
+
+/** Signs out during the setup, e.g. to take another account; the app stays locked. */
+function SignOut() {
   const { busy, error, run } = useSyncAction();
   return (
     <>
@@ -109,10 +121,10 @@ function CancelSetup() {
       <div>
         <Button
           disabled={busy}
-          onClick={() => run(disableSync)}
-          data-help="Bricht die Einrichtung ab; die Daten bleiben nur auf diesem Gerät."
+          onClick={() => run(logout)}
+          data-help="Meldet dieses Gerät ab, z. B. um ein anderes Konto zu nehmen. Die App bleibt gesperrt, bis die Einrichtung fertig ist."
         >
-          Einrichtung abbrechen
+          Abmelden
         </Button>
       </div>
     </>

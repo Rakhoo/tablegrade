@@ -177,21 +177,32 @@ async function keyForRecovery(store: DeviceStore, wraps: KeyWrap[]) {
 }
 
 /**
- * Creates a new recovery key, uploads its wrap and then deletes older recovery wraps (the
- * server keeps at least one). Returns the text to show once.
+ * Creates a new recovery key without uploading it yet. `save` uploads its wrap and then deletes
+ * older recovery wraps (the server keeps at least one), so the old key stays valid until the
+ * user has kept the new one.
  */
-export async function replaceRecoveryKey({
-  api,
-  store,
-}: KeyringContext): Promise<string> {
+export async function prepareRecoveryKey({ api, store }: KeyringContext) {
   const wraps = await api.listKeys();
   const { userId, key } = await keyForRecovery(store, wraps);
   const bytes = generateRecoveryBytes();
   const wrap = await newWrap(key, await recoveryKek(bytes), "recovery", userId);
-  const old = wraps.filter((item) => item.kind == "recovery");
-  await api.putKey(wrap);
-  for (const item of old) await api.deleteKey(item.id);
-  return formatRecoveryKey(bytes);
+  return {
+    text: await formatRecoveryKey(bytes),
+    save: async () => {
+      await api.putKey(wrap);
+      for (const item of wraps)
+        if (item.kind == "recovery") await api.deleteKey(item.id);
+    },
+  };
+}
+
+/** Creates and uploads a new recovery key at once; returns the text to show. */
+export async function replaceRecoveryKey(
+  context: KeyringContext,
+): Promise<string> {
+  const prepared = await prepareRecoveryKey(context);
+  await prepared.save();
+  return prepared.text;
 }
 
 /** Uploads a wrap for a passkey with PRF, so it can unlock other devices. */

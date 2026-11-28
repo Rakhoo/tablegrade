@@ -12,10 +12,13 @@ import { Outlet, useLoaderData, useNavigation } from "react-router";
 import { LoadingFeather } from "./components/brand/LoadingFeather";
 import { LockScreen } from "./components/LockScreen";
 import { StorageErrorPage } from "./features/errors/StorageErrorPage";
-import { SyncNoticeBanner } from "./components/SyncNoticeBanner";
 import { UpdateBanner } from "./components/UpdateBanner";
 import { useAppTheme } from "./hooks/useAppTheme";
 import { useSyncEngine } from "./hooks/useSyncEngine";
+import { useSyncStatus } from "./hooks/useSyncStatus";
+import { SyncLockScreen } from "./features/settings/SyncLockScreen";
+import { getSyncView } from "./lib/syncView";
+import { SYNC_AVAILABLE } from "./sync";
 import { PIN_LOCK_ENABLED } from "./lib/pin";
 import type { RootLoaderData } from "./rootLoader";
 import "./App.css";
@@ -23,13 +26,19 @@ import "./App.css";
 /** Time in the background after which the app asks for the PIN again. */
 const LOCK_AFTER_MS = 5 * 60 * 1000;
 
-/** Root layout providing theme, German date localization and the PIN lock to all pages. */
+/**
+ * Root layout providing theme, German date localization, the PIN lock and the required account
+ * to all pages.
+ */
 export function App() {
   const { settings, persistent } = useLoaderData<RootLoaderData>();
   const navigation = useNavigation();
   const theme = useAppTheme(settings.theme, settings.colorMode);
   const [unlocked, setUnlocked] = useState(false);
   useSyncEngine();
+  const syncView = getSyncView(useSyncStatus());
+  // An account is required: until the device syncs, the setup replaces every page
+  const syncLocked = SYNC_AVAILABLE && syncView != "active";
 
   useEffect(() => {
     let hiddenSince = 0;
@@ -58,6 +67,8 @@ export function App() {
                   pinHash={settings.pinHash}
                   onUnlock={() => setUnlocked(true)}
                 />
+              ) : syncLocked ? (
+                <SyncLockScreen />
               ) : (
                 <Outlet />
               )}
@@ -69,7 +80,6 @@ export function App() {
               </div>
             )}
             <UpdateBanner />
-            <SyncNoticeBanner />
           </LocalizationProvider>
         </ThemeProvider>
       </StyledEngineProvider>

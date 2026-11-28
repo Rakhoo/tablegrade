@@ -1,15 +1,23 @@
 package sqlite
 
-// migrations are the schema steps of the server database. PRAGMA user_version holds the number
-// of applied steps. Append only: never change a step that has been released.
-var migrations = []string{
-	`
+// baselineVersion is the schema version of baseline. Every server in use already has it, so older
+// databases are not supported.
+const baselineVersion = 2
+
+// baseline creates the schema in an empty database. Never change it once released; append a
+// migration instead.
+const baseline = `
 CREATE TABLE users (
-	id          TEXT PRIMARY KEY,
-	created_at  INTEGER NOT NULL,
-	latest_seq  INTEGER NOT NULL DEFAULT 0,
-	purged_seq  INTEGER NOT NULL DEFAULT 0,
-	link_failures INTEGER NOT NULL DEFAULT 0
+	id            TEXT PRIMARY KEY,
+	created_at    INTEGER NOT NULL,
+	latest_seq    INTEGER NOT NULL DEFAULT 0,
+	purged_seq    INTEGER NOT NULL DEFAULT 0,
+	link_failures INTEGER NOT NULL DEFAULT 0,
+	-- 0 until the operator approves the account; until then it cannot sync
+	approved_at   INTEGER NOT NULL DEFAULT 0,
+	-- contact address and reason of the access request, for approval, maintenance and billing
+	contact_email TEXT NOT NULL DEFAULT '',
+	access_note   TEXT NOT NULL DEFAULT ''
 ) STRICT;
 
 CREATE TABLE identities (
@@ -110,13 +118,8 @@ CREATE TABLE links (
 	expires_at       INTEGER NOT NULL
 ) STRICT;
 CREATE INDEX links_user ON links(user_id);
-`,
-	`
--- Approval before first use and a contact address for approval, maintenance and billing mails.
-ALTER TABLE users ADD COLUMN approved_at INTEGER NOT NULL DEFAULT 0;
-ALTER TABLE users ADD COLUMN contact_email TEXT NOT NULL DEFAULT '';
-ALTER TABLE users ADD COLUMN access_note TEXT NOT NULL DEFAULT '';
--- Accounts from before this step keep working.
-UPDATE users SET approved_at = created_at;
-`,
-}
+`
+
+// migrations are the schema steps after baseline: entry i brings the database to version
+// baselineVersion+i+1. Append only: never change a step that has been released.
+var migrations = []string{}

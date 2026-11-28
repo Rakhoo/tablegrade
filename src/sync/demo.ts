@@ -5,6 +5,7 @@ import type {
   DeviceLinkApproval,
   OidcProvider,
   PendingDeviceLink,
+  PendingRecoveryKey,
 } from "./types";
 
 /** Simulated network delay, so loading states show up in the UI. */
@@ -94,15 +95,7 @@ async function unlock() {
  */
 export const demo = {
   /** Shows the import hint at app start, so the UI for it can be checked. */
-  start: () => updateStatus({ importNotice: true }),
-  enableSync: async () => {
-    await wait();
-    updateStatus({ phase: "signedOut", importNotice: false });
-  },
-  disableSync: async () => {
-    await wait();
-    updateStatus(OFF_STATUS);
-  },
+  start: () => updateStatus({ phase: "signedOut", importNotice: true }),
   startOidcLogin: async (provider: OidcProvider, deviceName: string) => {
     console.info(`Demo: OIDC login with ${provider}`);
     await signIn(provider, deviceName);
@@ -113,11 +106,15 @@ export const demo = {
       throw new Error("Tippfehler im Schlüssel");
     await unlock();
   },
-  createRecoveryKey: async () => {
+  createRecoveryKey: async (): Promise<PendingRecoveryKey> => {
     await wait();
-    updateAccount({ hasDataKey: true, hasRecoveryKey: true });
-    if (readStatus().phase == "locked") void runProgress(100);
-    return RECOVERY_KEY;
+    return {
+      text: RECOVERY_KEY,
+      confirm: async () => {
+        updateAccount({ hasDataKey: true, hasRecoveryKey: true });
+        if (readStatus().phase == "locked") void runProgress(100);
+      },
+    };
   },
   addPasskey: async () => {
     await wait();
@@ -170,6 +167,6 @@ export const demo = {
   },
   deleteAccount: async () => {
     await wait();
-    updateStatus(OFF_STATUS);
+    updateStatus({ ...OFF_STATUS, phase: "signedOut" });
   },
 };

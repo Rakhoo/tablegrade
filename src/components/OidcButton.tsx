@@ -1,5 +1,5 @@
 import { Button } from "@mui/material";
-import type { OidcProvider } from "../../sync";
+import type { OidcProvider } from "../sync";
 
 type ProviderLogoProps = {
   provider: OidcProvider;

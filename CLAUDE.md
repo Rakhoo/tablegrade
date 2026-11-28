@@ -4,8 +4,6 @@
 
 - Repo, Cloudflare project, database file (`tablegrade.sqlite3`) and PIN salt keep the name
   "tablegrade". Do not rename them.
-- Store memories only about the developer, never about the app's user. The account email
-  belongs to the app's user. Do not use it.
 - Talk to the developer in **German**. All Markdown files, code and comments are in
   **English**. JSDoc on exported functions/components, not overloaded. All UI texts in
   **German**.
@@ -58,11 +56,13 @@ editor with student lists (also WebUntis PDF), learning names, settings with bac
 
 **Privacy is central:** All data lives on the device (SQLite in the browser). No analytics, no
 data to third-party services. Holidays come from mehr-schulferien.de (without personal data).
-Optional (in the settings, off by default): account and sync via the developer's own server
-with **end-to-end encryption**; the server only sees ciphertext, wrapped keys, HMAC ids and
-timestamps. Sign-in with passkey, Microsoft or Google; apart from these sign-ins no
-third-party services. Without an account the app works as before. The app only runs installed
-(a browser tab shows only installation instructions; `npm run dev`/local runs in a tab).
+Required: an account with sync via the developer's own server with **end-to-end
+encryption**; the server only sees ciphertext, wrapped keys, HMAC ids and timestamps, plus the
+contact email and reason of the access request. Sign-in with Microsoft or Google (passkeys only
+unlock); apart from these sign-ins no third-party services. Until the device is signed in,
+approved and has its recovery key, the app shows only the setup. The app only runs installed
+(a browser tab shows the landing page with the install steps; signing in happens in the app;
+`npm run dev`/local runs in a tab).
 
 ## Tech stack (fixed)
 
@@ -80,8 +80,9 @@ third-party services. Without an account the app works as before. The app only r
   without asking.
 - The files named in VitePWA `includeAssets` and as apple-touch-icon must exist (exception:
   `mask-icon.svg`).
-- DB: `BASELINE` in `src/db/migrations.ts` is the schema of the first release (version 20, as
-  the data on the iPad). Only append new migrations (append-only, never change existing ones).
+- DB: `BASELINE` in `src/db/migrations.ts` is the schema every device in use has (version 24).
+  Only append new migrations (append-only, never change existing ones or the baseline). The
+  server has its own baseline (version 2, `server/internal/store/sqlite/schema.go`).
 - Client–server interface: [docs/protocol.md](docs/protocol.md). Changes there affect both
   sides and the test vectors in `server/testdata/`.
 

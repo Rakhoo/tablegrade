@@ -1,19 +1,19 @@
 import { Alert, Button } from "@mui/material";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { LoadingFeather } from "../../components/brand/LoadingFeather";
 import { RefreshIcon } from "../../components/icons";
-import { SyncImportNotice } from "../../components/SyncImportNotice";
+import { SyncImportNotice } from "./SyncImportNotice";
 import { useSyncStatus } from "../../hooks/useSyncStatus";
 import { getSyncView, type SyncView } from "../../lib/syncView";
 import { reloadApp } from "../../services/pwa";
 import { SettingsSection } from "./SettingsSection";
 import { SyncActive } from "./SyncActive";
-import { SyncIntro } from "./SyncIntro";
 import { SyncSetupWizard, type SetupView } from "./SyncSetupWizard";
 import { SyncSignIn } from "./SyncSignIn";
 
 /** Short line under the card title for each view. */
 const HINTS: Record<SyncView, string> = {
-  off: "Aus. Alle Daten liegen nur auf diesem Gerät.",
+  off: "Wird geladen …",
   setup: "Einrichtung: Schritt für Schritt bis zur Synchronisierung.",
   pending: "Einrichtung: Das Konto wartet auf Freischaltung.",
   createKey: "Einrichtung: Wiederherstellungsschlüssel sichern.",
@@ -38,27 +38,24 @@ const isSetupView = (view: SyncView): view is SetupView =>
   SETUP_VIEWS.includes(view);
 
 /**
- * Account and sync settings: the explanation while sync is off, the setup wizard until the
- * device syncs, then the active sync with its settings; also an expired sign-in and a needed
- * update.
+ * Account and sync settings: the setup wizard until the device syncs, then the active sync with
+ * its settings; also an expired sign-in and a needed update. Sync is required, so the app shows
+ * this card on its own until the device syncs (`SyncLockScreen`).
  */
 export function SyncSettings() {
   const status = useSyncStatus();
-  const syncView = getSyncView(status);
-  // Creating the key ends the "createKey" view at once; keep the key on screen until it is checked
-  const [keySetup, setKeySetup] = useState(false);
-  if (syncView == "createKey" && !keySetup) setKeySetup(true);
-  const view = keySetup ? "createKey" : syncView;
+  const view = getSyncView(status);
 
   /** The views that are no setup step. */
   const content: Record<Exclude<SyncView, SetupView>, ReactNode> = {
-    off: <SyncIntro />,
+    // Only while the sync service starts
+    off: <LoadingFeather size={32} />,
     active: <SyncActive status={status} />,
     expired: (
       <>
         <Alert severity="warning">
-          Die App arbeitet auf diesem Gerät normal weiter. Neu anmelden, um
-          wieder zu synchronisieren.
+          Die Anmeldung ist abgelaufen. Bitte neu anmelden, um die App weiter zu
+          nutzen. Die Daten auf diesem Gerät bleiben erhalten.
         </Alert>
         <SyncSignIn />
       </>
@@ -72,11 +69,7 @@ export function SyncSettings() {
       help="Konto für den verschlüsselten Abgleich der Daten zwischen eigenen Geräten: einrichten, Gerät hinzufügen, Status."
     >
       {status.importNotice && <SyncImportNotice />}
-      {isSetupView(view) ? (
-        <SyncSetupWizard view={view} onKeyDone={() => setKeySetup(false)} />
-      ) : (
-        content[view]
-      )}
+      {isSetupView(view) ? <SyncSetupWizard view={view} /> : content[view]}
     </SettingsSection>
   );
 }

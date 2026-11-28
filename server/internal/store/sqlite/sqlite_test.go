@@ -49,3 +49,23 @@ func TestReopenAndBackup(t *testing.T) {
 		_ = db.Close()
 	}
 }
+
+func TestBaseline(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "db.sqlite3")
+	db, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var version int
+	if err := db.write.QueryRow("PRAGMA user_version").Scan(&version); err != nil || version != baselineVersion {
+		t.Fatalf("user_version = %d, %v", version, err)
+	}
+	// A database from before the baseline is refused instead of half migrated.
+	if _, err := db.write.Exec("PRAGMA user_version = 1"); err != nil {
+		t.Fatal(err)
+	}
+	_ = db.Close()
+	if _, err := Open(path); err == nil {
+		t.Error("database older than the baseline accepted")
+	}
+}

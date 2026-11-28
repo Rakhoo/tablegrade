@@ -1,6 +1,6 @@
 import { PROVIDER_LABELS } from "../../lib/syncView";
 import type { AccountInfo, OidcProvider } from "../../sync";
-import { ProviderLogo } from "./OidcButton";
+import { ProviderLogo } from "../../components/OidcButton";
 
 type SyncSignedInProps = {
   /** The signed-in account. */

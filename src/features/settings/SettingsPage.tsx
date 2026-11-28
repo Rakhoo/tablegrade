@@ -26,6 +26,7 @@ import { TimetableSettings } from "./TimetableSettings";
 import { TraitSettings } from "./TraitSettings";
 import { paths } from "../../lib/paths";
 import { AttentionDot } from "../../components/AttentionDot";
+import { LegalLinks } from "../../components/legal/LegalLinks";
 import { useAttention } from "../../hooks/useAttention";
 import { worstTone } from "../../lib/attention";
 import { useCompact } from "../../hooks/useCompact";
@@ -241,6 +242,7 @@ export function SettingsPage() {
           )}
           <main className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto pb-4">
             {cards[tab]}
+            <LegalLinks className="pt-2" />
           </main>
         </>
       )}

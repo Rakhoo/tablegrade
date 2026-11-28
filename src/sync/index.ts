@@ -15,6 +15,7 @@ import type {
   DeviceLinkApproval,
   OidcProvider,
   PendingDeviceLink,
+  PendingRecoveryKey,
 } from "./types";
 
 export type * from "./types";
@@ -41,10 +42,13 @@ function real(): SyncService {
   return service;
 }
 
+/** Whether this build has a sync server (or the demo); without one the app needs no account. */
+export const SYNC_AVAILABLE = DEMO || !!SYNC_URL;
+
 /**
  * Starts sync when the app opens: checks for an imported backup, finishes an OIDC return and
- * starts the session checks and the engine. Does nothing in builds without a sync server; the
- * demo only shows the import hint.
+ * starts the session checks and the engine. Sync is required, so it is always turned on. Does
+ * nothing in builds without a sync server.
  */
 export async function startSync(): Promise<void> {
   if (DEMO) return demo.start();
@@ -66,16 +70,6 @@ export const getSyncStatus = readStatus;
 
 /** Calls `listener` on every status change; returns the function to unsubscribe. */
 export const subscribeSyncStatus = addStatusListener;
-
-/** Turns sync on for this device. The status becomes `signedOut` until a sign-in. */
-export async function enableSync(): Promise<void> {
-  return DEMO ? demo.enableSync() : real().enableSync();
-}
-
-/** Turns sync off. Local data stays; the session on the server ends. */
-export async function disableSync(): Promise<void> {
-  return DEMO ? demo.disableSync() : real().disableSync();
-}
 
 /**
  * After a Microsoft or Google return, puts the page the login started on into the URL. Call
@@ -123,7 +117,7 @@ export async function unlockWithRecoveryKey(text: string): Promise<void> {
  * Creates a new recovery key and replaces the old one on the server. Returns the text to show
  * once, e.g. `K7QF-M2XA-…`. For a new account this also creates the data key.
  */
-export async function createRecoveryKey(): Promise<string> {
+export async function createRecoveryKey(): Promise<PendingRecoveryKey> {
   return DEMO ? demo.createRecoveryKey() : real().createRecoveryKey();
 }
 

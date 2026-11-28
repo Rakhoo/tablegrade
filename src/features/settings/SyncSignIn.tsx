@@ -2,7 +2,7 @@ import { TextField } from "@mui/material";
 import { useState } from "react";
 import { startOidcLogin, type OidcProvider } from "../../sync";
 import { PROVIDER_LABELS } from "../../lib/syncView";
-import { OidcButton } from "./OidcButton";
+import { OidcButton } from "../../components/OidcButton";
 import { SyncErrorAlert } from "./SyncErrorAlert";
 import { useSyncAction } from "./useSyncAction";
 

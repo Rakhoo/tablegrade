@@ -13,7 +13,7 @@ import { countOutbox, createSyncEngine } from "./engine";
 import { checkImportedDatabase } from "./importGuard";
 import {
   completeSignIn,
-  replaceRecoveryKey,
+  prepareRecoveryKey,
   signOut,
   unlockWithRecovery,
   type KeyringContext,
@@ -39,6 +39,7 @@ import type {
   DeviceLinkApproval,
   OidcProvider,
   PendingDeviceLink,
+  PendingRecoveryKey,
 } from "./types";
 
 /** Interval of the outbox check that sends local changes. */
@@ -215,12 +216,11 @@ export function createSyncService(deps: ServiceDeps) {
     async start() {
       if (stopMonitor) return;
       // The guard sets `importNotice` when an imported backup turned sync off; it stays
-      // until the user dismisses it or turns sync on again
+      // until the user dismisses it. Sync is required, so every start turns it on again and
+      // the setup asks before the account's data replaces the imported one.
       await checkImportedDatabase(db, store);
-      if (await store.get("importNotice")) {
-        await store.delete("wanted");
-        updateStatus({ importNotice: true });
-      }
+      if (await store.get("importNotice")) updateStatus({ importNotice: true });
+      await store.set("wanted", true);
       await handleOidcReturn();
       // The monitor runs a check right away, which also starts the engine
       stopMonitor = startSessionMonitor(() => refresh(), deps.monitorTargets);
@@ -260,10 +260,15 @@ export function createSyncService(deps: ServiceDeps) {
       await unlockWithRecovery(keyring, text);
       await refresh();
     },
-    async createRecoveryKey() {
-      const text = await replaceRecoveryKey(keyring);
-      await refresh();
-      return text;
+    async createRecoveryKey(): Promise<PendingRecoveryKey> {
+      const { text, save } = await prepareRecoveryKey(keyring);
+      return {
+        text,
+        confirm: async () => {
+          await save();
+          await refresh();
+        },
+      };
     },
     async startDeviceLink(): Promise<PendingDeviceLink> {
       link?.cancel();
@@ -310,7 +315,9 @@ export function createSyncService(deps: ServiceDeps) {
       engine.stop();
       await removeAccount(keyring, db);
       token = null;
-      updateStatus(OFF_STATUS);
+      // Sync is required: the device goes back to the setup, locked until a new sign-in
+      await store.set("wanted", true);
+      updateStatus({ ...OFF_STATUS, phase: "signedOut" });
     },
     dismissImportNotice: clearImportNotice,
     /** Calls `listener` after pulled data was written, so the UI reloads. */

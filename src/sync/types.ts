@@ -113,6 +113,14 @@ export type Device = {
   current: boolean;
 };
 
+/** A new recovery key shown to the user; `confirm` uploads it after the check passed. */
+export type PendingRecoveryKey = {
+  /** The formatted key, shown once. */
+  text: string;
+  /** Uploads the key; the old one stops working, and a new account starts syncing. */
+  confirm: () => Promise<void>;
+};
+
 /** Device link as started on the new device (docs/protocol.md 6). */
 export type PendingDeviceLink = {
   /** Code to show; the old device enters it. */

@@ -113,7 +113,9 @@ describe("client and server end to end", () => {
     a = await createDevice("iPad");
     seed(a.raw);
     await a.service.enableSync();
-    recovery = await a.service.createRecoveryKey();
+    const pending = await a.service.createRecoveryKey();
+    await pending.confirm();
+    recovery = pending.text;
     await a.service.syncNow();
     expect(a.status().phase).toBe("idle");
     expect(a.rows("SELECT * FROM _outbox")).toEqual([]);
@@ -231,7 +233,7 @@ describe("client and server end to end", () => {
 
   it("deletes the account and signs out the other devices", async () => {
     await a.service.deleteAccount();
-    expect(a.status().phase).toBe("off");
+    expect(a.status().phase).toBe("signedOut");
     // B's socket may still wait to reconnect after the restore, so B notices on its next sync
     await b.service.syncNow();
     expect(b.status().phase).toBe("signedOut");

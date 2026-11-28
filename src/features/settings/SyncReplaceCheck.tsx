@@ -2,7 +2,7 @@ import { Alert, Button } from "@mui/material";
 import { useState } from "react";
 import { useRevalidator } from "react-router";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
-import { disableSync, replaceLocalData } from "../../sync";
+import { logout, replaceLocalData } from "../../sync";
 import { SyncErrorAlert } from "./SyncErrorAlert";
 import { useSyncAction } from "./useSyncAction";
 
@@ -42,10 +42,10 @@ export function SyncReplaceCheck() {
         </Button>
         <Button
           disabled={busy}
-          onClick={() => run(disableSync)}
-          data-help="Schaltet die Synchronisierung aus. Die Daten auf diesem Gerät bleiben unverändert."
+          onClick={() => run(logout)}
+          data-help="Meldet dieses Gerät ab, z. B. um ein anderes Konto zu nehmen. Die Daten auf diesem Gerät bleiben unverändert."
         >
-          Abbrechen
+          Abmelden
         </Button>
       </div>
       <ConfirmDialog

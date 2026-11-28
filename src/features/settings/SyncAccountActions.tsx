@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRevalidator } from "react-router";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { deleteSchoolData } from "../../db";
-import { deleteAccount, disableSync, logout } from "../../sync";
+import { deleteAccount, logout } from "../../sync";
 import { SyncErrorAlert } from "./SyncErrorAlert";
 import { useSyncAction } from "./useSyncAction";
 
@@ -11,11 +11,11 @@ import { useSyncAction } from "./useSyncAction";
 const DELETE_WORD = "LÖSCHEN";
 
 /** Account steps that end or change the sync, each behind a confirmation. */
-type Confirmable = "disable" | "logout" | "delete";
+type Confirmable = "logout" | "delete";
 
 /**
- * Ending the sync on this device or for the account: signing out, turning sync off and
- * deleting the account, each behind a confirmation.
+ * Ending the sign-in on this device or the whole account, each behind a confirmation. Both
+ * lock the app until a new sign-in.
  */
 export function SyncAccountActions() {
   const [confirming, setConfirming] = useState<Confirmable | null>(null);
@@ -48,17 +48,9 @@ export function SyncAccountActions() {
           size="small"
           disabled={busy}
           onClick={() => setConfirming("logout")}
-          data-help="Meldet dieses Gerät ab. Die Daten bleiben auf dem Gerät; zum Abgleich neu anmelden."
+          data-help="Meldet dieses Gerät ab. Die App ist danach gesperrt, bis du dich neu anmeldest. Die Daten bleiben auf dem Gerät."
         >
           Abmelden
-        </Button>
-        <Button
-          size="small"
-          disabled={busy}
-          onClick={() => setConfirming("disable")}
-          data-help="Schaltet die Synchronisierung auf diesem Gerät aus. Die Daten bleiben auf dem Gerät."
-        >
-          Synchronisierung ausschalten
         </Button>
         <Button
           size="small"
@@ -78,19 +70,8 @@ export function SyncAccountActions() {
         onConfirm={() => run(logout)}
         onClose={close}
       >
-        Die Daten bleiben auf dem Gerät. Änderungen werden erst nach einer neuen
-        Anmeldung wieder abgeglichen.
-      </ConfirmDialog>
-      <ConfirmDialog
-        open={confirming == "disable"}
-        title="Synchronisierung ausschalten?"
-        confirmLabel="Ausschalten"
-        confirmColor="primary"
-        onConfirm={() => run(disableSync)}
-        onClose={close}
-      >
-        Die Daten bleiben auf diesem Gerät und im Konto. Andere Geräte
-        synchronisieren weiter.
+        Die App ist danach gesperrt, bis du dich neu anmeldest. Die Daten
+        bleiben auf dem Gerät.
       </ConfirmDialog>
       <ConfirmDialog
         open={confirming == "delete"}
@@ -101,9 +82,9 @@ export function SyncAccountActions() {
       >
         <div className="flex flex-col gap-3">
           <p>
-            Das Konto und alle Daten auf dem Server werden gelöscht. Andere
-            Geräte können nicht mehr synchronisieren. Das lässt sich nicht
-            rückgängig machen.
+            Das Konto und alle Daten auf dem Server werden gelöscht. Die App ist
+            danach auf allen Geräten gesperrt, bis ein neues Konto angelegt und
+            freigeschaltet ist. Das lässt sich nicht rückgängig machen.
           </p>
           <FormControlLabel
             control={

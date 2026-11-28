@@ -1,6 +1,6 @@
 import { Alert, Button, TextField } from "@mui/material";
 import { useState, type FormEvent } from "react";
-import { createRecoveryKey } from "../../sync";
+import { createRecoveryKey, type PendingRecoveryKey } from "../../sync";
 import {
   copyRecoveryKey,
   printRecoveryKey,
@@ -29,17 +29,27 @@ export function SyncRecoveryKey({
   onDone,
   onCancel,
 }: SyncRecoveryKeyProps) {
-  const [recoveryKey, setRecoveryKey] = useState<string | null>(null);
+  const [pending, setPending] = useState<PendingRecoveryKey | null>(null);
   const [checking, setChecking] = useState(false);
   const { busy, error, run } = useSyncAction();
 
-  /** Creates the key on the server and shows it. */
+  /** Creates the key and shows it; the server gets it only after the check. */
   const create = async () => {
     const created = await run(createRecoveryKey);
-    if (created) setRecoveryKey(created);
+    if (created) setPending(created);
   };
 
-  if (!recoveryKey)
+  /** Uploads the key once the user typed back the check groups. */
+  const confirm = async () => {
+    if (!pending) return;
+    const saved = await run(async () => {
+      await pending.confirm();
+      return true;
+    });
+    if (saved) onDone();
+  };
+
+  if (!pending)
     return (
       <>
         <p className="text-sm">{intro}</p>
@@ -66,15 +76,18 @@ export function SyncRecoveryKey({
     );
   if (checking)
     return (
-      <SyncRecoveryKeyCheck
-        recoveryKey={recoveryKey}
-        onBack={() => setChecking(false)}
-        onDone={onDone}
-      />
+      <>
+        <SyncRecoveryKeyCheck
+          recoveryKey={pending.text}
+          onBack={() => setChecking(false)}
+          onDone={() => void confirm()}
+        />
+        <SyncErrorAlert error={error} />
+      </>
     );
   return (
     <RecoveryKeyDisplay
-      recoveryKey={recoveryKey}
+      recoveryKey={pending.text}
       onNext={() => setChecking(true)}
     />
   );

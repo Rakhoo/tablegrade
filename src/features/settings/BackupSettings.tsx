@@ -1,20 +1,17 @@
 import { Button, Snackbar } from "@mui/material";
-import { useRef, useState } from "react";
-import { ConfirmDialog } from "../../components/ConfirmDialog";
-import { DownloadIcon, RefreshIcon, UploadIcon } from "../../components/icons";
-import { BackupError, importDatabase } from "../../db";
-import { describeFile, isSqliteFile, saveBackup } from "../../services/backup";
+import { useState } from "react";
+import { DownloadIcon, RefreshIcon } from "../../components/icons";
+import { saveBackup } from "../../services/backup";
 import { reloadApp } from "../../services/pwa";
 import { SettingsSection } from "./SettingsSection";
 
 /**
- * Backup and restore of the on-device database (e.g. to move to another iPad) and a manual
- * reload for updates.
+ * Export of the on-device database as a file and a manual reload for updates. Importing a
+ * backup belongs to the setup of a new account (`BackupImport`), so it cannot overwrite the
+ * data of an account that other devices use.
  */
 export function BackupSettings() {
-  const [pendingImport, setPendingImport] = useState<File | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const fileInput = useRef<HTMLInputElement>(null);
 
   const handleExport = async () => {
     try {
@@ -26,32 +23,11 @@ export function BackupSettings() {
     }
   };
 
-  const handleFile = async (input: HTMLInputElement) => {
-    const picked = input.files?.[0];
-    if (!picked) return;
-    try {
-      // Kept in memory: iOS may discard the picked file once the input is reset
-      const file = new File([await picked.arrayBuffer()], picked.name);
-      if (await isSqliteFile(file)) setPendingImport(file);
-      else {
-        setMessage(
-          `Die Datei ist keine gültige Notenfeder-Sicherung (${await describeFile(file)}).`,
-        );
-      }
-    } catch (error) {
-      console.error(error);
-      setMessage("Die Datei konnte nicht gelesen werden.");
-    } finally {
-      // Allow choosing the same file again
-      input.value = "";
-    }
-  };
-
   return (
     <SettingsSection
       title="Sicherung"
-      hint="Alle Daten liegen nur auf diesem Gerät."
-      help="Sicherung aller Daten als Datei und Wiederherstellen (auch für ein neues Gerät) und Neustart für Updates."
+      hint="Eine Sicherung spielst du beim Einrichten eines neuen Kontos ein."
+      help="Sicherung aller Daten als Datei, z. B. zum Umzug in ein neues Konto, und Neustart für Updates."
     >
       <div className="flex flex-wrap gap-2">
         <Button
@@ -60,13 +36,6 @@ export function BackupSettings() {
           onClick={handleExport}
         >
           Sicherung exportieren
-        </Button>
-        <Button
-          variant="outlined"
-          startIcon={<UploadIcon size={18} />}
-          onClick={() => fileInput.current?.click()}
-        >
-          Sicherung importieren
         </Button>
       </div>
       <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
@@ -81,38 +50,6 @@ export function BackupSettings() {
           App neu starten und Updates übernehmen
         </span>
       </div>
-
-      <input
-        ref={fileInput}
-        type="file"
-        accept=".sqlite3,.sqlite,.db,application/x-sqlite3,application/octet-stream"
-        hidden
-        onChange={(event) => handleFile(event.target)}
-      />
-
-      <ConfirmDialog
-        open={!!pendingImport}
-        title="Sicherung importieren?"
-        confirmLabel="Daten ersetzen"
-        onClose={() => setPendingImport(null)}
-        onConfirm={async () => {
-          try {
-            await importDatabase(pendingImport!);
-            window.location.reload();
-          } catch (error) {
-            console.error(error);
-            setMessage(
-              error instanceof BackupError
-                ? error.message
-                : "Der Import ist fehlgeschlagen.",
-            );
-          }
-        }}
-      >
-        Alle Klassen, Schüler, Noten und Kommentare auf diesem Gerät werden
-        durch den Inhalt von „{pendingImport?.name}“ ersetzt. Am besten vorher
-        die aktuellen Daten exportieren.
-      </ConfirmDialog>
 
       <Snackbar
         open={!!message}

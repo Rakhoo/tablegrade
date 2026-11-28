@@ -94,9 +94,10 @@ async function firstDevice(account: ReturnType<typeof fakeAccount>) {
   const a = await setupDevice(account, "device-a", true);
   seed(a.device.raw);
   await a.service.enableSync();
-  const recovery = await a.service.createRecoveryKey();
+  const pending = await a.service.createRecoveryKey();
+  await pending.confirm();
   await a.service.syncNow();
-  return { a, recovery };
+  return { a, recovery: pending.text };
 }
 
 describe("sync service", () => {
@@ -108,7 +109,12 @@ describe("sync service", () => {
     seed(a.device.raw);
     await a.service.enableSync();
     expect(account.server.records.size).toBe(0);
-    const recovery = await a.service.createRecoveryKey();
+    const pending = await a.service.createRecoveryKey();
+    // Nothing is uploaded before the user confirmed that the key is kept
+    await a.service.syncNow();
+    expect(account.server.records.size).toBe(0);
+    await pending.confirm();
+    const recovery = pending.text;
     await a.service.syncNow();
     expect(account.server.records.size).toBe(4);
     expect(readStatus().phase).toBe("idle");
@@ -178,9 +184,9 @@ describe("sync service", () => {
     a.device.raw.exec("DELETE FROM _sync_state WHERE key = 'syncId'");
     await a.service.start();
     a.service.stop();
-    expect(readStatus().phase).toBe("off");
     expect(readStatus().importNotice).toBe(true);
-    expect(await a.store.get("wanted")).toBeUndefined();
+    // Sync is required, so the start turns it on again; the setup then asks for consent
+    expect(await a.store.get("wanted")).toBe(true);
 
     // A restart still shows the hint; dismissing removes it for good
     await a.service.start();

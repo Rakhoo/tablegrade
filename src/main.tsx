@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
-import { InstallPage } from "./features/install/InstallPage";
+import { LandingPage } from "./features/landing/LandingPage";
+import { legalPageOf } from "./lib/legal";
 import { isLocalRun, isStandalone, resetLaunchUrl } from "./services/pwa";
 import "./index.css";
 
@@ -87,7 +88,12 @@ if (isStandalone()) {
 } else if (isLocalRun()) {
   startApp().catch(showFatalError);
 } else {
-  // The clean base URL is what gets installed; in the app it leads to the timetable
-  history.replaceState(null, "", "/");
-  root.render(<InstallPage />);
+  // The clean base URL is what gets installed; in the app it leads to the timetable. A link to
+  // a legal page keeps its hash, the landing page opens that page.
+  history.replaceState(
+    null,
+    "",
+    legalPageOf(location.hash) ? `/${location.hash}` : "/",
+  );
+  root.render(<LandingPage />);
 }

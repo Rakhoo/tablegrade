@@ -32,7 +32,7 @@ export type DeviceValues = {
   dataKey: StoredDataKey;
   /** Session; missing while signed out. */
   session: StoredSession;
-  /** Set while the user wants sync on this device, from `enableSync` until `disableSync`. */
+  /** Set while sync runs on this device; every start sets it, as sync is required. */
   wanted: true;
   /** Random id of the current sync activation; must match `_sync_state.syncId`. */
   syncId: string;

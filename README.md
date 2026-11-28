@@ -17,12 +17,12 @@ as renaming them would break the deployment or lose stored data.
 ## Privacy
 
 All data stays on the device: SQLite in the browser (SQLocal on top of OPFS), no analytics.
-Without an account there is no backend: student data never leaves the device unless the user
-exports a backup. The only network request then fetches school holidays from
+Apart from the sync, the only network request fetches school holidays from
 [mehr-schulferien.de](https://www.mehr-schulferien.de) (no personal data is sent).
 
-Sync between devices is optional and off by default (settings, "Konto & Sync"). With it, the
-app encrypts every record and photo on the device before upload. The own server
+An account with sync is required: the app does nothing until the device is signed in, the
+account approved and the recovery key saved. The app encrypts every record and photo on the
+device before upload. The own server
 ([server/](server/README.md)) only sees ciphertext, wrapped keys, hashed IDs and time stamps.
 Nobody but the user can read the data or reset the recovery key.
 
@@ -192,13 +192,13 @@ Nobody but the user can read the data or reset the recovery key.
     first one. Students sharing a given name get as much of the last name as needed ("Anna M.",
     "Anna Mü."), same names are numbered ("Anna 1", "Anna 2").
 
-- **Konto & Sync** (settings tab, off by default): an account with Microsoft or Google
+- **Konto & Sync** (first settings tab, required): an account with Microsoft or Google
   sign-in keeps several devices in sync, end-to-end encrypted. A recovery key, another device
-  or a passkey unlocks the data on a new device. A wizard leads through the required steps;
-  an expired sign-in only shows a notice, the app keeps working offline. New accounts
-  ask for access (contact email and a short reason) and wait until Mario approves them on the
-  server. Details in
-  [Settings](#settings).
+  or a passkey unlocks the data on a new device. Until the device syncs, the setup wizard
+  replaces every page (`features/settings/SyncLockScreen.tsx`, chosen in `App.tsx`); signing
+  out, deleting the account and an expired sign-in lead back there. Offline the app keeps
+  working once set up. New accounts ask for access (contact email and a short reason) and
+  wait until the developer approves them on the server. Details in [Settings](#settings).
 - **Hints on open points** (`lib/attention.ts`, `hooks/useAttention.ts`): no school year and a
   sync that needs a step or failed put a dot (`components/AttentionDot.tsx`, yellow or red) on the speed dial
   button, on its "Einstellungen" entry and on the settings tab concerned; a running sync
@@ -215,9 +215,16 @@ Nobody but the user can read the data or reset the recovery key.
 - An error that stops the app before or while it renders (e.g. a part of the app that fails
   to load) shows "Notenfeder konnte nicht starten." with the error and "Neu laden", which also
   clears the offline copy of the app ([src/main.tsx](src/main.tsx)); the data stays.
-- The app only runs installed. In a browser tab `/` shows nothing but the install instructions
-  (`src/features/install/InstallPage.tsx`) and the database is never opened; only
-  `npm run dev` runs in a tab.
+- The app only runs installed. In a browser tab `/` shows the landing page
+  (`src/features/landing/`): what the app does, the beta and privacy notice, the way in and
+  the install steps (`InstallSteps.tsx`). Signing in and the access request happen in the
+  installed app, the same on every device. The tab never opens the database; only
+  `npm run dev` runs the app in a tab.
+- **Legal pages** (`components/legal/`): imprint and privacy policy open in a dialog
+  (`LegalLinks`) from the landing page, the lock screen and the settings, so they also work
+  offline in the installed app. `/#impressum` and `/#datenschutz` open them on the landing
+  page, e.g. as the privacy URL of the sign-in providers. The operator's data are placeholders
+  in `src/lib/legal.ts`.
 - A cold start of the installed app always opens `/#/timetable` without parameters
   (`resetLaunchUrl` in `src/services/pwa.ts`), because iPadOS may keep the URL from the
   moment the app was added instead of the manifest's `start_url`. Reloads keep the current page.
@@ -375,11 +382,11 @@ src/
 │   ├── nameTrainer/                name cards page
 │   ├── settings/                   settings page, one component per topic; `Sync*` views
 │                                   of the "Konto & Sync" card
-│   ├── install/                    install instructions in a browser tab
+│   ├── landing/                    landing page in a browser tab: notice, features, install
 │   └── errors/                     404, error page and storage error
 ├── db/
 │   ├── schema.ts                   Drizzle tables and row types
-│   ├── migrations.ts               schema of the first release and later SQL migrations
+│   ├── migrations.ts               baseline schema and later SQL migrations
 │   ├── client.ts                   SQLocal connection, migrations, import/export
 │   └── queries/                    data access per entity
 ├── services/                       side effects: holiday API, backups, PWA, WebUntis PDF,
@@ -454,14 +461,14 @@ the coming sync; their triggers only write while sync is enabled.
 
 ### Migrations
 
-[src/db/migrations.ts](src/db/migrations.ts) holds the schema of the first release
-(`BASELINE`, schema version `BASELINE_VERSION` = 20, which also the databases and backups
-made before keep) and an append-only list of later migrations; the schema version is stored
-in `PRAGMA user_version`. An empty database gets the baseline, then every newer migration
-runs in its own transaction. To change the schema, append a new entry (never edit an
-existing one) and update `schema.ts` accordingly. Migrations run on every connect and after
-importing a backup, so older backups of a release are upgraded automatically; backups of
-development versions (below 20) or of a newer app version are refused before anything is
+[src/db/migrations.ts](src/db/migrations.ts) holds the baseline (`BASELINE`, schema
+version `BASELINE_VERSION` = 24: app tables, sync tables and the change capture triggers,
+the schema every device in use already has) and an append-only list of later migrations,
+empty for now; the schema version is stored in `PRAGMA user_version`. An empty database gets
+the baseline, then every newer migration runs in its own transaction. To change the schema,
+append a new entry (never edit an existing one or the baseline) and update `schema.ts`
+accordingly. Migrations run on every connect and after importing a backup; databases and
+backups older than the baseline or of a newer app version are refused before anything is
 replaced. Tests check migrations in Node with `openTestDb` from
 [src/test/sqliteDb.ts](src/test/sqliteDb.ts) (`node:sqlite`, Node 22.13 or newer).
 
@@ -469,11 +476,12 @@ replaced. Tests check migrations in Node with `openTestDb` from
 
 The settings ("Sicherung") export the database as `notenfeder-YYYY-MM-DD.sqlite3`
 through the share sheet on phones and tablets and as a direct download on desktop systems;
-PDF and CSV exports are always direct downloads. Importing asks for confirmation, checks the
-SQLite file signature and schema version, replaces the database, runs the migrations and
-reloads the app. This is
-also the way to move data to another device. With sync on, the import turns sync off (see
-"Konto & Sync").
+PDF and CSV exports are always direct downloads. Importing is part of the setup of a new,
+empty account (`BackupImport.tsx` in the step "Wiederherstellungsschlüssel sichern"), e.g. to
+take over the data of an old account: it asks for confirmation, checks the SQLite file
+signature and schema version, replaces the database, runs the migrations and reloads the
+app; the first upload of the new account then takes the imported data. An account with data
+never gets a backup over it, so other devices cannot lose their data.
 
 ## Domain rules
 
@@ -561,15 +569,15 @@ the default:
   a partial grade, traits and duties. Always the same data
   ([src/lib/mockData.ts](src/lib/mockData.ts), [src/services/mockData.ts](src/services/mockData.ts)).
 - **Konto & Sync**: one card
-  whose content follows the sync status (`lib/syncView.ts`): off (explanation and
-  "Einrichten"), the setup wizard (`SyncSetupWizard.tsx`, vertical stepper with the required
+  whose content follows the sync status (`lib/syncView.ts`): a loading feather while the sync
+  service starts, the setup wizard (`SyncSetupWizard.tsx`, vertical stepper with the required
   steps in order, only the current one open: "Anmelden" with device name and branded buttons
-  "Mit Google anmelden"/"Mit Microsoft anmelden" (`OidcButton.tsx`; the first sign-in creates
+  "Mit Google anmelden"/"Mit Microsoft anmelden" (`components/OidcButton.tsx`; the first sign-in creates
   the account; the provider always shows its account picker, as signing out of the app keeps
   the provider's own sign-in), "Freischaltung", "Schlüssel" (save the recovery key of a new account or
-  unlock this device) and "Daten abgleichen" (consent to replace own local data), then
-  active (state, last sync, "Jetzt synchronisieren", sign-in, passkeys, contact) and an
-  expired sign-in (the app keeps working locally). An unlocked device that cannot start yet
+  unlock this device) and "Daten abgleichen" (consent to replace own local data), with
+  "Abmelden" once signed in, then active (state, last sync, "Jetzt synchronisieren",
+  sign-in, passkeys, contact) and an expired sign-in (sign in again to go on). An unlocked device that cannot start yet
   (no recovery key, or the consent is missing) has the phase `setupIncomplete`, never a
   green state. A new account first waits for approval (`SyncPending.tsx`, view `pending`, badge
   "Freischaltung offen"): it sends the contact email (suggested from the sign-in) and a reason,
@@ -585,7 +593,7 @@ the default:
   can unlock, `account.hasPrfPasskey`), linking with another device (code,
   then comparing the check code) and typing the recovery key (password managers can fill it).
   After unlocking, school data already on the device needs consent before the account's data
-  replaces it ("Daten ersetzen" or "Abbrechen"; merging is not possible).
+  replaces it ("Daten ersetzen" or "Abmelden"; merging is not possible).
   The active view (`SyncActive.tsx`) starts with the state (colored dot, last sync, open
   changes, "Jetzt synchronisieren", progress) and then titled blocks (`SyncBlock.tsx`):
   "Konto" ("Angemeldet mit Google als <email>", `SyncSignedIn.tsx`; the email comes from the
@@ -594,8 +602,10 @@ the default:
   (pencil) and revokes another one after a confirmation; "Gerät koppeln" enters the code of a
   new device), "Entsperren & Wiederherstellung" (passkey hint or state with "Passkey
   hinzufügen", `SyncPasskeys.tsx`; "Neuer Wiederherstellungsschlüssel", same steps, the old
-  one stops working) and "Abmelden & Löschen" ("Abmelden", "Synchronisierung ausschalten",
-  "Konto löschen": type „LÖSCHEN“, optionally also delete the school data on this device).
+  one stops working) and "Abmelden & Löschen" ("Abmelden"; "Konto löschen": type „LÖSCHEN“,
+  optionally also delete the school data on this device; both lock the app again). A new
+  recovery key goes to the server only after the check of two groups, so the old one stays
+  valid until then and a new account starts syncing only with a kept key.
   An account has exactly one sign-in method; there is no linking of a second one. Passkeys
   never sign in or create an account; one without PRF is refused with a hint before the
   server learns about it (Windows Hello often lacks PRF; the Google Password Manager has it).
@@ -606,11 +616,10 @@ the default:
   authenticator already holds a passkey of the account, "Passkey hinzufügen" lets the user
   pick it and sets it up for unlocking instead.
   The sync state (`getSyncBadge` in `lib/syncView.ts`) feeds the hints on open points (see
-  above); an expired sign-in or a needed update also shows a closable
-  notice on every other page (`components/SyncNoticeBanner.tsx`). There is no lock screen.
-  Importing a backup while sync is on turns sync off (`sync/importGuard.ts`), so the old data
-  cannot overwrite the other devices. The notice and the card then say so
-  (`components/SyncImportNotice.tsx`) until "Verstanden" hides it (`dismissImportNotice`).
+  above). A database file that does not belong to the activation of this device (e.g. replaced
+  from outside) stops its sync (`sync/importGuard.ts`), so old data cannot overwrite the other
+  devices; the setup then asks before the account's data replaces it. The card says so
+  (`SyncImportNotice.tsx`) until "Verstanden" hides it (`dismissImportNotice`).
   The explainable elements of the card, the dots and the notice have `data-help` texts, so *Hilfe*
   explains them. The card's views are small components in `features/settings/Sync*.tsx`;
   `useSyncAction` runs a facade call and shows its German error (`SyncErrorAlert`).

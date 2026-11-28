@@ -73,25 +73,35 @@ func Open(path string, opts ...Option) (*DB, error) {
 	return db, nil
 }
 
-// migrate applies the steps of migrations that user_version does not yet count.
+// migrate creates the baseline in an empty database and then applies the migrations that
+// user_version does not yet count.
 func (db *DB) migrate() error {
 	var version int
 	if err := db.write.QueryRow("PRAGMA user_version").Scan(&version); err != nil {
 		return err
 	}
-	if version > len(migrations) {
-		return fmt.Errorf("database schema %d is newer than this server (%d)", version, len(migrations))
+	latest := baselineVersion + len(migrations)
+	switch {
+	case version > latest:
+		return fmt.Errorf("database schema %d is newer than this server (%d)", version, latest)
+	case version > 0 && version < baselineVersion:
+		return fmt.Errorf("database schema %d is older than the baseline (%d)", version, baselineVersion)
 	}
-	for i := version; i < len(migrations); i++ {
+	steps := migrations[max(0, version-baselineVersion):]
+	if version == 0 {
+		steps = append([]string{baseline}, steps...)
+	}
+	for i, step := range steps {
+		next := latest - len(steps) + i + 1
 		err := db.tx(context.Background(), func(tx *sql.Tx) error {
-			if _, err := tx.Exec(migrations[i]); err != nil {
+			if _, err := tx.Exec(step); err != nil {
 				return err
 			}
-			_, err := tx.Exec(fmt.Sprintf("PRAGMA user_version = %d", i+1))
+			_, err := tx.Exec(fmt.Sprintf("PRAGMA user_version = %d", next))
 			return err
 		})
 		if err != nil {
-			return fmt.Errorf("migration %d: %w", i+1, err)
+			return fmt.Errorf("migration to %d: %w", next, err)
 		}
 	}
 	return nil

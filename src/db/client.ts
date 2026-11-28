@@ -8,15 +8,15 @@ import {
 } from "./migrations";
 
 /**
- * Brings the database to the current schema: an empty one gets the first release's schema,
- * then every newer migration runs in its own transaction. Fails for development versions.
+ * Brings the database to the current schema: an empty one gets the baseline, then every newer
+ * migration runs in its own transaction. Fails for versions older than the baseline.
  */
 async function migrate() {
   const [{ user_version: version }] = await client.sql<{
     user_version: number;
   }>("PRAGMA user_version");
   if (version > 0 && version < BASELINE_VERSION)
-    throw new Error("Die Datenbank stammt aus einer Vorabversion der App.");
+    throw new Error("Die Datenbank stammt aus einer zu alten Version der App.");
   const steps = [
     ...(version == 0
       ? [{ statements: BASELINE, version: BASELINE_VERSION }]
@@ -76,7 +76,7 @@ async function checkBackup(file: File) {
   const version = header.getUint32(60);
   if (version < BASELINE_VERSION)
     throw new BackupError(
-      "Die Sicherung stammt aus einer Vorabversion der App.",
+      "Die Sicherung stammt aus einer zu alten Version der App.",
     );
   if (version > SCHEMA_VERSION)
     throw new BackupError(
