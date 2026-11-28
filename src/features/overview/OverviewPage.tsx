@@ -12,11 +12,16 @@ import { CancelDialog } from "../../components/CancelDialog";
 import { EmptyState } from "../../components/EmptyState";
 import { GradeToolBar } from "../../components/GradeToolBar";
 import { HistoryButtons } from "../../components/HistoryButtons";
-import { ModeBar, ModeToggle } from "../../components/ModeBar";
+import { BottomBar, ModeBar, ModeToggle } from "../../components/ModeBar";
 import { PageHeader } from "../../components/PageHeader";
-import { SpeedDialLayout } from "../../components/SpeedDial";
+import { GradeToolButton } from "../../components/GradePicker";
+import {
+  SpeedDialLayout,
+  type SpeedDialLink,
+} from "../../components/SpeedDial";
 import { SeatsIcon } from "../../components/icons";
 import type { GradeEntry, SeatedStudent } from "../../db";
+import { useCompact } from "../../hooks/useCompact";
 import { useDisplayOption } from "../../hooks/useDisplayOption";
 import { useEditHistory } from "../../hooks/useEditHistory";
 import { PointsContext } from "../../hooks/useGradeFormat";
@@ -28,11 +33,8 @@ import {
   formatStudentName,
   getStudentLabel,
 } from "../../lib/formatters";
-import { describeValues, FAIL_TOOL, getToolValues } from "../../lib/gradeTools";
 import {
   DEFAULT_GRADE_TOOL,
-  formatGrade,
-  getToolValue,
   getValidGradeTool,
   type GradeTool,
   type LessonType,
@@ -41,11 +43,7 @@ import { createMarkRules } from "../../lib/lessonChains";
 import { lessonKey } from "../../lib/lessons";
 import { getOverviewColumns, type LessonColumn } from "../../lib/overview";
 import { paths } from "../../lib/paths";
-import {
-  getReportColumns,
-  REPORT_LABELS,
-  type ReportColumn,
-} from "../../lib/reports";
+import { getReportColumns } from "../../lib/reports";
 import { SCHOOL_YEAR_PART_LABELS } from "../../lib/schoolYear";
 import { getVisibleGrades, usesPoints } from "../../lib/settings";
 import { CommentDialog } from "../classroom/CommentDialog";
@@ -54,9 +52,11 @@ import { overviewDialEntries } from "./overviewDialEntries";
 import { MODES, type OverviewMode } from "./overviewModes";
 import type { OverviewLoaderData } from "./overviewLoader";
 import { OverviewTable } from "./OverviewTable";
+import { StudentCard } from "./StudentCard";
+import { describeCell, useCellGrading } from "./useCellGrading";
 import { useDateMenu } from "./useDateMenu";
 
-const entryKey = (studentId: number, date: string) => `${studentId}|${date}`;
+const entryKey = (studentId: string, date: string) => `${studentId}|${date}`;
 
 /**
  * Overview table of a class and school year half: students in rows, lesson dates in columns
@@ -87,12 +87,22 @@ export function OverviewPage() {
   const [mode, setMode] = useState<OverviewMode>("view");
   const grading = mode == "grade";
   /** Student whose entries alone stay visible, e.g. to show them to the student. */
-  const [shownStudent, setShownStudent] = useState<number | null>(null);
+  const [shownStudent, setShownStudent] = useState<string | null>(null);
+  /** Whether the shown student's entries are listed on a card above the table. */
+  const [cardOpen, setCardOpen] = useState(false);
+  const [cardFirstSetting] = useDisplayOption("studentCard");
+  /**
+   * Whether a tap on a name opens the card or only covers the others: as set in the settings
+   * for a freshly opened table, then as chosen last in it.
+   */
+  const [cardFirst, setCardFirst] = useState(cardFirstSetting);
   // The arrows switch the class without leaving the page, the student may not be in the new one
   const [shownClass, setShownClass] = useState(cls.id);
   if (shownClass != cls.id) {
     setShownClass(cls.id);
     setShownStudent(null);
+    setCardOpen(false);
+    setCardFirst(cardFirstSetting);
   }
   // Looked up instead of trusted, as the render that resets it still sees the old id
   const shown = students.find((student) => student.id == shownStudent);
@@ -101,10 +111,13 @@ export function OverviewPage() {
   const photosOption = useDisplayOption("photos");
   const traitsOption = useDisplayOption("traits");
   const lastNameSortOption = useDisplayOption("lastNameSort");
-  const [useNicknames] = nicknamesOption;
+  const compact = useCompact();
+  const [gradeButton] = useDisplayOption("gradeButton");
+  // Small screens show the narrowest table: nicknames, no photos, no traits
+  const useNicknames = nicknamesOption[0] || compact;
   const [sortByLastName] = lastNameSortOption;
-  const [showPhotos] = photosOption;
-  const [showTraits] = traitsOption;
+  const showPhotos = photosOption[0] && !compact;
+  const showTraits = traitsOption[0] && !compact;
   const [message, setMessage] = useState<string | null>(null);
   const [cancelTarget, setCancelTarget] = useState<string | null>(null);
   const [commenting, setCommenting] = useState<{
@@ -128,7 +141,7 @@ export function OverviewPage() {
   const entryMap = new Map<string, GradeEntry>(
     entries.map((entry) => [entryKey(entry.studentId, entry.date), entry]),
   );
-  const entryOf = (studentId: number, date: string) =>
+  const entryOf = (studentId: string, date: string) =>
     entryMap.get(entryKey(studentId, date));
   // The lesson the seating plan was left from, otherwise today's or the next one
   const lessonDate = searchParams.get("date") ?? seatingDate;
@@ -186,85 +199,22 @@ export function OverviewPage() {
       date,
       visibleGrades,
     );
-  /** Name and date of a cell, for the undo history. */
-  const describeCell = (student: SeatedStudent, date: string) =>
-    `${formatStudentName(student)}, ${format(parseISO(date), "dd.MM.")}`;
-
-  /** Why the current tool cannot be used on a cell, `null` if it can. */
-  const toolError = (student: SeatedStudent, { date, kind }: LessonColumn) => {
-    if (activeTool != "erase" && rules.isClosed(student.id, date, kind)) {
-      if (kind == "oral")
-        return "Wer nachschreibt, bekommt in dieser Stunde keine mündliche Note.";
-      if (kind == "projectMark" && rules.isRetaker(student.id, date))
-        return "Wer nachschreibt, wird in dieser Stunde nicht für das Projekt bewertet.";
-      return "Dieser Schüler hat seine Note für diese Klausur bzw. dieses Projekt an einem anderen Termin.";
-    }
-    if (isCancelled(date))
-      return activeTool == FAIL_TOOL || activeTool == "erase"
-        ? null
-        : "Bei Ausfall kann nur die 6 vergeben oder gelöscht werden.";
-    const fits =
-      activeTool == "erase" ||
-      (activeTool == "absent"
-        ? kind != "projectMark"
-        : activeTool.startsWith("mark:")
-          ? kind != "oral"
-          : kind == "oral");
-    return fits ? null : "Dieses Werkzeug passt nicht zu dieser Spalte.";
-  };
-
-  const handleTap = async (student: SeatedStudent, column: LessonColumn) => {
-    const { date, kind } = column;
-    if (mode == "comment") return setCommenting({ student, date });
-    const error = toolError(student, column);
-    if (error) return setMessage(error);
-    const entry = entryOf(student.id, date);
-    if (activeTool == "suggestion" && (entry?.grade != null || entry?.absent))
-      return;
-    const values = getToolValues(
-      activeTool == "suggestion"
-        ? `grade:${suggestionFor(student, date)}`
-        : activeTool,
-      typesOf(date),
-      kind,
-    );
-    if (!values)
-      return setMessage("Dieses Werkzeug passt nicht zu dieser Stunde.");
-    await history.change(
-      "Bewertung",
-      student.id,
-      date,
-      entry,
-      values,
-      `${describeCell(student, date)}: ${describeValues(values, points)}`,
-    );
-  };
-
-  /** Tap on a report's grade: marks replace the calculated grade, erasing brings it back. */
-  const handleReportTap = async (
-    student: SeatedStudent,
-    { date, report: kind }: ReportColumn,
-  ) => {
-    if (!activeTool.startsWith("mark:") && activeTool != "erase")
-      return setMessage("Hier können nur Noten gesetzt oder gelöscht werden.");
-    const before =
-      reportGrades.find(
-        (grade) =>
-          grade.date == date &&
-          grade.kind == kind &&
-          grade.studentId == student.id,
-      )?.grade ?? null;
-    const after = activeTool == "erase" ? null : getToolValue(activeTool);
-    await history.changeReport(
-      { date, kind },
-      student.id,
-      before,
-      after,
-      `${formatStudentName(student)}, ${REPORT_LABELS[kind]}: ${
-        after == null ? "Vorschlag" : formatGrade(after, points)
-      }`,
-    );
-  };
+  const { gradeCell, gradeReport } = useCellGrading({
+    tool: activeTool,
+    rules,
+    isCancelled,
+    entryOf,
+    typesOf,
+    suggestionFor,
+    reportGrades,
+    history,
+    points,
+    onMessage: setMessage,
+  });
+  const handleTap = (student: SeatedStudent, column: LessonColumn) =>
+    mode == "comment"
+      ? setCommenting({ student, date: column.date })
+      : gradeCell(student, column);
 
   /** The table as shown, for the export. */
   const exportData = () => ({
@@ -288,6 +238,7 @@ export function OverviewPage() {
     lessonDate,
     hasPhotos,
     hasTraits,
+    compact,
     options: {
       photos: photosOption,
       traits: traitsOption,
@@ -298,20 +249,80 @@ export function OverviewPage() {
 
   const currentMode = MODES.find((option) => option.value == mode);
 
+  const seatingLink: SpeedDialLink = {
+    key: "seating",
+    label: "Sitzplan",
+    icon: <SeatsIcon />,
+    help: "Sitzplan der Klasse: in der Stunde, aus der diese Übersicht geöffnet wurde, sonst in der heutigen oder nächsten.",
+    to: paths.seating(cls.id, lessonDate),
+  };
+  const modes = (layout: "row" | "full") => (
+    <ModeToggle
+      layout={layout}
+      value={mode}
+      onChange={setMode}
+      options={MODES.map((option) => ({
+        ...option,
+        label: compact && option.value == "comment" ? "Komm." : option.label,
+        disabled: option.value != "view" && dates.length == 0,
+      }))}
+    />
+  );
+  const toolButton = (
+    <GradeToolButton
+      tool={activeTool}
+      onChange={setTool}
+      hideMarks={!hasMarkColumns}
+      className="h-12 w-full max-w-80"
+    />
+  );
+  const hint =
+    mode == "comment"
+      ? "Zelle antippen, um den Kommentar zu bearbeiten oder einen neuen zu schreiben"
+      : shown
+        ? "Ein Tipp auf einen anderen Namen zeigt dessen Einträge"
+        : "Ein Tipp auf einen Namen zeigt nur die Einträge des Schülers";
+  /**
+   * A tap on a name shows only that student's entries, with the card on top if it was used last;
+   * while one student is shown, another name switches to them and the shown name opens the card.
+   */
+  const showStudent = (studentId: string) => {
+    if (shown ? studentId == shown.id : cardFirst) openCard();
+    setShownStudent(studentId);
+  };
+  const openCard = () => {
+    setCardOpen(true);
+    setCardFirst(true);
+  };
+  /** Closes the card but keeps the others covered, which the next name tap does again. */
+  const closeCard = () => {
+    setCardOpen(false);
+    setCardFirst(false);
+  };
+  const showAll = () => {
+    setShownStudent(null);
+    setCardOpen(false);
+  };
+  /** Who alone is shown, with the way to the card and back to all; slim on small screens. */
+  const shownNotice = shown && (
+    <>
+      <span className="min-w-0 truncate">
+        {compact ? "Nur " : "Nur die Einträge von "}
+        <span className="font-semibold text-ink">{nameOf(shown)}</span>
+        {compact ? "" : " sind sichtbar."}
+      </span>
+      <Button size="small" onClick={openCard}>
+        Karte
+      </Button>
+      <Button size="small" onClick={showAll}>
+        Alle zeigen
+      </Button>
+    </>
+  );
+
   return (
     <PointsContext value={points}>
-      <SpeedDialLayout
-        entries={dialEntries}
-        links={[
-          {
-            key: "seating",
-            label: "Sitzplan",
-            icon: <SeatsIcon />,
-            help: "Sitzplan der Klasse: in der Stunde, aus der diese Übersicht geöffnet wurde, sonst in der heutigen oder nächsten.",
-            to: paths.seating(cls.id, lessonDate),
-          },
-        ]}
-      >
+      <SpeedDialLayout entries={dialEntries} links={[seatingLink]}>
         <PageHeader
           back={<BackButton timetableUrl={paths.timetable(lessonDate)} />}
           previous={previous && paths.table(previous.id, previous.date)}
@@ -327,47 +338,32 @@ export function OverviewPage() {
             .join(" · ")}
         />
 
-        <ModeBar
-          current={currentMode?.label ?? ""}
-          modes={
-            <ModeToggle
-              value={mode}
-              onChange={setMode}
-              options={MODES.map((option) => ({
-                ...option,
-                disabled: option.value != "view" && dates.length == 0,
-              }))}
-            />
-          }
-          history={<HistoryButtons history={history} />}
-          footer={
-            shown && (
-              <>
-                Nur die Einträge von{" "}
-                <span className="font-semibold text-ink">{nameOf(shown)}</span>{" "}
-                sind sichtbar.
-                <Button size="small" onClick={() => setShownStudent(null)}>
-                  Alle zeigen
-                </Button>
-              </>
-            )
-          }
-          hint={
-            grading
-              ? null
-              : mode == "comment"
-                ? "Zelle antippen, um den Kommentar zu bearbeiten oder einen neuen zu schreiben"
-                : "Ein Tipp auf einen Namen zeigt nur dessen Einträge"
-          }
-        >
-          {grading && (
-            <GradeToolBar
-              tool={activeTool}
-              onChange={setTool}
-              hideMarks={!hasMarkColumns}
-            />
-          )}
-        </ModeBar>
+        {!compact && (
+          <ModeBar
+            current={currentMode?.label ?? ""}
+            modes={modes("row")}
+            history={<HistoryButtons history={history} />}
+            footer={shownNotice}
+            hint={grading ? null : hint}
+          >
+            {grading &&
+              (gradeButton ? (
+                <div className="flex justify-center">{toolButton}</div>
+              ) : (
+                <GradeToolBar
+                  tool={activeTool}
+                  onChange={setTool}
+                  hideMarks={!hasMarkColumns}
+                />
+              ))}
+          </ModeBar>
+        )}
+
+        {compact && shown && (
+          <div className="card flex shrink-0 items-center gap-1 py-0.5 pr-1 pl-3 text-sm text-muted">
+            {shownNotice}
+          </div>
+        )}
 
         <div className="relative min-h-0 flex-1">
           <OverviewTable
@@ -412,18 +408,45 @@ export function OverviewPage() {
             showPhotos={showPhotos && hasPhotos}
             showTraits={showTraits}
             shown={shown}
-            onShow={setShownStudent}
+            onShow={showStudent}
             entryOf={entryOf}
             typesOf={typesOf}
             isCancelled={isCancelled}
             rules={rules}
             suggestionFor={suggestionFor}
             onTap={handleTap}
-            onReportTap={handleReportTap}
+            onReportTap={gradeReport}
             onMenu={openMenu}
             onCancel={setCancelTarget}
           />
         </div>
+
+        {compact && (
+          <BottomBar
+            current={currentMode?.label ?? ""}
+            modes={modes("full")}
+            history={<HistoryButtons history={history} round />}
+          >
+            {grading ? toolButton : hint}
+          </BottomBar>
+        )}
+
+        {shown && cardOpen && (
+          <StudentCard
+            student={shown}
+            name={nameOf(shown)}
+            // The setting itself: small screens leave photos out of the table only for room
+            showPhoto={photosOption[0]}
+            traits={traitsOf(shown)}
+            columns={columns}
+            entryOf={entryOf}
+            typesOf={typesOf}
+            isCancelled={isCancelled}
+            rules={rules}
+            onCover={closeCard}
+            onClose={showAll}
+          />
+        )}
 
         {menu}
 

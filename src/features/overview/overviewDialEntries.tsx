@@ -16,10 +16,12 @@ import {
 } from "../../components/icons";
 
 type OverviewDialOptions = {
-  classId: number;
+  classId: string;
   lessonDate: string | null;
   hasPhotos: boolean;
   hasTraits: boolean;
+  /** Small screens always show the narrowest table, without photos, traits and full names. */
+  compact: boolean;
   options: Record<
     "photos" | "traits" | "nicknames" | "lastNameSort",
     SwitchOption
@@ -32,10 +34,11 @@ export function overviewDialEntries({
   lessonDate,
   hasPhotos,
   hasTraits,
+  compact,
   options,
 }: OverviewDialOptions) {
   const entries = classPageEntries(classId, lessonDate, hasPhotos);
-  if (hasPhotos) {
+  if (hasPhotos && !compact) {
     entries.push(
       visibilitySwitch(
         {
@@ -49,7 +52,7 @@ export function overviewDialEntries({
       ),
     );
   }
-  if (hasTraits) {
+  if (hasTraits && !compact) {
     entries.push(
       visibilitySwitch(
         {
@@ -63,19 +66,23 @@ export function overviewDialEntries({
       ),
     );
   }
+  if (!compact) {
+    entries.push(
+      displaySwitch(
+        {
+          key: "nicknames",
+          on: { label: "Spitznamen", action: "volle Namen" },
+          off: { label: "Volle Namen", action: "Spitznamen" },
+          icon: <SmileIcon />,
+          offIcon: <BadgeIcon />,
+          help: "Zeigt Spitznamen statt der vollen Namen; solange nicht nach Nachname sortiert wird, folgt die Reihenfolge den angezeigten Namen.",
+        },
+        options.nicknames,
+      ),
+    );
+  }
+  // Sorting comes after the display options, so they stay together
   entries.push(
-    displaySwitch(
-      {
-        key: "nicknames",
-        on: { label: "Spitznamen", action: "volle Namen" },
-        off: { label: "Volle Namen", action: "Spitznamen" },
-        icon: <SmileIcon />,
-        offIcon: <BadgeIcon />,
-        help: "Zeigt Spitznamen statt der vollen Namen; solange nicht nach Nachname sortiert wird, folgt die Reihenfolge den angezeigten Namen.",
-      },
-      options.nicknames,
-    ),
-    // Sorting comes after the display options, so they stay together
     displaySwitch(
       {
         key: "lastNameSort",

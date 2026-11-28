@@ -1,6 +1,7 @@
 import { IconButton } from "@mui/material";
 import type { ReactNode } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { useSwipe } from "../hooks/useSwipe";
 import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
 
 type PageHeaderProps = {
@@ -35,7 +36,7 @@ function Arrow({
       replace
       disabled={!to}
       aria-label={label}
-      className="bg-surface shadow-tile disabled:opacity-40"
+      className="shrink-0 bg-surface shadow-tile disabled:opacity-40 compact:h-10 compact:w-10"
     >
       {icon}
     </IconButton>
@@ -44,7 +45,9 @@ function Arrow({
 
 /**
  * Header of a page: the way back at the left and the centered title, optionally between
- * arrows; the right end stays free for the speed dial.
+ * arrows; swiping the title goes there too. The right end stays free for the speed dial. Small
+ * screens give the arrows the whole room between the way back and the speed dial, so they
+ * keep their place whatever the title's width.
  */
 export function PageHeader({
   back,
@@ -54,12 +57,24 @@ export function PageHeader({
   next,
   help,
 }: PageHeaderProps) {
+  const navigate = useNavigate();
   const arrows = previous !== undefined || next !== undefined;
+  const swipe = useSwipe((direction) => {
+    const to = direction == 1 ? next : previous;
+    if (to) navigate(to, { replace: true });
+  });
   return (
     // Equal outer columns keep the title centered
-    <header className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+    <header className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 compact:flex compact:items-start compact:gap-1">
       <div className="justify-self-start">{back}</div>
-      <div className="flex items-center gap-3" data-help={help}>
+      <div
+        className="flex items-center gap-3 compact:mx-1 compact:min-w-0 compact:flex-1 compact:items-start compact:gap-1"
+        data-help={
+          help && arrows
+            ? `${help} Wischen über den Titel wechselt ebenso.`
+            : help
+        }
+      >
         {arrows && (
           <Arrow
             to={previous ?? null}
@@ -67,11 +82,18 @@ export function PageHeader({
             icon={<ChevronLeftIcon />}
           />
         )}
-        <div className="min-w-56 text-center portrait:min-w-44">
-          <div className="flex items-center justify-center gap-2 text-xl font-bold tracking-tight">
+        <div
+          {...(arrows ? swipe : {})}
+          className="min-w-56 touch-pan-y text-center portrait:min-w-44 compact:flex compact:min-h-10 compact:min-w-0 compact:flex-1 compact:flex-col compact:justify-center"
+        >
+          <div className="flex items-center justify-center gap-2 text-xl font-bold tracking-tight compact:flex-wrap compact:gap-x-1.5 compact:gap-y-0 compact:text-[0.9375rem] compact:leading-tight">
             {title}
           </div>
-          {subtitle && <div className="text-sm text-muted">{subtitle}</div>}
+          {subtitle && (
+            <div className="text-sm text-muted compact:truncate compact:text-xs">
+              {subtitle}
+            </div>
+          )}
         </div>
         {arrows && (
           <Arrow
@@ -81,7 +103,8 @@ export function PageHeader({
           />
         )}
       </div>
-      <div />
+      {/* Room for the speed dial: the switch to the other page of the class, help and menu */}
+      <div className="compact:w-[8.25rem] compact:shrink-0" />
     </header>
   );
 }

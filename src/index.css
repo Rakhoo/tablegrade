@@ -2,6 +2,18 @@
 @layer theme, base, mui, components, utilities;
 @import "tailwindcss";
 
+/* Small screens like phones, in both orientations; matches COMPACT_QUERY in useCompact.ts */
+@custom-variant compact {
+  @media (max-width: 599.98px) {
+    @slot;
+  }
+  @media (max-height: 499.98px) {
+    @slot;
+  }
+}
+/* Screens of little height, e.g. phones in landscape */
+@custom-variant short (@media (max-height: 499.98px));
+
 /* Design tokens of the default theme; the selected theme overrides them, see useAppTheme */
 @theme {
   --font-sans:

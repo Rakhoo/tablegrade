@@ -4,6 +4,12 @@ import { rememberReturnPage } from "../lib/returnPage";
 import { HelpOverlay } from "./help/HelpOverlay";
 import { ChevronDownIcon, HelpIcon, SettingsIcon } from "./icons";
 import { paths } from "../lib/paths";
+import { AttentionDot } from "./AttentionDot";
+import { useAttention } from "../hooks/useAttention";
+import { useSyncStatus } from "../hooks/useSyncStatus";
+import { useCompact } from "../hooks/useCompact";
+import { HelpSteps } from "./help/HelpSteps";
+import { worstTone, type AttentionTone } from "../lib/attention";
 
 /** An entry of the speed dial: a link, an action or a toggle. */
 export type SpeedDialEntry = {
@@ -25,6 +31,8 @@ export type SpeedDialEntry = {
   keepOpen?: boolean;
   /** Marks an entry that deletes something in red. */
   danger?: boolean;
+  /** Dot on the icon, e.g. on the settings while something there needs a step. */
+  attention?: AttentionTone | null;
 };
 
 /** A page of the class, linked next to the help instead of inside the dial. */
@@ -72,6 +80,7 @@ function SpeedDialItem({
     checked,
     keepOpen,
     danger,
+    attention,
   } = entry;
   const isToggle = checked != undefined;
   const content = (
@@ -118,11 +127,14 @@ function SpeedDialItem({
       ) : (
         <span
           className={
-            "flex h-11 w-[5.5rem] shrink-0 items-center justify-center rounded-full " +
+            "relative flex h-11 w-[5.5rem] shrink-0 items-center justify-center rounded-full " +
             (danger ? "bg-red-600 text-white" : "bg-brand-50 text-brand-700")
           }
         >
           {icon}
+          {attention && (
+            <AttentionDot tone={attention} className="absolute top-1 right-5" />
+          )}
         </span>
       )}
     </>
@@ -179,7 +191,7 @@ const STAGGER_MS = 20;
 
 type SpeedDialProps = {
   entries: SpeedDialEntry[];
-  /** Pages always shown left of the help, with their label in landscape. */
+  /** Pages always shown left of the help, with their label in landscape on large screens. */
   links?: SpeedDialLink[];
   /** Asks before a link is followed, e.g. about unsaved input; calls `go` to follow it. */
   guard?: (go: () => void) => void;
@@ -188,40 +200,45 @@ type SpeedDialProps = {
 /** No links next to the help; a constant, so the default stays the same between renders. */
 const NO_LINKS: SpeedDialLink[] = [];
 
+const CIRCLE =
+  "flex h-11 w-11 items-center justify-center rounded-full compact:h-10 compact:w-10";
+const ROUND_BUTTON = `${CIRCLE} shadow-card transition-transform active:scale-95`;
+
 /**
  * Speed dial in the top right corner. Collapsed it only shows the help, the button that opens
  * it and links to the other pages of a class, if any; open it lists all features of the page
- * with their labels above everything else, the settings always last.
+ * with their labels above everything else, scrolling when they do not fit, the settings always
+ * last. Small screens explain the page step by step and get smaller buttons.
  */
 function SpeedDial({ entries, links = NO_LINKS, guard }: SpeedDialProps) {
   const { pathname, search } = useLocation();
   /** Pages with a real way back name the page they were opened from */
   const rememberFrom = (to: string) =>
     rememberReturnPage(to, pathname + search);
+  const compact = useCompact();
   const [openState, setOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   // The help explains the entries while open, and the page with the permanent buttons otherwise
-  const [dial, setDial] = useState<HTMLElement | null>(null);
-  const all: SpeedDialEntry[] = [
-    ...entries,
-    {
-      key: "settings",
-      label: "Einstellungen",
-      icon: <SettingsIcon />,
-      help: "Schuljahre, Darstellung, Benotung, Sicherung und mehr.",
-      to: paths.settings(),
-      disabled: pathname == paths.settings(),
-    },
-  ];
+  const [nav, setNav] = useState<HTMLElement | null>(null);
+  const attention = worstTone(useAttention());
+  const syncing = useSyncStatus().phase == "syncing";
+  const settings: SpeedDialEntry = {
+    key: "settings",
+    label: "Einstellungen",
+    icon: <SettingsIcon />,
+    help: "Schuljahre, Darstellung, Benotung, Sicherung und mehr. Ein Punkt zeigt, dass dort etwas zu tun ist.",
+    to: paths.settings(),
+    disabled: pathname == paths.settings(),
+    attention,
+  };
+  // Folding back takes as long as the last entry's delay plus its transition
+  const closeMs = 200 + (entries.length + 1) * STAGGER_MS;
+  const all = [...entries, settings];
   // Without a usable entry the dial stays closed and empty, its button visibly disabled
   const usable = all.some((entry) => !entry.disabled);
   const open = openState && usable;
   const shown = usable ? all : [];
 
-  // Folding back takes as long as the last entry's delay plus its transition
-  const closeMs = 200 + all.length * STAGGER_MS;
-  const circle = "flex h-11 w-11 items-center justify-center rounded-full";
-  const roundButton = `${circle} shadow-card transition-transform active:scale-95`;
   return (
     <>
       <div
@@ -232,27 +249,15 @@ function SpeedDial({ entries, links = NO_LINKS, guard }: SpeedDialProps) {
         onClick={() => setOpen(false)}
       />
       {/* The container spans the closed entries as well, so only its contents take taps */}
-      <div className="pointer-events-none absolute top-4 right-4 z-[1200] flex flex-col items-end gap-2">
-        <div className="pointer-events-auto flex gap-2">
-          {links.map(({ key, label, icon, to, help }) => (
-            <Link
-              key={key}
-              to={to}
-              aria-label={label}
-              data-help={help}
-              onClick={() => rememberFrom(to)}
-              className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-surface text-brand-700 shadow-card transition-transform active:scale-95 landscape:pr-4 landscape:pl-3"
-            >
-              {icon}
-              <span className="text-sm font-medium portrait:hidden">
-                {label}
-              </span>
-            </Link>
+      <div className="pointer-events-none absolute top-4 right-4 z-[1200] flex max-h-[calc(100%-2rem)] flex-col items-end gap-2 compact:top-2.5 compact:right-2.5 compact:max-h-[calc(100%-1.25rem)]">
+        <div className="pointer-events-auto flex shrink-0 gap-2 compact:gap-1.5">
+          {links.map((link) => (
+            <PageSwitch key={link.key} link={link} />
           ))}
           <button
             type="button"
             aria-label="Hilfe"
-            className={`${roundButton} bg-surface text-brand-700`}
+            className={`${ROUND_BUTTON} bg-surface text-brand-700`}
             data-help="Erklärt die Seite, bei offenem Menü das Menü."
             onClick={() => setHelpOpen(true)}
           >
@@ -264,13 +269,16 @@ function SpeedDial({ entries, links = NO_LINKS, guard }: SpeedDialProps) {
             aria-expanded={open}
             disabled={!usable}
             className={
-              usable
-                ? `${roundButton} bg-brand-600 text-white`
-                : `${circle} bg-line text-muted`
+              "relative " +
+              (usable
+                ? `${ROUND_BUTTON} bg-brand-600 text-white`
+                : `${CIRCLE} bg-line text-muted`) +
+              // A running sync only tints the ring, so it stays unobtrusive
+              (syncing ? " animate-pulse ring-2 ring-brand-300" : "")
             }
             data-help={
               usable
-                ? "Öffnet das Menü mit allen weiteren Funktionen."
+                ? "Öffnet das Menü mit allen weiteren Funktionen. Ein Punkt zeigt, dass in den Einstellungen etwas zu tun ist; ein pulsierender Rand, dass gerade abgeglichen wird."
                 : "Hier gibt es gerade keine weiteren Funktionen."
             }
             onClick={() => setOpen(!open)}
@@ -281,15 +289,21 @@ function SpeedDial({ entries, links = NO_LINKS, guard }: SpeedDialProps) {
                 "transition-transform duration-200 " + (open ? "" : "rotate-90")
               }
             />
+            {attention && !open && (
+              <AttentionDot
+                tone={attention}
+                className="absolute -top-0.5 -right-0.5"
+              />
+            )}
           </button>
         </div>
         {/* Always rendered, so closing can be animated as well; hidden once the entries are */}
         <nav
-          ref={setDial}
+          ref={setNav}
           aria-label="Menü"
           aria-hidden={!open}
           className={
-            "flex max-h-[calc(100dvh-6rem)] flex-col items-stretch gap-2 overflow-y-auto p-1 " +
+            "flex min-h-0 flex-col items-stretch gap-2 overflow-y-auto overscroll-contain p-1 " +
             (open ? "pointer-events-auto" : "")
           }
           style={{
@@ -301,7 +315,7 @@ function SpeedDial({ entries, links = NO_LINKS, guard }: SpeedDialProps) {
             <div
               key={entry.key}
               className={
-                "transition-[opacity,transform] duration-200 ease-out " +
+                "shrink-0 transition-[opacity,transform] duration-200 ease-out " +
                 (open
                   ? "translate-y-0 opacity-100"
                   : "-translate-y-3 opacity-0")
@@ -321,15 +335,45 @@ function SpeedDial({ entries, links = NO_LINKS, guard }: SpeedDialProps) {
           ))}
         </nav>
       </div>
-      {helpOpen && (
-        // Explaining both at once would crowd the screen
-        <HelpOverlay
-          scope={dial}
-          inside={open}
-          onClose={() => setHelpOpen(false)}
-        />
-      )}
+      {helpOpen &&
+        (compact ? (
+          <HelpSteps
+            scope={nav}
+            inside={open}
+            onClose={() => setHelpOpen(false)}
+          />
+        ) : (
+          // Explaining both at once would crowd the screen
+          <HelpOverlay
+            scope={nav}
+            inside={open}
+            onClose={() => setHelpOpen(false)}
+          />
+        ))}
     </>
+  );
+}
+
+/**
+ * Link to another page of the class next to the help, e.g. from the seating plan to the
+ * overview table; labeled only in landscape on large screens.
+ */
+function PageSwitch({ link }: { link: SpeedDialLink }) {
+  const { pathname, search } = useLocation();
+  const { label, icon, to, help } = link;
+  return (
+    <Link
+      to={to}
+      aria-label={label}
+      data-help={help}
+      onClick={() => rememberReturnPage(to, pathname + search)}
+      className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full compact:h-10 compact:min-w-10 bg-surface text-brand-700 shadow-card transition-transform active:scale-95 landscape:pr-4 landscape:pl-3 compact:landscape:px-0"
+    >
+      {icon}
+      <span className="text-sm font-medium portrait:hidden compact:hidden">
+        {label}
+      </span>
+    </Link>
   );
 }
 
@@ -351,7 +395,9 @@ export function SpeedDialLayout({
   children,
 }: SpeedDialLayoutProps) {
   return (
-    <div className={`relative flex h-full min-h-0 p-4 ${className}`}>
+    <div
+      className={`relative flex h-full min-h-0 p-4 compact:p-2.5 ${className}`}
+    >
       {children}
       <SpeedDial entries={entries} links={links} guard={guard} />
     </div>

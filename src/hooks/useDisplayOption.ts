@@ -14,6 +14,10 @@ const DISPLAY_OPTIONS = {
   lastNameSort: false,
   /** Seating plan zoomed in on the seated students. */
   zoom: true,
+  /** Grading with one tool button on large screens too; small screens always use it. */
+  gradeButton: false,
+  /** A tap on a name in the overview opens the student card; otherwise it only covers the others. */
+  studentCard: true,
 };
 
 export type DisplayOption = keyof typeof DISPLAY_OPTIONS;
@@ -26,8 +30,10 @@ const STORAGE_KEYS: Record<DisplayOption, string> = {
   nicknames: "overviewNicknames",
   lastNameSort: "overviewLastNameSort",
   zoom: "seatZoom",
+  gradeButton: "gradeButton",
+  studentCard: "studentCard",
 };
 
-/** A display option shared by seating plan and overview table, kept on the device. */
+/** A display option of the class pages, kept on the device. */
 export const useDisplayOption = (option: DisplayOption) =>
   useStoredBoolean(STORAGE_KEYS[option], DISPLAY_OPTIONS[option]);

@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import type { GradeEntry, SeatedStudent, Trait } from "../../db";
+import { useCompact } from "../../hooks/useCompact";
 import { useSettings } from "../../hooks/useSettings";
 import { formatStudentName } from "../../lib/formatters";
 import { isExamDay, MARK_FIELD, MARK_KIND } from "../../lib/grades";
@@ -32,7 +33,7 @@ const COMPACT_SIZES = {
 } as CSSProperties;
 
 type OverviewTableProps = {
-  classId: number;
+  classId: string;
   columns: OverviewColumn[];
   /** Students in display order. */
   rows: SeatedStudent[];
@@ -53,8 +54,9 @@ type OverviewTableProps = {
   showTraits: boolean;
   /** Student whose entries alone stay visible. */
   shown: SeatedStudent | undefined;
-  onShow: (studentId: number | null) => void;
-  entryOf: (studentId: number, date: string) => GradeEntry | undefined;
+  /** Tap on a student's name. */
+  onShow: (studentId: string) => void;
+  entryOf: (studentId: string, date: string) => GradeEntry | undefined;
   typesOf: TypesOf;
   isCancelled: (date: string) => boolean;
   rules: MarkRules;
@@ -95,8 +97,10 @@ export function OverviewTable({
   onCancel,
 }: OverviewTableProps) {
   const settings = useSettings();
+  // Small screens always get the compact table
+  const compactTable = useCompact() || settings.compactTable;
   /** Size of the grade symbols in the cells; marks match it (see `TableCells`). */
-  const iconSize = settings.compactTable ? 20 : 26;
+  const iconSize = compactTable ? 20 : 26;
   const grading = mode == "grade";
   const tableArea = useRef<HTMLElement>(null);
 
@@ -244,7 +248,7 @@ export function OverviewTable({
       {empty ?? (
         <table
           className="border-separate border-spacing-0"
-          style={settings.compactTable ? COMPACT_SIZES : COMFORTABLE_SIZES}
+          style={compactTable ? COMPACT_SIZES : COMFORTABLE_SIZES}
         >
           <thead>
             <tr>
@@ -287,9 +291,7 @@ export function OverviewTable({
                     nameWidth={nameWidth}
                     shown={shown?.id == student.id}
                     hidden={hidden}
-                    onTap={() =>
-                      onShow(shown?.id == student.id ? null : student.id)
-                    }
+                    onTap={() => onShow(student.id)}
                   />
                   {columns.map((column, columnIndex) =>
                     hidden ? (

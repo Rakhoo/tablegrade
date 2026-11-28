@@ -16,10 +16,15 @@ as renaming them would break the deployment or lose stored data.
 
 ## Privacy
 
-All data stays on the device: SQLite in the browser (SQLocal on top of OPFS), no backend, no
-accounts, no analytics. Student data never leaves the device unless the user exports a backup.
-The only network request fetches school holidays from
+All data stays on the device: SQLite in the browser (SQLocal on top of OPFS), no analytics.
+Without an account there is no backend: student data never leaves the device unless the user
+exports a backup. The only network request then fetches school holidays from
 [mehr-schulferien.de](https://www.mehr-schulferien.de) (no personal data is sent).
+
+Sync between devices is optional and off by default (settings, "Konto & Sync"). With it, the
+app encrypts every record and photo on the device before upload. The own server
+([server/](server/README.md)) only sees ciphertext, wrapped keys, hashed IDs and time stamps.
+Nobody but the user can read the data or reset the recovery key.
 
 ## Features
 
@@ -67,6 +72,33 @@ The only network request fetches school holidays from
     step is named after its mode (*Ermahnung* or *Maßnahme*, *Bewertung*,
     *Kommentar*, *Anordnung*; struck through for removals) and describes the student and value
     ([src/hooks/useEditHistory.ts](src/hooks/useEditHistory.ts)).
+- **Small screens** (phones, narrow windows): below 600 px width or 500 px height the app
+  switches to a one-hand layout (`useCompact` in [src/hooks/useCompact.ts](src/hooks/useCompact.ts),
+  the Tailwind variant `compact:` in [src/index.css](src/index.css); `short:` for low height
+  only). Tablets and wide windows stay as they are. Landscape layouts (week grid, side bar)
+  need a low screen like a phone in landscape; narrow windows get the portrait layouts.
+  - The speed dial stays in the top right corner with smaller buttons; the switch between
+    seating plan and overview table next to it shows only its icon. Its entries scroll when
+    they do not fit. The help explains one element after the other with a frame and "Weiter"
+    ([src/components/help/HelpSteps.tsx](src/components/help/HelpSteps.tsx)), with the menu
+    open its entries.
+  - Page headers show the way back as an arrow; the lesson arrows use the whole room up to
+    the speed dial, so they keep their place whatever the title's width, and the title wraps
+    instead of being cut.
+  - Seating plan and overview table have a bar at the bottom: the mode choice above, undo and
+    redo as round buttons (the step shows in a short notice) and the tool button or the mode's
+    hint below; in landscape the overview puts it all into one row.
+  - Dialogs open as sheets from the bottom on narrow screens (theme in [src/theme.ts](src/theme.ts)),
+    notices at the bottom sit above the bars.
+  - Timetable in portrait: one day with day chips (a long press sets "Ausfall"), swiping
+    switches the day (Friday to Monday), the week bar opens the calendar in a dialog; the
+    week arrows keep the shown weekday. In
+    landscape the week with lower rows and without subjects. "Neue Klasse" and "Übersichten"
+    move into the speed dial.
+  - Overview table: always compact, nicknames, no photos and traits (their switches are left
+    out).
+  - Settings: a list of the topics; a tap opens one as a page of its own ("Themen" leads
+    back; the URL is replaced, so one step back leaves the settings). Tapping the title of "Daten und Export" seven times unlocks the developer card.
 - **Timetable** (`/timetable`): week picker (Monday–Friday only) and the timetable of the
   selected week, one row per lesson, with its start and end time below the number once the
   lesson times are set; optionally only the days and lessons with classes (see Settings).
@@ -97,7 +129,15 @@ The only network request fetches school holidays from
     switches for zoom, photos, duties and traits.
   - *Ermahnen*: each tap cycles a student through yellow → red → none.
   - *Bewerten*: the tool bar (grade symbols, "abwesend", suggestion, lesson type, marks for
-    exams and projects and one delete tool at the right for both) stays open below the header;
+    exams and projects and one delete tool at the right for both) stays open below the header.
+    A retake and a project on one day get one row of marks each, so a tap on a mark also picks
+    which one it sets. Small screens (and others with the switch in *Darstellung* → *Bedienung*)
+    have one tool button instead ([src/components/GradePicker.tsx](src/components/GradePicker.tsx)): holding it opens all tools
+    next to it ([src/components/OptionPicker.tsx](src/components/OptionPicker.tsx)), sliding
+    marks one, shown enlarged above the finger, and releasing picks it; releasing on the
+    button (e.g. after a tap) keeps them open for a tap, releasing anywhere else cancels; the lesson type sits on a small button next to it.
+    Holding a student opens the same choices for this student only (the tool stays), in
+    *Ermahnen* the three levels;
     tapping a student applies the tool (the suggestion shows the nib of the app icon). The suggestion is the
     default tool; without previous grades it suggests the shown symbol closest to a plain 3,
     the better one of two equally close. Erasing a student with several grades in the lesson
@@ -105,6 +145,13 @@ The only network request fetches school holidays from
   - *Kommentieren*: the only place for comments. Speech bubbles show their first words, a tap
     edits the comment or starts a new one.
   - *Anordnen*: drag students to whole or half seats; dropping onto a student swaps both.
+  - In landscape a side bar holds the way back (an arrow in its top left corner, level with
+    the speed dial), title with the lesson arrows (swiping the title
+    switches too), undo/redo, the modes and their tools (the tool button above the lesson
+    type), so the plan gets the whole height
+    ([src/features/classroom/ClassroomRail.tsx](src/features/classroom/ClassroomRail.tsx)). It
+    sits on the right, below the speed dial with the switch to the overview.
+  - Seats under 44 px show no photo, under 64 px smaller badges, so names stay readable.
   - "Zoom" zooms in on the smallest part of the room holding
     all seated students. The seats get larger, not the text, so longer names and larger photos
     fit; each direction grows on its own, so that part fills the plan from corner to corner,
@@ -145,12 +192,29 @@ The only network request fetches school holidays from
     first one. Students sharing a given name get as much of the last name as needed ("Anna M.",
     "Anna Mü."), same names are numbered ("Anna 1", "Anna 2").
 
+- **Konto & Sync** (settings tab, off by default): an account with Microsoft or Google
+  sign-in keeps several devices in sync, end-to-end encrypted. A recovery key, another device
+  or a passkey unlocks the data on a new device. A wizard leads through the required steps;
+  an expired sign-in only shows a notice, the app keeps working offline. New accounts
+  ask for access (contact email and a short reason) and wait until Mario approves them on the
+  server. Details in
+  [Settings](#settings).
+- **Hints on open points** (`lib/attention.ts`, `hooks/useAttention.ts`): no school year and a
+  sync that needs a step or failed put a dot (`components/AttentionDot.tsx`, yellow or red) on the speed dial
+  button, on its "Einstellungen" entry and on the settings tab concerned; a running sync
+  only pulses the ring of the speed dial button. The settings open on the first tab with an
+  open point (fixed at opening). Backups have no reminder and no date of the last one; they
+  stay possible in *Daten und Export*.
+
 ### Installed app (PWA)
 
 - SQLocal silently falls back to an in-memory database if OPFS fails, for example without
   cross-origin isolation or on a timeout of its storage worker. `rootLoader` detects that,
   retries once by reloading and otherwise blocks the app with `StorageErrorPage`, as all input
   would be lost. It also requests persistent storage.
+- An error that stops the app before or while it renders (e.g. a part of the app that fails
+  to load) shows "Notenfeder konnte nicht starten." with the error and "Neu laden", which also
+  clears the offline copy of the app ([src/main.tsx](src/main.tsx)); the data stays.
 - The app only runs installed. In a browser tab `/` shows nothing but the install instructions
   (`src/features/install/InstallPage.tsx`) and the database is never opened; only
   `npm run dev` runs in a tab.
@@ -177,8 +241,15 @@ The only network request fetches school holidays from
   with the seating plan), and nicknames, and after them the sorting switch (rows sorted by last name,
   shown or not, else by the shown names; exports follow it). Rows and columns are tinted,
   comments are marked with a small symbol, and a long press on a date cancels that lesson. A
-  tap on a name covers the entries of all other students and hides all traits, to show a
-  student their own.
+  tap on a name covers the entries of all other students (and hides all traits) and opens a
+  card with all entries of the student, newest first
+  ([src/features/overview/StudentCard.tsx](src/features/overview/StudentCard.tsx)), to show a
+  student their own. "In der Tabelle zeigen" closes only the card, "Schließen" shows all
+  again. While one student is shown, a notice names them with "Karte" and "Alle zeigen" (on
+  phones a slim strip above the table), and a tap on another name switches to that student
+  without the card. Whether a tap on a name opens the card first is set in *Darstellung* →
+  *Bedienung*; an opened table then follows the choice made last in it ("In der Tabelle
+  zeigen" or "Karte").
 - **Lesson types**: a lesson can be a *Klausur* (classic marks 1 to 6 with tendencies, plus
   "abwesend", no oral grades) or carry a *Projekt*, a *Nachklausur* or both. They are chosen
   on the date in the overview and in the grading tool bar of the seating plan; a second tap
@@ -199,7 +270,12 @@ The only network request fetches school holidays from
 ## Stack
 
 React 19, TypeScript, Vite, VitePWA, SQLocal + Drizzle ORM, MUI (+ MUI X date pickers),
-Tailwind CSS 4, React Router (hash routing), date-fns.
+Tailwind CSS 4, React Router (hash routing), date-fns. Encryption and sync use only browser
+APIs (WebCrypto, WebAuthn, IndexedDB, fetch, WebSocket); tests run with Vitest.
+
+Sync server ([server/](server/README.md)): Go with SQLite (`modernc.org/sqlite`), passkeys
+(`go-webauthn`), Microsoft/Google sign-in (`go-oidc`) and WebSocket. It runs with Docker Compose
+on a Raspberry Pi and is reachable through Tailscale Funnel.
 
 ## Development
 
@@ -216,22 +292,64 @@ npm run dev
 | `npm run build`               | type check and production build into `dist/`               |
 | `npm run preview`             | serve the production build locally (temporary database)    |
 | `npm run lint`                | oxlint                                                     |
+| `npm test`                    | Vitest unit tests (`src/**/*.test.ts`, Node, no browser)   |
+| `npm run test:e2e`            | end-to-end test of sync against the real Go server (needs Go) |
 | `npm run generate-pwa-assets` | render `public/apple-touch-icon.png` from its SVG source   |
 
 SQLocal needs cross-origin isolation. The dev server gets the headers from the SQLocal Vite
 plugin; in production `public/_headers` sets `Cross-Origin-Embedder-Policy` and
 `Cross-Origin-Opener-Policy` for Cloudflare Pages.
 
+### Sync locally
+
+Without `VITE_SYNC_URL` the build has no sync: turning it on in the settings shows the message
+„Für diese Version gibt es keinen Sync-Server.“, the rest of the app works as before. Two ways to work on the sync UI:
+
+- `VITE_SYNC_DEMO=true npm run dev`: the facade (`src/sync/index.ts`) returns sample data, no
+  server needed. Normal builds drop the demo.
+- Real server (needs Go, see [server/README.md](server/README.md)):
+
+  ```bash
+  cd server
+  APP_ORIGINS=http://localhost:5173 RP_ID=localhost go run ./cmd/notenfeder-server
+  # second terminal, repo root
+  VITE_SYNC_URL=http://localhost:8080 npm run dev
+  ```
+
+`npm run test:e2e` ([src/sync/e2e.test.ts](src/sync/e2e.test.ts)) builds the server, starts
+it with `DEV_AUTH=1` and a temporary data folder, and syncs three simulated devices
+(`node:sqlite`) over real HTTP and WebSocket: first upload, recovery key, device link, last
+write wins, deletion, photo, offline phase, server restored from a backup, revoked device and
+account deletion. CI runs it in its own job.
+
+CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs only the jobs a push or pull
+request concerns: a first job compares the changed files with `git diff`. The frontend job runs
+for changes outside `server/`, `docs/`, `.claude/`, `.github/` and Markdown, the server job for
+`server/`, the end-to-end job for either. A changed `ci.yml`, a new branch or a force push runs
+all of them.
+
 ## Deployment
 
-Every push to `main` runs [.github/workflows/deploy.yml](.github/workflows/deploy.yml): it
-builds the app and publishes `dist/` to the Cloudflare Pages project `tablegrade`. The
+Every push to `main` or `dev` that changes the frontend build (`src/` without tests, `public/`,
+`index.html`, package and build config, the workflow itself) runs
+[.github/workflows/deploy.yml](.github/workflows/deploy.yml); server, docs or tests alone deploy
+nothing:
+it builds the app and publishes `dist/` to the Cloudflare Pages project `tablegrade`, from
+`main` as production, from `dev` (the development branch for ad hoc fixes and the target of
+later `<feature>/integration` branches) always as the preview at `dev.tablegrade.pages.dev`. The
 repository needs the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
 The message of the newest commit of a push steers the deployment: `[skip deploy]` deploys
-nothing, `[deploy dev]` publishes a preview at `dev.tablegrade.pages.dev` instead of
+nothing, `[deploy dev]` on `main` publishes the preview instead of
 production (its own origin, so an installed dev app keeps its own data). GitHub's `[skip ci]`
 skips all workflows. Run manually, the workflow asks for the target (`production` or `dev`).
+The build reads the repository variable `VITE_SYNC_URL` (the server's Tailscale address);
+without it the app has no sync. A preview build uses `VITE_SYNC_URL_DEV` instead, if set.
+
+The sync server deploys on its own: a push to `main` (or `dev`, tag `dev` only) that changes `server/` runs
+[.github/workflows/server-image.yml](.github/workflows/server-image.yml), which builds the
+image for GHCR; a timer on the Raspberry Pi pulls it. Setup, configuration, backup and
+restore: [server/README.md](server/README.md).
 
 ## Project structure
 
@@ -241,19 +359,22 @@ src/
 ├── rootLoader.ts                   settings and storage check for every page
 ├── theme.ts, index.css             MUI theme and CSS design tokens
 ├── components/                     shared UI: speed dial (and its entries), page header, mode
-│                                   bar, undo/redo, grade tool bar, the frame of a class's sub
+│                                   bar and bottom bar, undo/redo, grade tool bar, tool button
+│                                   and option picker, the frame of a class's sub
 │                                   pages, empty states, icons, dialogs
 │   ├── brand/                      mascot (raven silhouette), loading nib, startup screen
-│   └── help/                       help overlay: component, targets, placement, geometry
+│   └── help/                       help overlay and the step-by-step help of small screens:
+│                                   components, targets, placement, geometry
 ├── features/
-│   ├── timetable/                  timetable page, grid, backup reminder
+│   ├── timetable/                  timetable page, grid, day chips
 │   ├── classroom/                  seating plan page, seat grid, its dialogs
 │   ├── classList/                  class selection of the overviews
 │   ├── overview/                   overview table with its headers, cells and type menu
 │   ├── classEdit/                  class editor page (new class and editing): fields, roster
 │                                   list and tools, student dialog
 │   ├── nameTrainer/                name cards page
-│   ├── settings/                   settings page, one component per topic
+│   ├── settings/                   settings page, one component per topic; `Sync*` views
+│                                   of the "Konto & Sync" card
 │   ├── install/                    install instructions in a browser tab
 │   └── errors/                     404, error page and storage error
 ├── db/
@@ -263,12 +384,24 @@ src/
 │   └── queries/                    data access per entity
 ├── services/                       side effects: holiday API, backups, PWA, WebUntis PDF,
 │                                   overview export
+├── crypto/                         WebCrypto logic of sync: data key, wraps, recovery key,
+│                                   record and photo encryption, device link (no DOM, no DB)
+├── sync/                           account and sync: facade (`index.ts`, the only entry
+│                                   for the UI), API client, sign-in, sync engine (outbox
+│                                   push, pull, photos, WebSocket), device store in
+│                                   IndexedDB, backup import guard; sample values with
+│                                   `VITE_SYNC_DEMO=true`
 ├── hooks/                          shared state (undo history, display options, stored
-│                                   preferences), long press, swipe, settings, going back
+│                                   preferences), long press, swipe, settings, going back,
+│                                   small screens, the grading tools of a lesson
+├── test/                           test helpers (in-memory `node:sqlite` with all migrations,
+│                                   fake sync server, Go server start for `test:e2e`)
 └── lib/                            pure helpers: dates, school year, lessons and their mark
                                     rules, seating, grades and grading tools, reports,
                                     warnings, colors, formatters, paths, page memory
 public/                             _headers and icons
+server/                             sync server (Go, SQLite, Docker on a Raspberry Pi),
+                                    see server/README.md
 pwa-assets.config.ts                generator config for the PNG home screen icon
 ```
 
@@ -313,6 +446,11 @@ else in camelCase files; JSDoc on exported functions and components.
 
 The SQL table names are kept for compatibility; the TypeScript names differ (e.g.
 `schoolClasses`, `classStudents`).
+Classes, students, grades, traits and duties have text UUIDs as `id` (since schema version
+22), created with `crypto.randomUUID()` on insert, so several devices can add rows without
+conflicts. Only `Holidays` keeps integer ids (a cache, never synced).
+The internal tables `_sync_state` and `_outbox` (schema version 23) record changed rows for
+the coming sync; their triggers only write while sync is enabled.
 
 ### Migrations
 
@@ -324,7 +462,8 @@ runs in its own transaction. To change the schema, append a new entry (never edi
 existing one) and update `schema.ts` accordingly. Migrations run on every connect and after
 importing a backup, so older backups of a release are upgraded automatically; backups of
 development versions (below 20) or of a newer app version are refused before anything is
-replaced.
+replaced. Tests check migrations in Node with `openTestDb` from
+[src/test/sqliteDb.ts](src/test/sqliteDb.ts) (`node:sqlite`, Node 22.13 or newer).
 
 ### Backup and restore
 
@@ -333,7 +472,8 @@ through the share sheet on phones and tablets and as a direct download on deskto
 PDF and CSV exports are always direct downloads. Importing asks for confirmation, checks the
 SQLite file signature and schema version, replaces the database, runs the migrations and
 reloads the app. This is
-also the way to move data to another device.
+also the way to move data to another device. With sync on, the import turns sync off (see
+"Konto & Sync").
 
 ## Domain rules
 
@@ -381,7 +521,8 @@ also the way to move data to another device.
 `/settings`: one card per topic, in tabs of related topics below the header, so only one
 tab's cards are shown at a time; the tab is kept in the URL (`?tab=`), so a reload or a way
 back stays on it, and on the device (local storage), so opening the settings again returns to
-the tab used last:
+the tab used last (or the first tab with an open point). "Konto & Sync" is the first tab and
+the default:
 
 - **Schule**: federal state and school years; levels, letters and lessons per day; the
   lesson times (a switch whether the timetable shows them, on by default; while on, the start of
@@ -397,7 +538,9 @@ the tab used last:
 - **Schüler**: traits; duties (symbol, color and name up to 24 characters; colors avoid the
   yellow and red of the warnings; usual duties like "Tafel", "iPad" or "Lüftung/Fenster" are
   offered as suggestions).
-- **Darstellung**: theme and light/dark mode; the grade colors, green to red or blue to
+- **Darstellung**: theme and light/dark mode; *Bedienung* (this device only, kept in local
+  storage): the one tool button on large screens and whether a tap on a name in the overview
+  opens the student card first; the grade colors, green to red or blue to
   orange for red-green color blindness (`gradePalette`, everywhere in the app and in the PDF
   export, also the correction arrows of reports); a compact overview table (lower rows,
   narrower columns, smaller photos, symbols and marks of exams, projects and reports, through
@@ -406,7 +549,7 @@ the tab used last:
   timetable leaves out weekdays without classes and the lessons before the first and after
   the last one of the week (free lessons in between stay; a week without classes stays
   complete).
-- **Daten und Export**: backup, restore, backup reminder and "Neu laden"; the PDF export format.
+- **Daten und Export**: backup, restore and "Neu laden"; the PDF export format.
   Tapping the open tab "Daten und Export" seven times unlocks a hidden card *Entwickler* (while
   the settings page stays open): *Mit Beispieldaten füllen* deletes all classes, students, entries, reports,
   cancellations, traits and duties (settings, holidays and school years stay) after a warning,
@@ -417,6 +560,60 @@ the tab used last:
   shirt colors), oral grades, absences, warnings, comments, exams with retakes, a project and
   a partial grade, traits and duties. Always the same data
   ([src/lib/mockData.ts](src/lib/mockData.ts), [src/services/mockData.ts](src/services/mockData.ts)).
+- **Konto & Sync**: one card
+  whose content follows the sync status (`lib/syncView.ts`): off (explanation and
+  "Einrichten"), the setup wizard (`SyncSetupWizard.tsx`, vertical stepper with the required
+  steps in order, only the current one open: "Anmelden" with device name and branded buttons
+  "Mit Google anmelden"/"Mit Microsoft anmelden" (`OidcButton.tsx`; the first sign-in creates
+  the account; the provider always shows its account picker, as signing out of the app keeps
+  the provider's own sign-in), "Freischaltung", "Schlüssel" (save the recovery key of a new account or
+  unlock this device) and "Daten abgleichen" (consent to replace own local data), then
+  active (state, last sync, "Jetzt synchronisieren", sign-in, passkeys, contact) and an
+  expired sign-in (the app keeps working locally). An unlocked device that cannot start yet
+  (no recovery key, or the consent is missing) has the phase `setupIncomplete`, never a
+  green state. A new account first waits for approval (`SyncPending.tsx`, view `pending`, badge
+  "Freischaltung offen"): it sends the contact email (suggested from the sign-in) and a reason,
+  then shows "Anfrage gesendet" with "Status prüfen" and "Anfrage ändern"; the server refuses
+  data until approval (`not_approved`). A server that needs a newer app pauses sync ("Update nötig", "Neu laden"). A
+  locked account without a data key on the server is new (`account.hasDataKey`), also after
+  a Microsoft or Google sign-up; then the card shows the recovery key once (form that
+  password managers offer to save, "Kopieren", "Drucken", "Als Datei speichern", warning that nobody can reset it) and asks for
+  two random groups of it (`lib/recoveryKeyCheck.ts`) before going on. The first upload or
+  download shows a progress bar in the active view (decrypted records, then photos; photos
+  load four at a time; steps without a count, like fetching and writing, show a running bar). A signed-in device
+  without the key offers up to three ways to unlock: passkey (only if the account has one that
+  can unlock, `account.hasPrfPasskey`), linking with another device (code,
+  then comparing the check code) and typing the recovery key (password managers can fill it).
+  After unlocking, school data already on the device needs consent before the account's data
+  replaces it ("Daten ersetzen" or "Abbrechen"; merging is not possible).
+  The active view (`SyncActive.tsx`) starts with the state (colored dot, last sync, open
+  changes, "Jetzt synchronisieren", progress) and then titled blocks (`SyncBlock.tsx`):
+  "Konto" ("Angemeldet mit Google als <email>", `SyncSignedIn.tsx`; the email comes from the
+  sign-in of this device and stays on it; contact email with "Ändern", `SyncContact.tsx`),
+  "Geräte" ("Geräte anzeigen" lists the devices with their last activity, renames them
+  (pencil) and revokes another one after a confirmation; "Gerät koppeln" enters the code of a
+  new device), "Entsperren & Wiederherstellung" (passkey hint or state with "Passkey
+  hinzufügen", `SyncPasskeys.tsx`; "Neuer Wiederherstellungsschlüssel", same steps, the old
+  one stops working) and "Abmelden & Löschen" ("Abmelden", "Synchronisierung ausschalten",
+  "Konto löschen": type „LÖSCHEN“, optionally also delete the school data on this device).
+  An account has exactly one sign-in method; there is no linking of a second one. Passkeys
+  never sign in or create an account; one without PRF is refused with a hint before the
+  server learns about it (Windows Hello often lacks PRF; the Google Password Manager has it).
+  Unlocking asks for a passkey without a credential list, so Chrome on Windows offers its own
+  passkeys instead of handing over to Windows Hello; a passkey without wrap is refused. Every
+  passkey request names the server's relying party id (`rpId` from `GET /auth/session` or the
+  registration options), so the dev preview on a subdomain finds the passkeys too. If the
+  authenticator already holds a passkey of the account, "Passkey hinzufügen" lets the user
+  pick it and sets it up for unlocking instead.
+  The sync state (`getSyncBadge` in `lib/syncView.ts`) feeds the hints on open points (see
+  above); an expired sign-in or a needed update also shows a closable
+  notice on every other page (`components/SyncNoticeBanner.tsx`). There is no lock screen.
+  Importing a backup while sync is on turns sync off (`sync/importGuard.ts`), so the old data
+  cannot overwrite the other devices. The notice and the card then say so
+  (`components/SyncImportNotice.tsx`) until "Verstanden" hides it (`dismissImportNotice`).
+  The explainable elements of the card, the dots and the notice have `data-help` texts, so *Hilfe*
+  explains them. The card's views are small components in `features/settings/Sync*.tsx`;
+  `useSyncAction` runs a facade call and shows its German error (`SyncErrorAlert`).
 
 They are stored as JSON in the `Settings` table
 ([src/lib/settings.ts](src/lib/settings.ts)), so backups include them. A PIN lock exists, but stays
