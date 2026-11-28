@@ -30,10 +30,13 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
+        # Each folder on its own, so a failing one does not leave the other unsynced
         while true; do
-          rclone sync /data/backup "$${RCLONE_REMOTE}/backup" &&
-            rclone sync /data/blobs "$${RCLONE_REMOTE}/blobs" &&
-            echo "backup synced $$(date -u +%FT%TZ)"
+          for dir in backup blobs; do
+            rclone sync "/data/$$dir" "$${RCLONE_REMOTE}/$$dir" &&
+              echo "$$dir synced $$(date -u +%FT%TZ)" ||
+              echo "$$dir sync failed $$(date -u +%FT%TZ)"
+          done
           sleep 86400
         done
     volumes:

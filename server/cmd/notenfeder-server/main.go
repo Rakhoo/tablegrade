@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/Rakhoo/tablegrade/server/internal/api"
+	"github.com/Rakhoo/tablegrade/server/internal/blob"
 	"github.com/Rakhoo/tablegrade/server/internal/config"
 	"github.com/Rakhoo/tablegrade/server/internal/store/sqlite"
 )
@@ -53,7 +54,9 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(cfg.DataDir, 0o700); err != nil {
+	// The photo folder must exist before the first photo, or the backup container's sync of it
+	// fails and leaves deleted photos in the cloud storage.
+	if err := os.MkdirAll(filepath.Join(cfg.DataDir, blob.DirName), 0o700); err != nil {
 		return err
 	}
 	db, err := sqlite.Open(filepath.Join(cfg.DataDir, dbFile))
