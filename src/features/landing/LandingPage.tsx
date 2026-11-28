@@ -5,119 +5,180 @@ import {
   StyledEngineProvider,
   ThemeProvider,
 } from "@mui/material";
+import { useState } from "react";
 import { LegalLinks } from "../../components/legal/LegalLinks";
 import { useAppTheme } from "../../hooks/useAppTheme";
-import { InstallSteps } from "./InstallSteps";
+import { DeviceShowcase } from "./DeviceShowcase";
+import { FeatureStories } from "./FeatureStories";
+import { GetStartedDialog } from "./GetStartedDialog";
 import { LandingFeatures } from "./LandingFeatures";
+import { useReveal } from "./useReveal";
+import "./landing.css";
 
-/** Steps from the first visit to the running app. */
-const STEPS = [
-  "Die App installieren",
-  "In der App mit Google oder Microsoft anmelden",
-  "Freischaltung anfragen und auf die E-Mail warten",
-  "Den Wiederherstellungsschlüssel sichern",
+/** Short promises under the hero, the reasons to look further. */
+const PROMISES = [
+  "Funktioniert offline",
+  "Ende-zu-Ende verschlüsselt",
+  "Ohne Werbung",
+  "iPad, PC und Handy",
 ];
 
+type CallToActionProps = {
+  onClick: () => void;
+  /** Light button on a colored background. */
+  inverted?: boolean;
+};
+
+/** The one action of the page; opens the dialog with notice, steps and install. */
+function CallToAction({ onClick, inverted }: CallToActionProps) {
+  return (
+    <Button
+      variant="contained"
+      size="large"
+      onClick={onClick}
+      sx={{
+        borderRadius: 999,
+        px: 4,
+        py: 1.5,
+        fontSize: "1.05rem",
+        ...(inverted && {
+          bgcolor: "#fff",
+          color: "var(--color-brand-700)",
+          "&:hover": { bgcolor: "var(--color-brand-50)" },
+        }),
+      }}
+    >
+      Jetzt ausprobieren
+    </Button>
+  );
+}
+
 /**
- * The page in a browser tab: what the app does, the beta and privacy notice, the way in and
- * the install steps. Signing in and the access request happen in the installed app, the same
- * for every device. It needs no database or router; the app itself only runs installed.
+ * The page in a browser tab: makes teachers want the app with screenshots, a short video and
+ * motion. Its one button opens a dialog with the beta notice, the way in and the install
+ * steps; signing in happens in the installed app. It needs no database or router.
  */
 export function LandingPage() {
   const theme = useAppTheme("lavender", "system");
+  const [started, setStarted] = useState(false);
+  const start = () => setStarted(true);
+  const videoRef = useReveal<HTMLElement>();
+  const finalRef = useReveal<HTMLElement>();
+
   return (
     <StyledEngineProvider enableCssLayer>
       <GlobalStyles styles="@layer theme, base, mui, components, utilities;" />
       <ThemeProvider theme={theme}>
         <CssBaseline enableColorScheme={false} />
-        <div className="min-h-dvh overflow-auto">
-          <header className="bg-gradient-to-b from-brand-100 to-transparent px-4 pt-12 pb-8">
-            <div className="mx-auto flex max-w-5xl flex-col items-center gap-4 text-center">
-              <img
-                src="/favicon.svg"
-                alt=""
-                className="h-28 w-28 drop-shadow-xl"
-              />
-              <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold tracking-wide text-amber-800 uppercase">
+        <div className="relative min-h-dvh overflow-x-hidden">
+          {/* Slowly moving color behind the hero */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[52rem] overflow-hidden">
+            <div className="landing-blob absolute -top-20 -left-20 h-96 w-96 rounded-full bg-brand-300/60" />
+            <div
+              className="landing-blob absolute top-40 right-0 h-[28rem] w-[28rem] rounded-full bg-fuchsia-300/40"
+              style={{ animationDelay: "-6s" }}
+            />
+            <div
+              className="landing-blob absolute top-[30rem] left-1/3 h-80 w-80 rounded-full bg-sky-300/30"
+              style={{ animationDelay: "-12s" }}
+            />
+          </div>
+
+          <header className="sticky top-0 z-10 border-b border-line/60 bg-surface/70 backdrop-blur-md">
+            <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+              <img src="/favicon.svg" alt="" className="h-8 w-8" />
+              <span className="text-lg font-bold tracking-tight">
+                Notenfeder
+              </span>
+              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
                 Beta
               </span>
-              <h1 className="text-4xl font-bold tracking-tight">Notenfeder</h1>
-              <p className="max-w-2xl text-lg text-muted">
-                Sitzplan, Noten und Übersicht für deinen Unterricht. Schnell
-                eingetragen am iPad, sicher verschlüsselt auf allen deinen
-                Geräten.
-              </p>
-              <Button variant="contained" size="large" href="#installieren">
-                App installieren
+              <span className="flex-1" />
+              <Button variant="contained" onClick={start}>
+                Ausprobieren
               </Button>
             </div>
           </header>
-          <main className="mx-auto flex max-w-5xl flex-col gap-8 px-4 pb-16">
-            <BetaNotice />
-            <LandingFeatures />
-            <section className="flex flex-col gap-4">
-              <h2 className="text-xl font-bold tracking-tight">
-                So kommst du hinein
-              </h2>
-              <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {STEPS.map((step, index) => (
-                  <li key={step} className="card flex gap-3 p-4">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
-                      {index + 1}
-                    </span>
-                    <span className="pt-0.5 text-sm">{step}</span>
-                  </li>
-                ))}
-              </ol>
+
+          <main className="mx-auto flex max-w-6xl flex-col gap-24 px-4 pt-12 pb-24 md:pt-20">
+            <section className="flex flex-col items-center gap-12 lg:flex-row">
+              <div className="flex flex-col items-center gap-6 text-center lg:w-1/2 lg:items-start lg:text-left">
+                <span className="rounded-full bg-surface/80 px-3 py-1 text-sm font-semibold text-brand-700 shadow-card">
+                  Für Lehrkräfte gemacht
+                </span>
+                <h1 className="text-5xl leading-tight font-extrabold tracking-tight md:text-6xl">
+                  Noten und Sitzplan.{" "}
+                  <span className="landing-shine">Mit einem Tipp.</span>
+                </h1>
+                <p className="max-w-xl text-xl text-muted">
+                  Notenfeder macht das iPad zum Notenbuch: bewerten am Platz,
+                  alle Noten im Blick, sicher auf allen deinen Geräten.
+                </p>
+                <CallToAction onClick={start} />
+                <ul className="flex flex-wrap justify-center gap-2 lg:justify-start">
+                  {PROMISES.map((promise) => (
+                    <li
+                      key={promise}
+                      className="rounded-full bg-surface/80 px-3 py-1 text-sm text-muted shadow-card"
+                    >
+                      ✓ {promise}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="flex w-full justify-center lg:w-1/2">
+                <DeviceShowcase />
+              </div>
             </section>
-            <section id="installieren" className="card flex flex-col gap-4 p-6">
-              <h2 className="text-xl font-bold tracking-tight">Installieren</h2>
-              <InstallSteps />
-              <p className="text-sm text-muted">
-                Danach öffnest du die App vom Home-Bildschirm. Dort meldest du
-                dich an und fragst die Freischaltung an.
+
+            <section
+              ref={videoRef}
+              className="landing-reveal flex flex-col items-center gap-6"
+            >
+              <h2 className="text-center text-3xl font-bold tracking-tight">
+                Eine Stunde in 15 Sekunden
+              </h2>
+              <p className="max-w-2xl text-center text-lg text-muted">
+                Stunde öffnen, ermahnen, bewerten, Übersicht prüfen. Alles ohne
+                Papier.
               </p>
+              <video
+                src="/landing/demo.mp4"
+                poster="/landing/poster.jpg"
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="w-full max-w-4xl rounded-2xl shadow-[0_30px_80px_-20px_rgb(92_63_174/0.5)] ring-1 ring-black/5"
+              />
+            </section>
+
+            <FeatureStories />
+
+            <LandingFeatures />
+
+            <section
+              ref={finalRef}
+              className="landing-reveal flex flex-col items-center gap-6 rounded-3xl bg-gradient-to-br from-brand-600 to-fuchsia-600 px-6 py-16 text-center text-white shadow-[0_30px_80px_-20px_rgb(92_63_174/0.6)]"
+            >
+              <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
+                Bereit für die nächste Stunde?
+              </h2>
+              <p className="max-w-xl text-lg text-white/85">
+                Installiert in einer Minute, auf iPad, PC und Handy. Deine Daten
+                bleiben deine Daten.
+              </p>
+              <CallToAction onClick={start} inverted />
             </section>
           </main>
-          <footer className="flex flex-col items-center gap-1 px-4 pb-8 text-center text-xs text-muted">
+
+          <footer className="flex flex-col items-center gap-1 px-4 pb-10 text-center text-xs text-muted">
             Notenfeder · Beta · ein Projekt eines einzelnen Entwicklers
             <LegalLinks openFromHash />
           </footer>
         </div>
+        <GetStartedDialog open={started} onClose={() => setStarted(false)} />
       </ThemeProvider>
     </StyledEngineProvider>
-  );
-}
-
-/** Who stands behind the beta and how the data is protected. */
-function BetaNotice() {
-  return (
-    <section className="card flex flex-col gap-3 border-l-4 border-amber-400 p-6">
-      <h2 className="text-xl font-bold tracking-tight">
-        Beta-Test und Datenschutz
-      </h2>
-      <p>
-        Notenfeder entwickelt ein einzelner Entwickler. Die App ist im Moment
-        zum Testen freigegeben. Funktionen können sich noch ändern.
-      </p>
-      <ul className="flex list-disc flex-col gap-1 pl-5">
-        <li>Deine Schuldaten liegen auf deinem Gerät.</li>
-        <li>
-          Für mehrere Geräte gehen sie Ende-zu-Ende verschlüsselt über den
-          Server des Entwicklers. Der Server speichert nur verschlüsselte Daten
-          und kann sie nicht lesen.
-        </li>
-        <li>
-          Nur du hast Zugriff, mit deiner Anmeldung und deinem
-          Wiederherstellungsschlüssel.
-        </li>
-        <li>Keine Werbung, kein Tracking, keine Weitergabe an Dritte.</li>
-      </ul>
-      <p className="text-sm text-muted">
-        Der Entwickler versichert, dass die App die Daten nach dem
-        Datenschutzrecht schützt und dass nur die Lehrkraft selbst sie lesen
-        kann.
-      </p>
-    </section>
   );
 }

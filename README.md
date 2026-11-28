@@ -216,10 +216,16 @@ Nobody but the user can read the data or reset the recovery key.
   to load) shows "Notenfeder konnte nicht starten." with the error and "Neu laden", which also
   clears the offline copy of the app ([src/main.tsx](src/main.tsx)); the data stays.
 - The app only runs installed. In a browser tab `/` shows the landing page
-  (`src/features/landing/`): what the app does, the beta and privacy notice, the way in and
-  the install steps (`InstallSteps.tsx`). Signing in and the access request happen in the
-  installed app, the same on every device. The tab never opens the database; only
-  `npm run dev` runs the app in a tab.
+  (`src/features/landing/`) that makes teachers want the app: a hero with a floating tablet
+  of fading screenshots (`DeviceShowcase.tsx`), a 15-second demo video, feature rows with
+  screenshots (`FeatureStories.tsx`), a grid of smaller features and a final call to action;
+  sections fade in on scroll (`useReveal.ts`, `landing.css`, off with reduced motion). The
+  screenshots and the video in `public/landing/` show the app with the mock data; they are
+  not precached. Its one action "Jetzt ausprobieren" opens a dialog
+  (`GetStartedDialog.tsx`) with the beta and privacy notice, the way in and the install steps
+  (`InstallSteps.tsx`). Signing in and the access request happen in the installed app, the
+  same on every device. The tab never opens the database; only `npm run dev` runs the app in
+  a tab.
 - **Legal pages** (`components/legal/`): imprint and privacy policy open in a dialog
   (`LegalLinks`) from the landing page, the lock screen and the settings, so they also work
   offline in the installed app. `/#impressum` and `/#datenschutz` open them on the landing
@@ -382,7 +388,7 @@ src/
 │   ├── nameTrainer/                name cards page
 │   ├── settings/                   settings page, one component per topic; `Sync*` views
 │                                   of the "Konto & Sync" card
-│   ├── landing/                    landing page in a browser tab: notice, features, install
+│   ├── landing/                    landing page in a browser tab: showcase, features, get-started dialog
 │   └── errors/                     404, error page and storage error
 ├── db/
 │   ├── schema.ts                   Drizzle tables and row types
