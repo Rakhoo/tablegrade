@@ -20,7 +20,7 @@ Where the implementation differs from the plan below:
 - **Phase 4, CI:** the job `hetzner` in `deploy.yml` runs next to Cloudflare once the variable
   `HETZNER_HOST` exists. The landing site deploys on pushes to `main`, and manually from any
   branch with the option "Landingpage".
-- **Phase 5, step 5** (notice in the old app on `pages.dev`) is not implemented yet.
+- **Phase 5, step 5** (notice in the old app on `pages.dev`) is dropped: users get told directly.
 
 ## Decisions
 

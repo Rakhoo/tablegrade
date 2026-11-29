@@ -52,6 +52,8 @@ elif [ ! -s /home/deploy/.ssh/authorized_keys ]; then
 fi
 
 echo "== Folders"
+# The deploy user must pass through; scp may have created the folder only for root
+chmod 755 "$DIR"
 install -d -o deploy -g deploy -m 755 sites sites/landing sites/app sites/app-dev
 install -d -o "$CONTAINER_UID" -g "$CONTAINER_UID" -m 700 data/main data/dev
 install -d -m 700 data/postgres
