@@ -1,6 +1,6 @@
 import { useStoredBoolean } from "./useStoredBoolean";
 
-/** Display options of the class pages with their defaults; one setting for all pages. */
+/** Display options with their defaults, kept per device; one setting for all pages. */
 const DISPLAY_OPTIONS = {
   /** Student photos on the seats and before the names. */
   photos: true,
@@ -18,6 +18,8 @@ const DISPLAY_OPTIONS = {
   gradeButton: false,
   /** A tap on a name in the overview opens the student card; otherwise it only covers the others. */
   studentCard: true,
+  /** The help button next to the speed dial; hiding it leaves more room on small screens. */
+  helpButton: true,
 };
 
 export type DisplayOption = keyof typeof DISPLAY_OPTIONS;
@@ -32,6 +34,7 @@ const STORAGE_KEYS: Record<DisplayOption, string> = {
   zoom: "seatZoom",
   gradeButton: "gradeButton",
   studentCard: "studentCard",
+  helpButton: "helpButton",
 };
 
 /** A display option of the class pages, kept on the device. */

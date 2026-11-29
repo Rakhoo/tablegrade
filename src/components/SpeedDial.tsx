@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { rememberReturnPage } from "../lib/returnPage";
+import { useDisplayOption } from "../hooks/useDisplayOption";
 import { HelpOverlay } from "./help/HelpOverlay";
 import { ChevronDownIcon, HelpIcon, SettingsIcon } from "./icons";
 import { paths } from "../lib/paths";
@@ -218,6 +219,7 @@ function SpeedDial({ entries, links = NO_LINKS, guard }: SpeedDialProps) {
   const compact = useCompact();
   const [openState, setOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [helpButton] = useDisplayOption("helpButton");
   // The help explains the entries while open, and the page with the permanent buttons otherwise
   const [nav, setNav] = useState<HTMLElement | null>(null);
   const attention = worstTone(useAttention());
@@ -254,15 +256,17 @@ function SpeedDial({ entries, links = NO_LINKS, guard }: SpeedDialProps) {
           {links.map((link) => (
             <PageSwitch key={link.key} link={link} />
           ))}
-          <button
-            type="button"
-            aria-label="Hilfe"
-            className={`${ROUND_BUTTON} bg-surface text-brand-700`}
-            data-help="Erklärt die Seite, bei offenem Menü das Menü."
-            onClick={() => setHelpOpen(true)}
-          >
-            <HelpIcon />
-          </button>
+          {helpButton && (
+            <button
+              type="button"
+              aria-label="Hilfe"
+              className={`${ROUND_BUTTON} bg-surface text-brand-700`}
+              data-help="Erklärt die Seite, bei offenem Menü das Menü. Lässt sich in den Einstellungen unter „Bedienung“ ausblenden."
+              onClick={() => setHelpOpen(true)}
+            >
+              <HelpIcon />
+            </button>
+          )}
           <button
             type="button"
             aria-label={open ? "Menü schließen" : "Menü öffnen"}

@@ -227,10 +227,13 @@ Nobody but the user can read the data or reset the recovery key.
   lavender colors: a hero with the app on a tablet and a phone (`DeviceShowcase.tsx`), an
   explainer video with voice that starts only on a tap (`ExplainerVideo.tsx`), three
   highlight cards with screenshots (`FeatureStories.tsx`), a carousel of all topics that
-  moves on by itself until one is picked (`TopicCarousel.tsx`), a grid of smaller features,
-  the beta and privacy notice with the way in (`StartSection.tsx`) and a link to the app.
-  About 1 KB of script (`landing/src/main.ts`) runs the fade-in on scroll, the carousel and
-  the video; without JavaScript all content stays visible. The design tokens come from
+  moves on by itself until one is picked (`TopicCarousel.tsx`; its slides share one grid cell
+  and a fixed picture box, so its height never changes) and a grid of smaller features. The
+  page is for the app and the legal texts only: "Ausprobieren" on every page opens a large
+  dialog (`StartDialog.tsx`, a native `<dialog>`) with the beta and privacy notice, the way in
+  and the link to the app. About 1 KB of script (`landing/src/main.ts`) runs the fade-in on
+  scroll, the carousel, the video and the dialog; without JavaScript all content stays
+  visible. The design tokens come from
   `src/theme.css`, the icons from the app's `public/`.
 - The pictures in `landing/public/img/` are screenshots of the real app with the mock data, in
   several color themes, taken with Playwright; the mock portraits are drawn school photos in
@@ -575,8 +578,9 @@ the default:
   yellow and red of the warnings; usual duties like "Tafel", "iPad" or "Lüftung/Fenster" are
   offered as suggestions).
 - **Darstellung**: theme and light/dark mode; *Bedienung* (this device only, kept in local
-  storage): the one tool button on large screens and whether a tap on a name in the overview
-  opens the student card first; the grade colors, green to red or blue to
+  storage): the one tool button on large screens, whether a tap on a name in the overview
+  opens the student card first and whether the help button next to the speed dial shows
+  (hidden, small screens get more room); the grade colors, green to red or blue to
   orange for red-green color blindness (`gradePalette`, everywhere in the app and in the PDF
   export, also the correction arrows of reports); a compact overview table (lower rows,
   narrower columns, smaller photos, symbols and marks of exams, projects and reports, through

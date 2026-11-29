@@ -1,6 +1,6 @@
 /**
- * The little behavior of the static landing pages: fade-in on scroll, the topic carousel and the
- * video start. Without JavaScript all content stays visible.
+ * The little behavior of the static landing pages: fade-in on scroll, the topic carousel, the
+ * video start and the start dialog. Without JavaScript all content stays visible.
  */
 
 /** Time a topic stays before the next one, while nobody has clicked. */
@@ -36,7 +36,10 @@ function setUpCarousel(carousel: HTMLElement) {
   /** Shows the topic at `next`, wrapping around at both ends. */
   const show = (next: number) => {
     index = (next + slides.length) % slides.length;
-    slides.forEach((slide, i) => (slide.hidden = i != index));
+    slides.forEach((slide, i) => {
+      slide.toggleAttribute("data-active", i == index);
+      slide.setAttribute("aria-hidden", String(i != index));
+    });
     chips.forEach((chip, i) =>
       chip.setAttribute("aria-pressed", String(i == index)),
     );
@@ -66,6 +69,21 @@ function setUpCarousel(carousel: HTMLElement) {
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) schedule();
 }
 
+/**
+ * Opens the start dialog from every `data-open-start` button and from a link to `#start`;
+ * a tap on the backdrop or on `data-close` closes it.
+ */
+function setUpStartDialog(dialog: HTMLDialogElement) {
+  for (const button of document.querySelectorAll("[data-open-start]"))
+    button.addEventListener("click", () => dialog.showModal());
+  dialog.addEventListener("click", (event) => {
+    // A click on the backdrop lands on the dialog element itself
+    const target = event.target as HTMLElement;
+    if (target == dialog || target.closest("[data-close]")) dialog.close();
+  });
+  if (location.hash == "#start") dialog.showModal();
+}
+
 /** Starts the explainer video with sound on the first tap and hands over to its controls. */
 function setUpVideo(button: HTMLElement) {
   const video = button.parentElement?.querySelector("video");
@@ -84,3 +102,5 @@ for (const carousel of document.querySelectorAll<HTMLElement>(
   setUpCarousel(carousel);
 for (const button of document.querySelectorAll<HTMLElement>("[data-play]"))
   setUpVideo(button);
+const startDialog = document.querySelector<HTMLDialogElement>("dialog#start");
+if (startDialog) setUpStartDialog(startDialog);

@@ -35,7 +35,7 @@ body {
   }
 }
 
-.landing-slide:not([hidden]) {
+.landing-slide[data-active] {
   animation: landing-fade 0.5s ease;
 }
 
@@ -46,7 +46,7 @@ body {
     transition: none;
   }
 
-  .landing-slide:not([hidden]) {
+  .landing-slide[data-active] {
     animation: none;
   }
 }

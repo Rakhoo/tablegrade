@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
+import { StartDialog } from "./StartDialog";
 
 type LayoutProps = {
   children: ReactNode;
 };
 
-/** Header with the one action and footer with the legal links, around every page. */
+/** Header with the one action, footer with the legal links and the start dialog, on every page. */
 export function Layout({ children }: LayoutProps) {
   return (
     <div className="min-h-dvh overflow-x-hidden bg-white text-ink">
@@ -18,12 +19,13 @@ export function Layout({ children }: LayoutProps) {
             Beta
           </span>
           <span className="flex-1" />
-          <a
-            href="/#start"
+          <button
+            type="button"
+            data-open-start
             className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
           >
             Ausprobieren
-          </a>
+          </button>
         </div>
       </header>
       {children}
@@ -41,6 +43,7 @@ export function Layout({ children }: LayoutProps) {
           </a>
         </nav>
       </footer>
+      <StartDialog />
     </div>
   );
 }

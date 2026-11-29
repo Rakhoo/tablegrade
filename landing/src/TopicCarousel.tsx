@@ -7,8 +7,6 @@ type Topic = {
   title: string;
   text: string;
   image: string;
-  /** A phone screenshot is narrow and gets a smaller frame. */
-  phone?: boolean;
 };
 
 /** All topics, in the order of a school day; several use other color themes of the app. */
@@ -90,7 +88,6 @@ const TOPICS: Topic[] = [
     title: "Auch auf dem Handy",
     text: "Dieselben Daten auf iPad, PC und Handy, Ende-zu-Ende verschlüsselt.",
     image: "/img/phone.jpg",
-    phone: true,
   },
 ];
 
@@ -99,9 +96,12 @@ const ARROW_CLASSES =
   "flex h-10 w-10 items-center justify-center rounded-full text-ink/70 hover:bg-brand-50";
 
 /**
- * All topics as a carousel. Every slide is in the page, so search engines and readers without
- * JavaScript see all of them; `main.ts` shows one at a time and moves on by itself until
- * someone picks a topic (`data-carousel`, `data-topic`, `data-step`).
+ * All topics as a carousel. Every slide is in the page, so search engines see all of them.
+ * The slides lie on top of each other in one grid cell, so the carousel keeps the height of
+ * the tallest one and the page never jumps; each screenshot sits in a box of the tablet's
+ * aspect ratio, so a loading picture takes its place at once. `main.ts` shows one slide at a
+ * time and moves on by itself until someone picks a topic (`data-carousel`, `data-topic`,
+ * `data-step`).
  */
 export function TopicCarousel() {
   return (
@@ -120,57 +120,57 @@ export function TopicCarousel() {
         ))}
       </div>
       <div className="flex flex-col gap-4 rounded-3xl bg-white p-4 shadow-card ring-1 ring-brand-100 md:p-6">
-        {TOPICS.map((topic, index) => (
-          <figure
-            key={topic.title}
-            data-slide={index}
-            hidden={index != 0}
-            className="landing-slide flex flex-col gap-4"
-          >
-            <figcaption className="flex items-start gap-3">
-              <span className="flex flex-1 flex-col gap-1">
-                <span className="text-2xl font-bold tracking-tight text-ink">
-                  {topic.title}
-                </span>
-                <span className="text-base text-ink/75">{topic.text}</span>
-              </span>
-              <span className="flex shrink-0 gap-1">
-                <button
-                  type="button"
-                  data-step={-1}
-                  aria-label="Vorheriges Thema"
-                  className={ARROW_CLASSES}
-                >
-                  <ChevronLeftIcon />
-                </button>
-                <button
-                  type="button"
-                  data-step={1}
-                  aria-label="Nächstes Thema"
-                  className={ARROW_CLASSES}
-                >
-                  <ChevronRightIcon />
-                </button>
-              </span>
-            </figcaption>
-            <button
-              type="button"
-              data-step={1}
-              aria-label="Nächstes Thema"
-              className="flex justify-center rounded-2xl bg-brand-50 p-2 md:p-4"
+        <div className="grid">
+          {TOPICS.map((topic, index) => (
+            <figure
+              key={topic.title}
+              data-slide={index}
+              data-active={index == 0 || undefined}
+              aria-hidden={index != 0}
+              className="landing-slide invisible col-start-1 row-start-1 flex flex-col gap-4 data-active:visible"
             >
-              <img
-                src={topic.image}
-                alt={topic.title}
-                loading="lazy"
-                className={
-                  "rounded-xl shadow-[0_15px_40px_-15px_rgb(43_37_64/0.45)] " +
-                  (topic.phone ? "max-h-[32rem] w-auto" : "w-full")
-                }
-              />
-            </button>
-          </figure>
-        ))}
+              <figcaption className="flex items-start gap-3">
+                <span className="flex flex-1 flex-col gap-1">
+                  <span className="text-2xl font-bold tracking-tight text-ink">
+                    {topic.title}
+                  </span>
+                  <span className="text-base text-ink/75">{topic.text}</span>
+                </span>
+                <span className="flex shrink-0 gap-1">
+                  <button
+                    type="button"
+                    data-step={-1}
+                    aria-label="Vorheriges Thema"
+                    className={ARROW_CLASSES}
+                  >
+                    <ChevronLeftIcon />
+                  </button>
+                  <button
+                    type="button"
+                    data-step={1}
+                    aria-label="Nächstes Thema"
+                    className={ARROW_CLASSES}
+                  >
+                    <ChevronRightIcon />
+                  </button>
+                </span>
+              </figcaption>
+              <button
+                type="button"
+                data-step={1}
+                aria-label="Nächstes Thema"
+                className="mt-auto flex aspect-[1180/820] min-h-0 w-full items-center justify-center overflow-hidden rounded-2xl bg-brand-50 p-2 md:p-4"
+              >
+                <img
+                  src={topic.image}
+                  alt={topic.title}
+                  loading="lazy"
+                  className="max-h-full max-w-full rounded-xl object-contain shadow-[0_15px_40px_-15px_rgb(43_37_64/0.45)]"
+                />
+              </button>
+            </figure>
+          ))}
+        </div>
         <div className="flex justify-center gap-1.5">
           {TOPICS.map((topic, index) => (
             <span

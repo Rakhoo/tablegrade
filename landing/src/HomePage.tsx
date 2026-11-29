@@ -3,7 +3,6 @@ import { DeviceShowcase } from "./DeviceShowcase";
 import { ExplainerVideo } from "./ExplainerVideo";
 import { FeatureStories } from "./FeatureStories";
 import { LandingFeatures } from "./LandingFeatures";
-import { StartSection } from "./StartSection";
 import { TopicCarousel } from "./TopicCarousel";
 
 /** Short promises under the hero, the reasons to look further. */
@@ -19,11 +18,12 @@ type CallToActionProps = {
   inverted?: boolean;
 };
 
-/** The one action of the page; leads to the notice, the way in and the link to the app. */
+/** The one action of the page; opens the dialog with the notice, the way in and the app link. */
 function CallToAction({ inverted }: CallToActionProps) {
   return (
-    <a
-      href="#start"
+    <button
+      type="button"
+      data-open-start
       className={
         "rounded-full px-8 py-3 text-lg font-semibold " +
         (inverted
@@ -32,7 +32,7 @@ function CallToAction({ inverted }: CallToActionProps) {
       }
     >
       Jetzt ausprobieren
-    </a>
+    </button>
   );
 }
 
@@ -55,8 +55,8 @@ function SectionHead({ title, children }: SectionHeadProps) {
 
 /**
  * The start page: makes teachers want the app with the real app in pictures, an explainer video
- * and a carousel of all topics, in the app's light colors. Its one action leads to the notice
- * and the link to the app, where the install and the sign-in happen.
+ * and a carousel of all topics, in the app's light colors. Its one action opens the dialog
+ * with the notice and the link to the app, where the install and the sign-in happen.
  */
 export function HomePage() {
   return (
@@ -127,9 +127,7 @@ export function HomePage() {
           </div>
         </section>
 
-        <StartSection />
-
-        <section className="px-4 pb-20">
+        <section className="px-4 py-20">
           <div className="mx-auto flex max-w-5xl flex-col items-center gap-6 rounded-3xl bg-gradient-to-br from-brand-600 to-fuchsia-600 px-6 py-16 text-center text-white shadow-[0_30px_70px_-25px_rgb(115_82_208/0.7)]">
             <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
               Bereit für die nächste Stunde?
