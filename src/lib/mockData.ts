@@ -101,41 +101,81 @@ const SHIRT_COLORS = [
   "#84cc16",
   "#f43f5e",
 ];
-const BACKGROUNDS = [
-  "#e0e7ff",
-  "#dcfce7",
-  "#fef3c7",
-  "#fce7f3",
-  "#e0f2fe",
-  "#ede9fe",
-  "#f1f5f9",
+/** Wall colors of the blurred room behind a portrait, like a school photo. */
+const WALLS = [
+  "#d9d4c7",
+  "#c9d3dc",
+  "#d5dccb",
+  "#e2d6c6",
+  "#cfcbd8",
+  "#d8d2d0",
 ];
 
+/** Things on the wall behind a portrait: window, board, shelf and poster, at random places. */
+function roomShapes(random: Random) {
+  const windowX = random.between(-10, 60);
+  const boardX = random.between(-20, 50);
+  return (
+    `<rect x="${windowX}" y="-5" width="38" height="52" rx="2" fill="#f4f7fb" opacity=".9"/>` +
+    `<rect x="${windowX + 18}" y="-5" width="2" height="52" fill="#b9c2cc"/>` +
+    `<rect x="${boardX}" y="${random.between(8, 20)}" width="${random.between(40, 70)}" height="34" rx="2" fill="#3f5a4c" opacity=".55"/>` +
+    `<rect x="${random.between(55, 85)}" y="${random.between(30, 50)}" width="24" height="40" fill="#8a6a4a" opacity=".5"/>` +
+    `<rect x="${random.between(5, 70)}" y="${random.between(5, 30)}" width="14" height="18" fill="${random.pick(SHIRT_COLORS)}" opacity=".45"/>`
+  );
+}
+
 /**
- * A user symbol as photo: head and shoulders with a random skin tone, hair and shirt color.
- * Width and height are set, so browsers know its size when drawing it (PDF export).
+ * A portrait like a school photo: head and shoulders with shading in front of a blurred
+ * classroom, with random skin tone, hair, eyes and clothes. Drawn, so it never shows a real
+ * person. Width and height are set, so browsers know its size when drawing it (PDF export).
  */
 function createAvatar(random: Random) {
   const skin = random.pick(SKIN_TONES);
   const hair = random.pick(HAIR_COLORS);
+  const shirt = random.pick(SHIRT_COLORS);
   const style = random.between(0, 3);
-  const hairShape = [
-    // Short
-    `<path d="M33 40a17 17 0 0 1 34 0c-4-6-10-9-17-9s-13 3-17 9z" fill="${hair}"/>`,
-    // Long
-    `<path d="M31 42a19 19 0 0 1 38 0v22h-7V44c-3-7-8-10-12-10s-9 3-12 10v20h-7z" fill="${hair}"/>`,
-    // Curly
-    `<g fill="${hair}"><circle cx="38" cy="30" r="8"/><circle cx="50" cy="26" r="9"/><circle cx="62" cy="30" r="8"/><circle cx="34" cy="38" r="6"/><circle cx="66" cy="38" r="6"/></g>`,
-    // Very short
-    `<path d="M34 38a16 15 0 0 1 32 0c-5-3-10-4-16-4s-11 1-16 4z" fill="${hair}"/>`,
+  // Hair behind the head for long hair, drawn before the face
+  const backHair =
+    style == 1
+      ? `<path d="M29 44c0-14 9-24 21-24s21 10 21 24v28c-6 4-36 4-42 0z" fill="url(#h)"/>`
+      : "";
+  const frontHair = [
+    `<path d="M33 42c0-12 7-19 17-19s17 7 17 19c-3-6-9-9-17-9s-14 3-17 9z" fill="url(#h)"/>`,
+    `<path d="M31 46c0-14 8-23 19-23s19 9 19 23c-2-7-6-10-10-11-4 3-10 4-17 4-5 0-9 2-11 7z" fill="url(#h)"/>`,
+    `<g fill="url(#h)"><circle cx="38" cy="31" r="8"/><circle cx="50" cy="27" r="9"/><circle cx="62" cy="31" r="8"/><circle cx="34" cy="39" r="6"/><circle cx="66" cy="39" r="6"/></g>`,
+    `<path d="M34 39c0-9 7-14 16-14s16 5 16 14c-5-3-10-4-16-4s-11 1-16 4z" fill="url(#h)" opacity=".9"/>`,
   ][style];
+  const eyes = random.pick(["#3b2a20", "#2f4858", "#4a5d3a", "#1f1a17"]);
+  const smile = random.between(1, 3);
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100">` +
-    `<rect width="100" height="100" fill="${random.pick(BACKGROUNDS)}"/>` +
-    `<path d="M18 100c0-20 14-31 32-31s32 11 32 31z" fill="${random.pick(SHIRT_COLORS)}"/>` +
-    `<rect x="44" y="56" width="12" height="14" rx="5" fill="${skin}"/>` +
-    `<ellipse cx="50" cy="43" rx="16" ry="18" fill="${skin}"/>` +
-    hairShape +
+    `<defs>` +
+    `<filter id="b"><feGaussianBlur stdDeviation="3"/></filter>` +
+    `<radialGradient id="s" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="${skin}" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient>` +
+    `<linearGradient id="h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hair}" stop-opacity=".85"/><stop offset="1" stop-color="${hair}"/></linearGradient>` +
+    `<linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>` +
+    `<radialGradient id="v" cx=".5" cy=".45" r=".7"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>` +
+    `</defs>` +
+    `<rect width="100" height="100" fill="${random.pick(WALLS)}"/>` +
+    `<g filter="url(#b)">${roomShapes(random)}</g>` +
+    backHair +
+    `<path d="M16 100c0-19 15-30 34-30s34 11 34 30z" fill="${shirt}"/>` +
+    `<path d="M16 100c0-19 15-30 34-30s34 11 34 30z" fill="url(#c)"/>` +
+    `<path d="M42 71l8 8 8-8" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="1.5"/>` +
+    `<rect x="44" y="55" width="12" height="17" rx="5" fill="${skin}"/>` +
+    `<rect x="44" y="55" width="12" height="17" rx="5" fill="#000" opacity=".12"/>` +
+    `<ellipse cx="33.5" cy="46" rx="3" ry="4.5" fill="${skin}"/>` +
+    `<ellipse cx="66.5" cy="46" rx="3" ry="4.5" fill="${skin}"/>` +
+    `<ellipse cx="50" cy="44" rx="16" ry="19" fill="${skin}"/>` +
+    `<ellipse cx="50" cy="44" rx="16" ry="19" fill="url(#s)"/>` +
+    `<g fill="${eyes}"><ellipse cx="43.5" cy="45" rx="1.9" ry="2.2"/><ellipse cx="56.5" cy="45" rx="1.9" ry="2.2"/></g>` +
+    `<g fill="#fff" opacity=".8"><circle cx="44.1" cy="44.3" r=".6"/><circle cx="57.1" cy="44.3" r=".6"/></g>` +
+    `<g stroke="${hair}" stroke-width="1.4" stroke-linecap="round" fill="none"><path d="M40 40.5q3.5-1.6 7 0"/><path d="M53 40.5q3.5-1.6 7 0"/></g>` +
+    `<path d="M50 46.5q-1.5 5-2.5 6.5q2.5 1 4.5 0" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="1"/>` +
+    `<path d="M45 ${55.5 - smile / 2}q5 ${smile * 1.5} 10 0" fill="none" stroke="#8a3b3b" stroke-opacity=".7" stroke-width="1.2" stroke-linecap="round"/>` +
+    `<g fill="#e88" opacity=".18"><circle cx="40" cy="51" r="3"/><circle cx="60" cy="51" r="3"/></g>` +
+    frontHair +
+    `<rect width="100" height="100" fill="url(#v)"/>` +
     `</svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }

@@ -70,13 +70,13 @@ export function LandingFeatures() {
         {FEATURES.map(({ title, text, icon }) => (
           <li
             key={title}
-            className="card flex flex-col gap-2 p-4 transition-transform duration-300 hover:-translate-y-1"
+            className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-card ring-1 ring-brand-100 transition-transform duration-300 hover:-translate-y-1"
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700">
               {icon}
             </span>
-            <h3 className="font-semibold">{title}</h3>
-            <p className="text-sm text-muted">{text}</p>
+            <h3 className="font-semibold text-ink">{title}</h3>
+            <p className="text-sm text-ink/75">{text}</p>
           </li>
         ))}
       </ul>

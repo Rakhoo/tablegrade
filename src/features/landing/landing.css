@@ -1,65 +1,12 @@
 /* Motion of the landing page only; the installed app never loads this file. */
 
-@keyframes landing-float {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-1deg);
-  }
-  50% {
-    transform: translateY(-12px) rotate(0.5deg);
-  }
-}
-
-@keyframes landing-drift {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-  33% {
-    transform: translate(40px, -30px) scale(1.1);
-  }
-  66% {
-    transform: translate(-30px, 20px) scale(0.95);
-  }
-}
-
-@keyframes landing-shine {
-  to {
-    background-position: 200% center;
-  }
-}
-
-.landing-float {
-  animation: landing-float 7s ease-in-out infinite;
-}
-
-.landing-blob {
-  animation: landing-drift 18s ease-in-out infinite;
-  filter: blur(60px);
-}
-
-/* Moving gradient of the big headline */
-.landing-shine {
-  background: linear-gradient(
-    90deg,
-    var(--color-brand-700),
-    #d946ef,
-    var(--color-brand-500),
-    var(--color-brand-700)
-  );
-  background-size: 200% auto;
-  background-clip: text;
-  color: transparent;
-  animation: landing-shine 6s linear infinite;
-}
-
 /* Sections fade in when they scroll into view, see `useReveal` */
 .landing-reveal {
   opacity: 0;
-  transform: translateY(32px);
+  transform: translateY(24px);
   transition:
-    opacity 0.8s ease,
-    transform 0.8s ease;
+    opacity 0.7s ease,
+    transform 0.7s ease;
 }
 
 .landing-reveal.is-visible {
@@ -67,16 +14,30 @@
   transform: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .landing-float,
-  .landing-blob,
-  .landing-shine {
-    animation: none;
+/* Fade between the slides of the topic carousel */
+@keyframes landing-fade {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
   }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 
+.landing-slide {
+  animation: landing-fade 0.5s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
   .landing-reveal {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  .landing-slide {
+    animation: none;
   }
 }
