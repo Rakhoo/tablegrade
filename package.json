@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:landing": "node scripts/build-landing.mjs",
+    "preview:landing": "vite preview --config vite.landing.config.ts",
     "lint": "oxlint",
     "test": "vitest run",
     "test:e2e": "vitest run --config vitest.e2e.config.ts",

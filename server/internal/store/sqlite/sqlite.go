@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/Rakhoo/tablegrade/server/internal/store"
+	"github.com/Rakhoo/tablegrade/server/internal/store/transfer"
 	sqlitedrv "modernc.org/sqlite"
 	sqlite3 "modernc.org/sqlite/lib"
 )
@@ -465,5 +466,13 @@ func (db *DB) DeleteKeyWrap(ctx context.Context, userID, wrapID string) error {
 		}
 		_, err = tx.ExecContext(ctx, `DELETE FROM key_wraps WHERE id = ?`, wrapID)
 		return err
+	})
+}
+
+// Transfer runs fn with a write transaction as one side of a table copy (package transfer).
+// It commits only if fn returns nil.
+func (db *DB) Transfer(ctx context.Context, fn func(transfer.Side) error) error {
+	return db.tx(ctx, func(tx *sql.Tx) error {
+		return fn(transfer.Side{Tx: tx, Placeholder: func(int) string { return "?" }, InsertOrder: "rowid"})
 	})
 }

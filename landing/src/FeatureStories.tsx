@@ -1,5 +1,3 @@
-import { useReveal } from "./useReveal";
-
 /** One highlight with its screenshot, shown in one card. */
 type Story = {
   /** Short word above the title. */
@@ -16,21 +14,21 @@ const STORIES: Story[] = [
     eyebrow: "Im Unterricht",
     title: "Bewerten, wo die Klasse sitzt",
     text: "Ein Tipp auf den Platz: Note vergeben, ermahnen oder kommentieren. Mitten in der Stunde, ohne Listen und ohne Suchen.",
-    image: "/landing/grading.jpg",
+    image: "/img/grading.jpg",
     alt: "Sitzplan mit Noten an den Plätzen",
   },
   {
     eyebrow: "Am Schreibtisch",
     title: "Alle Noten auf einen Blick",
     text: "Mündlich, Klausuren, Projekte und Nachklausuren pro Halbjahr. Teil- und Halbjahresnoten rechnet die App, der Export für die Konferenz ist ein Tipp.",
-    image: "/landing/table.jpg",
+    image: "/img/table.jpg",
     alt: "Notentabelle einer Klasse",
   },
   {
     eyebrow: "Zum Schuljahresstart",
     title: "Neue Klassen in einer Minute",
     text: "Schülerliste aus dem WebUntis-PDF übernehmen, Merkmale wie Brille oder Förderbedarf dazu, Sitzplan anordnen. Fertig.",
-    image: "/landing/edit.jpg",
+    image: "/img/edit.jpg",
     alt: "Klasse bearbeiten mit Schülerliste",
   },
 ];
@@ -54,10 +52,8 @@ type StoryCardProps = {
 
 /** One highlight in a card, so title, text and screenshot clearly belong together. */
 function StoryCard({ story, flipped }: StoryCardProps) {
-  const ref = useReveal<HTMLElement>();
   return (
     <section
-      ref={ref}
       className={
         "landing-reveal flex flex-col gap-6 rounded-3xl bg-white p-5 shadow-card ring-1 ring-brand-100 md:items-center md:gap-10 md:p-8 " +
         (flipped ? "md:flex-row-reverse" : "md:flex-row")

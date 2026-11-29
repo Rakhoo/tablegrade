@@ -14,7 +14,6 @@ import (
 	"github.com/Rakhoo/tablegrade/server/internal/blob"
 	"github.com/Rakhoo/tablegrade/server/internal/config"
 	"github.com/Rakhoo/tablegrade/server/internal/store"
-	"github.com/Rakhoo/tablegrade/server/internal/store/sqlite"
 )
 
 // adminUsage lists the operator commands; they run next to the server via docker compose exec.
@@ -27,7 +26,7 @@ const adminUsage = `Commands:
   admin delete <id|mail> --yes
                           delete an account with all data and photos (without --yes: preview)`
 
-// admin runs one operator command on the database of DATA_DIR.
+// admin runs one operator command on the database of DATABASE_URL or DATA_DIR.
 func admin(args []string, out io.Writer) error {
 	if len(args) == 0 {
 		return errors.New(adminUsage)
@@ -36,12 +35,12 @@ func admin(args []string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	db, err := sqlite.Open(filepath.Join(cfg.DataDir, dbFile))
+	ctx := context.Background()
+	db, err := openStore(ctx, cfg)
 	if err != nil {
 		return err
 	}
 	defer db.Close()
-	ctx := context.Background()
 	users, err := db.ListUsers(ctx)
 	if err != nil {
 		return err
@@ -91,14 +90,14 @@ func admin(args []string, out io.Writer) error {
 }
 
 // deleteUser removes an account like DELETE /account: database rows first, then the photos.
-func deleteUser(ctx context.Context, db *sqlite.DB, dataDir string, u store.User, out io.Writer) error {
+func deleteUser(ctx context.Context, db store.Store, dataDir string, u store.User, out io.Writer) error {
 	if err := db.DeleteUser(ctx, u.ID); err != nil {
 		return err
 	}
 	if err := blob.NewFS(filepath.Join(dataDir, blob.DirName)).DeleteUser(ctx, u.ID); err != nil {
 		return fmt.Errorf("account deleted, photos not: %w", err)
 	}
-	fmt.Fprintf(out, "Deleted: %s (%s). The backups keep it for at most 7 days, the trash of the cloud storage for up to 30 more.\n",
+	fmt.Fprintf(out, "Deleted: %s (%s). The daily backups keep it for at most 7 days, the server backups for 7 more.\n",
 		orDash(u.ContactEmail), u.ID)
 	return nil
 }

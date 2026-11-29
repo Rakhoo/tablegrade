@@ -2,7 +2,7 @@
 
 ## Working together
 
-- Repo, Cloudflare project, database file (`tablegrade.sqlite3`) and PIN salt keep the name
+- Repo, Cloudflare project and database file (`tablegrade.sqlite3`) keep the name
   "tablegrade". Do not rename them.
 - Talk to the developer in **German**. All Markdown files, code and comments are in
   **English**. JSDoc on exported functions/components, not overloaded. All UI texts in
@@ -67,22 +67,26 @@ approved and has its recovery key, the app shows only the setup. The app only ru
 ## Tech stack (fixed)
 
 - React 19, TypeScript, Vite, **VitePWA**, **SQLocal** (OPFS, needs COOP/COEP) + **Drizzle**,
-  MUI (+ MUI X Date Pickers), Tailwind CSS 4, React Router (hash routing), date-fns,
+  MUI (+ MUI X Date Pickers), Tailwind CSS 4, React Router (browser routing), date-fns,
   pdfjs-dist (WebUntis import), jsPDF (export).
 - Crypto and sync in the client only with browser APIs (WebCrypto, WebAuthn, IndexedDB, fetch,
   WebSocket); tests with Vitest (`npm test`, end-to-end test against the server
   `npm run test:e2e`).
-- Sync server: **Go** in `server/` (SQLite via `modernc.org/sqlite`, WebAuthn, OIDC,
-  WebSocket), runs with Docker Compose on a Raspberry Pi, reachable via Tailscale Funnel.
-- Hosting: Cloudflare Pages via GitHub Actions; `public/_headers` sets COOP/COEP. GitHub
-  Actions builds the server image to GHCR, a systemd timer on the Pi pulls it.
+- Sync server: **Go** in `server/` (PostgreSQL via `pgx`, SQLite via `modernc.org/sqlite` for
+  tests and backups, WebAuthn, OIDC, WebSocket).
+- Hosting: Hetzner Cloud server (`deploy/`): Docker Compose with Caddy (HTTPS, COOP/COEP,
+  static sites), PostgreSQL and the server for `main` and `dev`. Landing site `notenfeder.de`
+  (static, `landing/`), app `app.notenfeder.de`, dev `dev.app.notenfeder.de`. GitHub Actions
+  uploads the sites via rsync and builds the server image to GHCR, a systemd timer pulls it.
+  Cloudflare Pages and the Pi run until the move is done (`docs/hosting-migration.md`).
 - Not: plaintext data on the server, tracking, third-party cloud backends. No new dependencies
   without asking.
 - The files named in VitePWA `includeAssets` and as apple-touch-icon must exist (exception:
   `mask-icon.svg`).
 - DB: `BASELINE` in `src/db/migrations.ts` is the schema every device in use has (version 24).
   Only append new migrations (append-only, never change existing ones or the baseline). The
-  server has its own baseline (version 2, `server/internal/store/sqlite/schema.go`).
+  server has its own baseline (version 2, `server/internal/store/sqlite/schema.go` and
+  `server/internal/store/postgres/schema.go`); a server migration goes into both stores.
 - Client–server interface: [docs/protocol.md](docs/protocol.md). Changes there affect both
   sides and the test vectors in `server/testdata/`.
 

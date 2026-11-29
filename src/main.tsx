@@ -1,6 +1,4 @@
 import { createRoot } from "react-dom/client";
-import { LandingPage } from "./features/landing/LandingPage";
-import { legalPageOf } from "./lib/legal";
 import { isLocalRun, isStandalone, resetLaunchUrl } from "./services/pwa";
 import "./index.css";
 
@@ -57,6 +55,12 @@ const root = createRoot(container, {
   onUncaughtError: (error) => showFatalError(error),
 });
 
+/** Moves a route from the former hash router (`/#/classes`) into the path. */
+function moveHashRoute() {
+  if (location.hash.startsWith("#/"))
+    history.replaceState(null, "", location.hash.slice(1));
+}
+
 /** Time after which a start that shows nothing yet counts as stuck. */
 const START_TIMEOUT_MS = 15000;
 
@@ -72,14 +76,19 @@ async function startApp() {
       ),
     START_TIMEOUT_MS,
   );
-  const [{ createAppRouter }, { RouterProvider }, { restoreOidcRoute }] =
-    await Promise.all([
-      import("./router"),
-      import("react-router/dom"),
-      import("./sync"),
-    ]);
+  const [
+    { createAppRouter, preloadPages },
+    { RouterProvider },
+    { restoreOidcRoute },
+  ] = await Promise.all([
+    import("./router"),
+    import("react-router/dom"),
+    import("./sync"),
+  ]);
+  moveHashRoute();
   restoreOidcRoute();
   root.render(<RouterProvider router={createAppRouter()} />);
+  preloadPages();
 }
 
 if (isStandalone()) {
@@ -88,12 +97,9 @@ if (isStandalone()) {
 } else if (isLocalRun()) {
   startApp().catch(showFatalError);
 } else {
-  // The clean base URL is what gets installed; in the app it leads to the timetable. A link to
-  // a legal page keeps its hash, the landing page opens that page.
-  history.replaceState(
-    null,
-    "",
-    legalPageOf(location.hash) ? `/${location.hash}` : "/",
-  );
-  root.render(<LandingPage />);
+  // The clean base URL is what gets installed; in the app it leads to the timetable
+  history.replaceState(null, "", "/");
+  import("./features/install/InstallPage")
+    .then(({ InstallPage }) => root.render(<InstallPage />))
+    .catch(showFatalError);
 }

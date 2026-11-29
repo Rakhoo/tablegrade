@@ -1,7 +1,7 @@
 /**
  * OIDC login with Microsoft and Google: PKCE and `state` in the browser, code
  * exchange on the server. The provider redirects to the app origin with `code` (or `error`) and
- * `state` in the query; the hash route stays.
+ * `state` in the query; the app then restores the page the login started on.
  */
 import { toBase64url } from "../crypto/encoding";
 import { isOidcReturn } from "../lib/oidcReturn";
@@ -19,7 +19,7 @@ type PendingLogin = {
   codeVerifier: string;
   redirectUri: string;
   deviceName: string;
-  /** Path and hash to return to after the login. */
+  /** Path and query of the page to return to after the login. */
   returnTo: string;
 };
 
@@ -121,8 +121,8 @@ export async function finishOidcLogin(
 
 /**
  * The URL to start the app with after a provider return: the page the login started on, with
- * the provider's query kept for `finishOidcLogin`. `null` if the URL is no provider return.
- * The hash router reads the route only once, so it must be in place before the router starts.
+ * the provider's query added for `finishOidcLogin`. `null` if the URL is no provider return.
+ * The router reads the URL only once, so it must be in place before the router starts.
  */
 export function oidcLaunchUrl(href: string, storage: Storage): string | null {
   if (!isOidcReturn(href)) return null;
@@ -132,10 +132,12 @@ export function oidcLaunchUrl(href: string, storage: Storage): string | null {
     stored ? (JSON.parse(stored) as PendingLogin).returnTo : "/",
     url.origin,
   );
-  return url.origin + target.pathname + url.search + target.hash;
+  for (const [key, value] of url.searchParams)
+    target.searchParams.set(key, value);
+  return url.origin + target.pathname + target.search;
 }
 
-/** The URL without the OIDC query, keeping path and hash route. */
+/** The URL after the login: the page to return to, or without returnTo the path alone. */
 export function withoutOidcQuery(href: string, returnTo?: string): string {
   const url = new URL(href);
   url.search = "";

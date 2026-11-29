@@ -233,7 +233,7 @@ All tables from `src/db/schema.ts` except:
 
 - `Holidays` (cache of the holiday API, each device loads it itself),
 - entries in `Settings` that concern only the device (`DEVICE_SETTING_KEYS` in
-  `src/lib/settings.ts`): `holidayCache`, `lastBackup`, `pinHash`, `colorMode`,
+  `src/lib/settings.ts`): `holidayCache`, `lastBackup`, `pinHash` (of the removed PIN lock), `colorMode`,
   `compactTable`, `compactTimetable`. The settings tab and the display options live in
   `localStorage` and are not in the DB anyway.
 

@@ -8,8 +8,7 @@ import {
   TagIcon,
   UndoIcon,
   UploadIcon,
-} from "../../components/icons";
-import { useReveal } from "./useReveal";
+} from "../../src/components/icons";
 
 /** One smaller feature of the app. */
 type Feature = { title: string; text: string; icon: ReactNode };
@@ -60,9 +59,8 @@ const FEATURES: Feature[] = [
 
 /** The smaller features as a grid of cards that fades in on scroll. */
 export function LandingFeatures() {
-  const ref = useReveal<HTMLElement>();
   return (
-    <section ref={ref} className="landing-reveal flex flex-col gap-6">
+    <section className="landing-reveal flex flex-col gap-6">
       <h2 className="text-center text-3xl font-bold tracking-tight">
         Und noch viel mehr
       </h2>

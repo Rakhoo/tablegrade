@@ -177,7 +177,13 @@ describe("oidc", () => {
     const { api } = fakeApi();
     const storage = memoryStorage();
     const target = new URL(
-      await beginOidcLogin(api, "google", "iPad", storage, "/#/settings"),
+      await beginOidcLogin(
+        api,
+        "google",
+        "iPad",
+        storage,
+        "/settings?tab=sync",
+      ),
     );
     expect(target.origin + target.pathname).toBe(
       "https://login.test/authorize",
@@ -187,7 +193,7 @@ describe("oidc", () => {
     expect(target.searchParams.get("redirect_uri")).toBe("https://app.test/");
     const state = target.searchParams.get("state")!;
 
-    const back = `https://app.test/?code=abc&state=${state}#/`;
+    const back = `https://app.test/?code=abc&state=${state}`;
     const callback = parseOidcCallback(back)!;
     const { grant: result, returnTo } = await finishOidcLogin(
       api,
@@ -198,11 +204,11 @@ describe("oidc", () => {
     expect(body.code).toBe("abc");
     expect(body.deviceName).toBe("iPad");
     expect(body.codeVerifier).toHaveLength(43);
-    expect(returnTo).toBe("/#/settings");
+    expect(returnTo).toBe("/settings?tab=sync");
     expect(withoutOidcQuery(back, returnTo)).toBe(
-      "https://app.test/#/settings",
+      "https://app.test/settings?tab=sync",
     );
-    expect(withoutOidcQuery(back)).toBe("https://app.test/#/");
+    expect(withoutOidcQuery(back)).toBe("https://app.test/");
   });
 
   it("rejects a wrong state and a cancelled login", async () => {
@@ -224,11 +230,11 @@ describe("oidc", () => {
   it("starts the app on the page the login began on, keeping the provider query", async () => {
     const { api } = fakeApi();
     const storage = memoryStorage();
-    await beginOidcLogin(api, "google", "iPad", storage, "/#/settings/sync");
-    expect(
-      oidcLaunchUrl("https://app.test/?code=c&state=s#/timetable", storage),
-    ).toBe("https://app.test/?code=c&state=s#/settings/sync");
-    expect(oidcLaunchUrl("https://app.test/#/timetable", storage)).toBeNull();
+    await beginOidcLogin(api, "google", "iPad", storage, "/settings?tab=sync");
+    expect(oidcLaunchUrl("https://app.test/?code=c&state=s", storage)).toBe(
+      "https://app.test/settings?tab=sync&code=c&state=s",
+    );
+    expect(oidcLaunchUrl("https://app.test/timetable", storage)).toBeNull();
   });
 
   it("ignores URLs that are no provider return", () => {

@@ -1,0 +1,16 @@
+# Pulls new server images and restarts the containers that changed; removes old app files.
+# Installed by setup.sh.
+[Unit]
+Description=Update Notenfeder server images
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/notenfeder
+ExecStart=/usr/bin/docker compose pull --quiet server-main server-dev
+ExecStart=/usr/bin/docker compose up -d server-main server-dev
+# Removes dangling old images so the disk does not fill up.
+ExecStartPost=/usr/bin/docker image prune --force
+# Deploys keep old hashed files for apps still running an older version; after 60 days none is.
+ExecStartPost=/usr/bin/find /opt/notenfeder/sites -path "*/assets/*" -type f -mtime +60 -delete

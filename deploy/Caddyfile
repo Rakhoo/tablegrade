@@ -1,0 +1,67 @@
+# Caddy fetches and renews the Let's Encrypt certificates of all sites itself.
+# Sites live in ./sites (filled by .github/workflows/deploy.yml), the servers in compose.yaml.
+
+(security) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}
+
+# The app: OPFS needs cross-origin isolation (COOP/COEP). Hashed files never change, the
+# entry files are checked on every load, so updates arrive. Every page path gets index.html,
+# a missing file under /assets stays a 404 instead of HTML.
+(app) {
+	import security
+	encode zstd gzip
+	header {
+		Cross-Origin-Embedder-Policy require-corp
+		Cross-Origin-Opener-Policy same-origin
+	}
+	@hashed path /assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	@entry path / /index.html /sw.js /workbox-*.js /manifest.webmanifest
+	header @entry Cache-Control "no-cache"
+	handle /assets/* {
+		file_server
+	}
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+notenfeder.de {
+	import security
+	encode zstd gzip
+	root * /srv/sites/landing
+	@hashed path /assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	# /impressum serves impressum/index.html without a redirect to /impressum/
+	try_files {path} {path}/index.html
+	file_server {
+		disable_canonical_uris
+	}
+}
+
+www.notenfeder.de {
+	redir https://notenfeder.de{uri} permanent
+}
+
+app.notenfeder.de {
+	root * /srv/sites/app
+	handle /api/* {
+		reverse_proxy server-main:8080
+	}
+	import app
+}
+
+dev.app.notenfeder.de {
+	root * /srv/sites/app-dev
+	handle /api/* {
+		reverse_proxy server-dev:8080
+	}
+	import app
+}

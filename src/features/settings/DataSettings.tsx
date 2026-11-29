@@ -1,29 +1,13 @@
-import {
-  Alert,
-  Button,
-  FormControlLabel,
-  Switch,
-  TextField,
-} from "@mui/material";
-import { useState } from "react";
+import { FormControlLabel, Switch } from "@mui/material";
 import { useSettings } from "../../hooks/useSettings";
-import { hashPin, PIN_LOCK_ENABLED } from "../../lib/pin";
 import { SettingsSection } from "./SettingsSection";
 import { useSaveSettings } from "./useSaveSettings";
 
-const MIN_PIN_LENGTH = 4;
-
-/** Export format and the PIN lock (see `PIN_LOCK_ENABLED`). */
+/** Export format of the overview tables. */
 export function DataSettings() {
-  const {
-    exportColors,
-    exportValues,
-    exportNoPhotos,
-    exportNoTraits,
-    pinHash,
-  } = useSettings();
+  const { exportColors, exportValues, exportNoPhotos, exportNoTraits } =
+    useSettings();
   const save = useSaveSettings();
-  const [pin, setPin] = useState("");
 
   return (
     <SettingsSection
@@ -66,40 +50,6 @@ export function DataSettings() {
           />
         }
       />
-
-      {PIN_LOCK_ENABLED && (
-        <>
-          <Alert severity="info">
-            Die PIN sperrt nur die Oberfläche, die Daten bleiben
-            unverschlüsselt. Eine vergessene PIN lässt sich nicht zurücksetzen.
-          </Alert>
-          <div className="flex flex-wrap items-center gap-2">
-            <TextField
-              size="small"
-              type="password"
-              label={pinHash ? "Neue PIN" : "PIN"}
-              value={pin}
-              onChange={(event) => setPin(event.target.value)}
-              slotProps={{ htmlInput: { inputMode: "numeric" } }}
-            />
-            <Button
-              variant="outlined"
-              disabled={pin.length < MIN_PIN_LENGTH}
-              onClick={async () => {
-                await save({ pinHash: await hashPin(pin) });
-                setPin("");
-              }}
-            >
-              PIN festlegen
-            </Button>
-            {pinHash && (
-              <Button color="error" onClick={() => save({ pinHash: null })}>
-                PIN entfernen
-              </Button>
-            )}
-          </div>
-        </>
-      )}
     </SettingsSection>
   );
 }

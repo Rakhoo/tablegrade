@@ -29,8 +29,7 @@ export function rememberReturnPage(to: string, from: string) {
 
 /** Remembers the current page as the one `to` is opened from, for links outside the speed dial. */
 export const rememberCurrentPageFor = (to: string) =>
-  // The router keeps its location in the hash
-  rememberReturnPage(to, window.location.hash.slice(1) || "/");
+  rememberReturnPage(to, window.location.pathname + window.location.search);
 
 /**
  * The page the page at `pathname` was opened from, with its name; `fallback` if unknown.

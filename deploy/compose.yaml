@@ -1,0 +1,84 @@
+# Notenfeder on the Hetzner Cloud server: Caddy (HTTPS, static sites, proxy), PostgreSQL and
+# the sync server twice (main and dev). Setup and operation: README.md in this folder.
+# Updates of the server images come from the systemd timer notenfeder-update.timer.
+
+x-server: &server
+  restart: unless-stopped
+  env_file: .env
+  depends_on:
+    postgres:
+      condition: service_healthy
+  logging:
+    driver: local
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./sites:/srv/sites:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: notenfeder
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: notenfeder_main
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+      # Creates the dev database next to the main one on the first start
+      - ./postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "notenfeder", "-d", "notenfeder_main"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  server-main:
+    <<: *server
+    image: ghcr.io/rakhoo/notenfeder-server:${SERVER_TAG_MAIN:-latest}
+    environment:
+      DATABASE_URL: postgres://notenfeder:${POSTGRES_PASSWORD}@postgres:5432/notenfeder_main?sslmode=disable
+      APP_ORIGINS: https://app.notenfeder.de
+      RP_ID: notenfeder.de
+      # Caddy forwards every request, the client IP is its last X-Forwarded-For entry
+      TRUST_FORWARDED_FOR: "1"
+    volumes:
+      - ./data/main:/data
+
+  server-dev:
+    <<: *server
+    image: ghcr.io/rakhoo/notenfeder-server:${SERVER_TAG_DEV:-dev}
+    environment:
+      DATABASE_URL: postgres://notenfeder:${POSTGRES_PASSWORD}@postgres:5432/notenfeder_dev?sslmode=disable
+      APP_ORIGINS: https://dev.app.notenfeder.de
+      # Its own RP ID, so passkeys of dev and main stay apart
+      RP_ID: dev.app.notenfeder.de
+      TRUST_FORWARDED_FOR: "1"
+    volumes:
+      - ./data/dev:/data
+
+volumes:
+  caddy-data:
+  caddy-config:

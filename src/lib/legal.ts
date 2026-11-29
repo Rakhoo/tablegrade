@@ -20,11 +20,5 @@ export const OPERATOR = {
 /** Date of the current version of the privacy policy, shown at its end. */
 export const PRIVACY_POLICY_DATE = "28.11.2026";
 
-/** The legal pages; also the URL hash that opens them (`/#impressum`, `/#datenschutz`). */
+/** The legal pages; also their paths on the landing site (`/impressum`, `/datenschutz`). */
 export type LegalPage = "impressum" | "datenschutz";
-
-/** The legal page a URL hash names, if any. */
-export function legalPageOf(hash: string): LegalPage | null {
-  const page = hash.replace(/^#\/?/, "");
-  return page == "impressum" || page == "datenschutz" ? page : null;
-}

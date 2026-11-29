@@ -1,30 +1,53 @@
-import { createHashRouter, redirect } from "react-router";
+import { createBrowserRouter, redirect } from "react-router";
 import { App } from "./App";
 import { StartupScreen } from "./components/brand/StartupScreen";
 import { paths } from "./lib/paths";
 import { rootLoader } from "./rootLoader";
 import { ErrorPage } from "./features/errors/ErrorPage";
-import { ClassEditPage } from "./features/classEdit/ClassEditPage";
 import { classEditLoader } from "./features/classEdit/classEditLoader";
-import { ClassroomPage } from "./features/classroom/ClassroomPage";
 import { classroomLoader } from "./features/classroom/classroomLoader";
-import { NameTrainerPage } from "./features/nameTrainer/NameTrainerPage";
 import { nameTrainerLoader } from "./features/nameTrainer/nameTrainerLoader";
-import { OverviewPage } from "./features/overview/OverviewPage";
 import { overviewLoader } from "./features/overview/overviewLoader";
-import { ClassListPage } from "./features/classList/ClassListPage";
 import { classListLoader } from "./features/classList/classListLoader";
-import { SettingsPage } from "./features/settings/SettingsPage";
 import { settingsLoader } from "./features/settings/settingsLoader";
-import { TimetablePage } from "./features/timetable/TimetablePage";
 import { timetableLoader } from "./features/timetable/timetableLoader";
 
+/** Page modules: each route loads its own lazily, `preloadPages` loads all of them early. */
+const pages = {
+  timetable: () => import("./features/timetable/TimetablePage"),
+  classList: () => import("./features/classList/ClassListPage"),
+  classEdit: () => import("./features/classEdit/ClassEditPage"),
+  classroom: () => import("./features/classroom/ClassroomPage"),
+  overview: () => import("./features/overview/OverviewPage"),
+  nameTrainer: () => import("./features/nameTrainer/NameTrainerPage"),
+  settings: () => import("./features/settings/SettingsPage"),
+};
+
+/** Time after which the preload starts even if the browser never becomes idle. */
+const PRELOAD_TIMEOUT_MS = 3000;
+
 /**
- * Creates the hash based router, so the static hosting needs no rewrite rules.
- * A function instead of a module constant, so the launch URL can be reset before it is read.
+ * Loads all pages in the background once the browser is idle after the start. Later page
+ * changes then need no network and no parse time, also offline before the service worker has
+ * cached everything. A failed preload does no harm: the route loads its page again.
+ */
+export function preloadPages() {
+  const run = () => {
+    for (const load of Object.values(pages)) load().catch(() => {});
+  };
+  // Safari has no requestIdleCallback
+  if ("requestIdleCallback" in window)
+    requestIdleCallback(run, { timeout: PRELOAD_TIMEOUT_MS });
+  else setTimeout(run, PRELOAD_TIMEOUT_MS);
+}
+
+/**
+ * Creates the router on real paths; the server and the service worker answer every page with
+ * `index.html`. Pages load lazily next to their loader, so the start loads less code. A function
+ * instead of a module constant, so the launch URL can be reset before it is read.
  */
 export const createAppRouter = () =>
-  createHashRouter([
+  createBrowserRouter([
     {
       id: "root",
       path: "/",
@@ -51,42 +74,59 @@ export const createAppRouter = () =>
                 currentUrl.search != nextUrl.search
                   ? false
                   : defaultShouldRevalidate,
-              Component: TimetablePage,
+              lazy: {
+                Component: async () => (await pages.timetable()).TimetablePage,
+              },
             },
             {
               path: "classes",
               loader: classListLoader,
-              Component: ClassListPage,
+              lazy: {
+                Component: async () => (await pages.classList()).ClassListPage,
+              },
             },
             {
               path: "classes/new",
               loader: classEditLoader,
-              Component: ClassEditPage,
+              lazy: {
+                Component: async () => (await pages.classEdit()).ClassEditPage,
+              },
             },
             {
               path: "classes/:id",
               loader: classroomLoader,
-              Component: ClassroomPage,
+              lazy: {
+                Component: async () => (await pages.classroom()).ClassroomPage,
+              },
             },
             {
               path: "classes/:id/table",
               loader: overviewLoader,
-              Component: OverviewPage,
+              lazy: {
+                Component: async () => (await pages.overview()).OverviewPage,
+              },
             },
             {
               path: "classes/:id/edit",
               loader: classEditLoader,
-              Component: ClassEditPage,
+              lazy: {
+                Component: async () => (await pages.classEdit()).ClassEditPage,
+              },
             },
             {
               path: "classes/:id/names",
               loader: nameTrainerLoader,
-              Component: NameTrainerPage,
+              lazy: {
+                Component: async () =>
+                  (await pages.nameTrainer()).NameTrainerPage,
+              },
             },
             {
               path: "settings",
               loader: settingsLoader,
-              Component: SettingsPage,
+              lazy: {
+                Component: async () => (await pages.settings()).SettingsPage,
+              },
             },
             { path: "404", Component: ErrorPage },
             { path: "*", loader: () => redirect(paths.notFound()) },

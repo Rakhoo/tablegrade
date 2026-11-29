@@ -1,4 +1,4 @@
-# Checks for a new server image every 30 minutes.
+# Checks for new server images every 30 minutes. Installed by setup.sh.
 [Unit]
 Description=Check for Notenfeder server updates
 

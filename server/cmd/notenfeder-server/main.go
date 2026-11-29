@@ -19,6 +19,8 @@ import (
 	"github.com/Rakhoo/tablegrade/server/internal/api"
 	"github.com/Rakhoo/tablegrade/server/internal/blob"
 	"github.com/Rakhoo/tablegrade/server/internal/config"
+	"github.com/Rakhoo/tablegrade/server/internal/store"
+	"github.com/Rakhoo/tablegrade/server/internal/store/postgres"
 	"github.com/Rakhoo/tablegrade/server/internal/store/sqlite"
 )
 
@@ -41,6 +43,10 @@ func main() {
 		runAdmin(os.Args[2:])
 		return
 	}
+	if len(os.Args) > 1 && os.Args[1] == "migrate-sqlite" {
+		runMigrate(os.Args[2:])
+		return
+	}
 	if err := run(); err != nil {
 		slog.Error("server stopped", "err", err)
 		os.Exit(1)
@@ -54,12 +60,11 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	// The photo folder must exist before the first photo, or the backup container's sync of it
-	// fails and leaves deleted photos in the cloud storage.
+	// The photo folder exists from the start, so backups and copies of DATA_DIR always find it.
 	if err := os.MkdirAll(filepath.Join(cfg.DataDir, blob.DirName), 0o700); err != nil {
 		return err
 	}
-	db, err := sqlite.Open(filepath.Join(cfg.DataDir, dbFile))
+	db, err := openStore(context.Background(), cfg)
 	if err != nil {
 		return err
 	}
@@ -99,6 +104,14 @@ func run() error {
 		return err
 	}
 	return nil
+}
+
+// openStore opens Postgres when DATABASE_URL is set, otherwise the SQLite file in DATA_DIR.
+func openStore(ctx context.Context, cfg config.Config) (store.Store, error) {
+	if cfg.DatabaseURL != "" {
+		return postgres.Open(ctx, cfg.DatabaseURL)
+	}
+	return sqlite.Open(filepath.Join(cfg.DataDir, dbFile))
 }
 
 // healthcheck asks the local server for GET /api/v1/health.

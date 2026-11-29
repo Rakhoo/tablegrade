@@ -205,7 +205,7 @@ export function createSyncService(deps: ServiceDeps) {
     deviceName: string,
   ) {
     const url = new URL(deps.currentUrl());
-    const returnTo = url.pathname + url.hash;
+    const returnTo = url.pathname + url.search;
     deps.navigate(
       await beginOidcLogin(api, provider, deviceName, deps.storage, returnTo),
     );

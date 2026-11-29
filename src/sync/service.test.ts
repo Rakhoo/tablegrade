@@ -75,7 +75,7 @@ async function setupDevice(
     store,
     createApi: () => api,
     storage: memoryStorage(),
-    currentUrl: () => "https://app.test/#/settings",
+    currentUrl: () => "https://app.test/settings",
     navigate: () => {},
     replaceUrl: () => {},
     monitorTargets: targets(),

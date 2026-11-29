@@ -2,7 +2,7 @@ name: Server image
 
 on:
   # Runs on pushes to main and dev that change the server. dev always pushes only the tag "dev",
-  # so the Pi (which follows "latest" unless SERVER_TAG=dev) stays unchanged. The message of the
+  # which the dev server follows; the main server follows "latest" (deploy/compose.yaml). The message of the
   # newest commit steers it like deploy.yml: "[skip deploy]" builds nothing, "[deploy dev]" on
   # main pushes only the tag "dev".
   push:

@@ -38,7 +38,7 @@ jobs:
             frontend=true
             server=true
           fi
-          if grep -vE '^(server/|docs/|\.claude/|\.github/)|\.md$' <<< "$files" | grep -q .; then
+          if grep -vE '^(server/|deploy/|docs/|\.claude/|\.github/)|\.md$' <<< "$files" | grep -q .; then
             frontend=true
           fi
           if grep -qE '^server/' <<< "$files"; then
@@ -62,11 +62,23 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npm run build:landing
 
   server:
     needs: changes
     if: needs.changes.outputs.server == 'true'
     runs-on: ubuntu-latest
+    # The Postgres store runs the same conformance tests as SQLite
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:test@localhost:5432/postgres?sslmode=disable
     defaults:
       run:
         working-directory: server

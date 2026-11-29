@@ -55,7 +55,7 @@ async function createDevice(name: string, userId?: string) {
     createApi: (getToken) =>
       createApi({ baseUrl: server.baseUrl, getToken, fetch: doFetch }),
     storage: memoryStorage(),
-    currentUrl: () => "http://localhost/#/settings",
+    currentUrl: () => "http://localhost/settings",
     navigate: () => {},
     replaceUrl: () => {},
     monitorTargets: {

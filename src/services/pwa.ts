@@ -35,7 +35,7 @@ export function resetLaunchUrl() {
     "navigation",
   ) as PerformanceNavigationTiming[];
   if (navigation?.type != "reload" && !isOidcReturn(location.href)) {
-    history.replaceState(null, "", "/#/timetable");
+    history.replaceState(null, "", "/timetable");
   }
 }
 

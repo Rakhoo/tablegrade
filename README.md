@@ -10,9 +10,9 @@ title and in empty seating plans and overview tables, the nib as the tool "Vorsc
 the loading indicator (on start while the database is prepared, and when a page takes a moment
 to load). The full icon is shown on the install page.
 
-The app was called "tablegrade" before. The repository, the Cloudflare Pages project, the
-database file in the browser (`tablegrade.sqlite3`) and the salt of the PIN hash keep that name,
-as renaming them would break the deployment or lose stored data.
+The app was called "tablegrade" before. The repository, the Cloudflare Pages project and the
+database file in the browser (`tablegrade.sqlite3`) keep that name, as renaming them would break
+the deployment or lose stored data.
 
 ## Privacy
 
@@ -215,30 +215,35 @@ Nobody but the user can read the data or reset the recovery key.
 - An error that stops the app before or while it renders (e.g. a part of the app that fails
   to load) shows "Notenfeder konnte nicht starten." with the error and "Neu laden", which also
   clears the offline copy of the app ([src/main.tsx](src/main.tsx)); the data stays.
-- The app only runs installed. In a browser tab `/` shows the landing page
-  (`src/features/landing/`) that makes teachers want the app, always in the app's light
+- The app only runs installed. In a browser tab the app shows only how to install it
+  (`src/features/install/`: the browser's own install dialog where it has one, numbered steps
+  otherwise) with a link to the landing site. Signing in and the access request happen in the
+  installed app, the same on every device. The tab never opens the database; only
+  `npm run dev` runs the app in a tab.
+- **Landing site** (`landing/`, notenfeder.de): static HTML for search engines, without React
+  in the browser. `npm run build:landing` renders the TSX pages once with React
+  (`landing/src/pages.tsx`, `scripts/build-landing.mjs`), then Vite bundles them with
+  Tailwind into `dist-landing/` (`vite.landing.config.ts`). It shows the app in its light
   lavender colors: a hero with the app on a tablet and a phone (`DeviceShowcase.tsx`), an
   explainer video with voice that starts only on a tap (`ExplainerVideo.tsx`), three
-  highlight cards with screenshots (`FeatureStories.tsx`, text above the picture on phones),
-  a carousel of all topics that moves on by itself until one is picked
-  (`TopicCarousel.tsx`), a grid of smaller features and a final call to action; sections fade
-  in on scroll (`useReveal.ts`, `landing.css`, off with reduced motion). Its one action
-  "Jetzt ausprobieren" opens a dialog (`GetStartedDialog.tsx`) with the beta and privacy
-  notice, the way in and the install steps (`InstallSteps.tsx`). Signing in and the access
-  request happen in the installed app, the same on every device. The tab never opens the
-  database; only `npm run dev` runs the app in a tab.
-- The pictures in `public/landing/` are screenshots of the real app with the mock data, in
+  highlight cards with screenshots (`FeatureStories.tsx`), a carousel of all topics that
+  moves on by itself until one is picked (`TopicCarousel.tsx`), a grid of smaller features,
+  the beta and privacy notice with the way in (`StartSection.tsx`) and a link to the app.
+  About 1 KB of script (`landing/src/main.ts`) runs the fade-in on scroll, the carousel and
+  the video; without JavaScript all content stays visible. The design tokens come from
+  `src/theme.css`, the icons from the app's `public/`.
+- The pictures in `landing/public/img/` are screenshots of the real app with the mock data, in
   several color themes, taken with Playwright; the mock portraits are drawn school photos in
   front of a blurred classroom (`createAvatar` in `lib/mockData.ts`). The explainer video
   (`explainer.mp4`, about one minute) is an animated HTML scene recorded with Playwright, with
-  a German voice from Piper (voice "thorsten") mixed in with ffmpeg. None of these files is
-  precached.
+  a German voice from Piper (voice "thorsten") mixed in with ffmpeg.
 - **Legal pages** (`components/legal/`): imprint and privacy policy open in a dialog
-  (`LegalLinks`) from the landing page, the lock screen and the settings, so they also work
-  offline in the installed app. `/#impressum` and `/#datenschutz` open them on the landing
-  page, e.g. as the privacy URL of the sign-in providers. The operator's data are placeholders
-  in `src/lib/legal.ts`.
-- A cold start of the installed app always opens `/#/timetable` without parameters
+  (`LegalLinks`) from the install page, the lock screen and the settings, so they also work
+  offline in the installed app. The landing site renders the same components as
+  `/impressum` and `/datenschutz`, e.g. as the privacy URL of the sign-in providers; old links
+  with the hash (`/#impressum`) move there. The operator's data are placeholders in
+  `src/lib/legal.ts`, the addresses of both sites are in `src/lib/site.ts`.
+- A cold start of the installed app always opens `/timetable` without parameters
   (`resetLaunchUrl` in `src/services/pwa.ts`), because iPadOS may keep the URL from the
   moment the app was added instead of the manifest's `start_url`. Reloads keep the current page.
 - New versions wait until the user confirms the update banner (or uses "Neu laden"). The app
@@ -290,12 +295,13 @@ Nobody but the user can read the data or reset the recovery key.
 ## Stack
 
 React 19, TypeScript, Vite, VitePWA, SQLocal + Drizzle ORM, MUI (+ MUI X date pickers),
-Tailwind CSS 4, React Router (hash routing), date-fns. Encryption and sync use only browser
+Tailwind CSS 4, React Router (browser routing, pages load lazily), date-fns. Encryption and sync use only browser
 APIs (WebCrypto, WebAuthn, IndexedDB, fetch, WebSocket); tests run with Vitest.
 
-Sync server ([server/](server/README.md)): Go with SQLite (`modernc.org/sqlite`), passkeys
-(`go-webauthn`), Microsoft/Google sign-in (`go-oidc`) and WebSocket. It runs with Docker Compose
-on a Raspberry Pi and is reachable through Tailscale Funnel.
+Sync server ([server/](server/README.md)): Go with PostgreSQL (`pgx`) or SQLite
+(`modernc.org/sqlite`), passkeys (`go-webauthn`), Microsoft/Google sign-in (`go-oidc`) and
+WebSocket. It runs with Docker Compose on a Hetzner Cloud server behind Caddy
+([deploy/](deploy/README.md)).
 
 ## Development
 
@@ -366,10 +372,18 @@ skips all workflows. Run manually, the workflow asks for the target (`production
 The build reads the repository variable `VITE_SYNC_URL` (the server's Tailscale address);
 without it the app has no sync. A preview build uses `VITE_SYNC_URL_DEV` instead, if set.
 
+**Hetzner** (job `hetzner`, runs once the repository variable `HETZNER_HOST` is set): the same
+triggers build the app with the server on its own origin and upload it with rsync, from `main`
+to `app.notenfeder.de`, from `dev` to `dev.app.notenfeder.de`. The landing site
+(`notenfeder.de`) has no dev copy: a push to `main` deploys it, a manual run only with the
+option "Landingpage", from any branch. Secrets `HETZNER_SSH_KEY` and `HETZNER_KNOWN_HOSTS`, see
+[deploy/README.md](deploy/README.md). Cloudflare Pages runs in parallel until the move is done
+([docs/hosting-migration.md](docs/hosting-migration.md)).
+
 The sync server deploys on its own: a push to `main` (or `dev`, tag `dev` only) that changes `server/` runs
 [.github/workflows/server-image.yml](.github/workflows/server-image.yml), which builds the
-image for GHCR; a timer on the Raspberry Pi pulls it. Setup, configuration, backup and
-restore: [server/README.md](server/README.md).
+image for GHCR; a timer on the server pulls it. Setup, backup and restore:
+[deploy/README.md](deploy/README.md), configuration: [server/README.md](server/README.md).
 
 ## Project structure
 
@@ -377,7 +391,8 @@ restore: [server/README.md](server/README.md).
 src/
 ├── main.tsx, router.tsx, App.tsx   entry point, routes, root layout (theme, German locale)
 ├── rootLoader.ts                   settings and storage check for every page
-├── theme.ts, index.css             MUI theme and CSS design tokens
+├── theme.ts, index.css, theme.css  MUI theme, global CSS and the design tokens (shared with
+│                                   the landing site)
 ├── components/                     shared UI: speed dial (and its entries), page header, mode
 │                                   bar and bottom bar, undo/redo, grade tool bar, tool button
 │                                   and option picker, the frame of a class's sub
@@ -395,7 +410,7 @@ src/
 │   ├── nameTrainer/                name cards page
 │   ├── settings/                   settings page, one component per topic; `Sync*` views
 │                                   of the "Konto & Sync" card
-│   ├── landing/                    landing page in a browser tab: showcase, video, carousel, get-started dialog
+│   ├── install/                    install steps in a browser tab
 │   └── errors/                     404, error page and storage error
 ├── db/
 │   ├── schema.ts                   Drizzle tables and row types
@@ -420,8 +435,11 @@ src/
                                     rules, seating, grades and grading tools, reports,
                                     warnings, colors, formatters, paths, page memory
 public/                             _headers and icons
-server/                             sync server (Go, SQLite, Docker on a Raspberry Pi),
-                                    see server/README.md
+landing/                            static landing site (notenfeder.de): TSX pages rendered to
+                                    HTML at build time, small script, screenshots and video
+scripts/build-landing.mjs           renders the landing pages, then bundles them with Vite
+server/                             sync server (Go, Postgres or SQLite), see server/README.md
+deploy/                             Hetzner server: Docker Compose, Caddy, setup and deploy
 pwa-assets.config.ts                generator config for the PNG home screen icon
 ```
 
@@ -431,6 +449,11 @@ Routes ([src/lib/paths.ts](src/lib/paths.ts) builds all URLs): `/timetable`, `/c
 `?date=` selects the week or lesson. Pages with a real way back (editor, name cards,
 settings) lead to the page they were opened from ([src/lib/returnPage.ts](src/lib/returnPage.ts)).
 Each route has its own loader, pages only reload their data after changes (`useRevalidator`).
+The routes are real paths: the server and the service worker (`navigateFallback`) answer every
+page with `index.html`, `/api` excluded. A former hash URL (`/#/classes`) moves into the path
+on start. Each page component loads lazily next to its loader; once the browser is idle after
+the start, `preloadPages` (`router.tsx`) loads all of them, so later page changes need neither
+network nor parse time. The service worker precaches every page as well.
 
 State: data lives in SQLite and comes through the loaders. Shared UI state lives in small
 stores outside React, read with `useSyncExternalStore`: the undo history across seating plans
@@ -638,8 +661,7 @@ the default:
   `useSyncAction` runs a facade call and shows its German error (`SyncErrorAlert`).
 
 They are stored as JSON in the `Settings` table
-([src/lib/settings.ts](src/lib/settings.ts)), so backups include them. A PIN lock exists, but stays
-hidden (`PIN_LOCK_ENABLED`) until accounts allow resetting a forgotten PIN.
+([src/lib/settings.ts](src/lib/settings.ts)), so backups include them.
 
 ## Partial and half year grades
 

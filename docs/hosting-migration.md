@@ -1,7 +1,26 @@
 # Hosting migration: Hetzner and notenfeder.de
 
 Plan to move from Cloudflare Pages and the private Raspberry Pi to a Hetzner Cloud server with
-the domain `notenfeder.de`. Status: planned, not started.
+the domain `notenfeder.de`. Status: phases 0 to 4 are implemented on `dev`; the server setup
+(`deploy/README.md`) and phase 5 are open.
+
+## Implementation notes
+
+Where the implementation differs from the plan below:
+
+- **Phase 3:** the landing pages are TSX, rendered to static HTML at build time
+  (`scripts/build-landing.mjs`) into `dist-landing/`; the browser gets no React. The legal
+  pages reuse the app's components. The app's tab view is the install page
+  (`src/features/install/`). The screenshots moved to `landing/public/img/`.
+- **Phase 4, backups:** no `pg_dump`. Each server keeps writing its daily SQLite copy (now also
+  from Postgres, package `transfer`); `migrate-sqlite` restores it. The Hetzner backup holds
+  these files.
+- **Phase 4, `_headers`:** stays until Cloudflare Pages is switched off; Caddy sets the same
+  headers.
+- **Phase 4, CI:** the job `hetzner` in `deploy.yml` runs next to Cloudflare once the variable
+  `HETZNER_HOST` exists. The landing site deploys on pushes to `main`, and manually from any
+  branch with the option "Landingpage".
+- **Phase 5, step 5** (notice in the old app on `pages.dev`) is not implemented yet.
 
 ## Decisions
 
@@ -45,11 +64,11 @@ The lock is hidden today (`PIN_LOCK_ENABLED = false`) and only locks the UI.
    lock branch. `SyncLockScreen` stays.
 4. `src/features/settings/DataSettings.tsx`: remove the PIN section and `MIN_PIN_LENGTH`.
 5. `src/lib/settings.ts`: remove `pinHash` from `DEFAULT_SETTINGS` and `DEVICE_SETTING_KEYS`.
-6. New migration (25): `DELETE FROM Settings WHERE key = 'pinHash'`. The baseline and the
-   frozen `DEVICE_SETTINGS` string in `src/db/migrations.ts` stay unchanged (append-only). The
-   outbox triggers already skip `pinHash`, so the delete is not synced.
-7. Backups: a `pinHash` row in an old backup must not break the import. Check the import or
-   drop unknown setting keys there.
+6. No new migration: it would raise `SCHEMA_VERSION` and force every device to update, only to
+   delete a row the lock never wrote while it was hidden. The baseline and the frozen
+   `DEVICE_SETTINGS` string in `src/db/migrations.ts` stay unchanged (append-only).
+7. `pinHash` stays in `DEVICE_SETTING_KEYS`, so an old row (e.g. from a backup) never reaches
+   the server. An extra key in the settings object does no harm.
 8. Docs: remove the PIN from `README.md`, `docs/protocol.md` (device settings list) and the PIN
    salt from `CLAUDE.md`.
 

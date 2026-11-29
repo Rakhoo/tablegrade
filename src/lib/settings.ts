@@ -103,7 +103,6 @@ export const DEFAULT_SETTINGS = {
   startMode: "warn" as ClassroomMode,
   /** No longer written or read; kept as migration 23 lists it among the device settings. */
   lastBackup: null as string | null,
-  pinHash: null as string | null,
   /** Seats for new students; `null` uses the built-in layout. */
   seatLayout: null as { x: number; y: number }[] | null,
   /** PDF export with grade and trait colors, otherwise black and white. */
@@ -128,12 +127,13 @@ export type AppSettings = typeof DEFAULT_SETTINGS;
 
 /**
  * Settings that belong to one device and are never synced: the holiday cache (the holidays
- * themselves stay local), backup and PIN state, and display choices that depend on the screen.
+ * themselves stay local), backup state, and display choices that depend on the screen.
  * Migration 23 copies this list into its outbox triggers; a change needs a new migration.
  */
-export const DEVICE_SETTING_KEYS: readonly (keyof AppSettings)[] = [
+export const DEVICE_SETTING_KEYS: readonly string[] = [
   "holidayCache",
   "lastBackup",
+  // Hash of the removed PIN lock; an old row must never reach the server
   "pinHash",
   "colorMode",
   "compactTable",

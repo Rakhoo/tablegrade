@@ -17,8 +17,11 @@ type OIDCProvider struct {
 type Config struct {
 	// ListenAddr is the TCP address of the HTTP server, e.g. ":8080".
 	ListenAddr string
-	// DataDir holds the SQLite file and the blob folder.
+	// DataDir holds the blob folder, the daily database backups and, without DatabaseURL, the
+	// SQLite file.
 	DataDir string
+	// DatabaseURL selects Postgres (e.g. postgres://user:pass@db/notenfeder); empty uses SQLite.
+	DatabaseURL string
 	// AppOrigins are the origins allowed by CORS and WebAuthn.
 	AppOrigins []string
 	// RPID is the WebAuthn relying party id.
@@ -51,6 +54,7 @@ func Load(getenv func(string) string) (Config, error) {
 	cfg := Config{
 		ListenAddr:        get("LISTEN_ADDR", defaultListenAddr),
 		DataDir:           get("DATA_DIR", defaultDataDir),
+		DatabaseURL:       get("DATABASE_URL", ""),
 		RPID:              get("RP_ID", defaultRPID),
 		DevAuth:           get("DEV_AUTH", "") == "1",
 		TrustForwardedFor: get("TRUST_FORWARDED_FOR", "") == "1",

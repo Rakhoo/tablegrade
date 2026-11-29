@@ -1,6 +1,6 @@
 // Package store persists users, identities, devices, sessions, key wraps and encrypted records
-// (docs/protocol.md 2–6). Handlers use only the Store interface, so the SQLite implementation
-// (package sqlite) can later be joined by a Postgres one. All times are Unix milliseconds.
+// (docs/protocol.md 2–6). Handlers use only the Store interface, implemented with SQLite
+// (package sqlite) and Postgres (package postgres). All times are Unix milliseconds.
 package store
 
 import (
@@ -268,7 +268,7 @@ type Store interface {
 	// DeleteExpiredLinks removes links that expired before now.
 	DeleteExpiredLinks(ctx context.Context) (int64, error)
 
-	// Backup writes a consistent copy of the database to path.
+	// Backup writes a consistent copy of the database to path as a SQLite file.
 	Backup(ctx context.Context, path string) error
 	// Close releases all resources.
 	Close() error
