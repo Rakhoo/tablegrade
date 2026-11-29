@@ -10,9 +10,9 @@ title and in empty seating plans and overview tables, the nib as the tool "Vorsc
 the loading indicator (on start while the database is prepared, and when a page takes a moment
 to load). The full icon is shown on the install page.
 
-The app was called "tablegrade" before. The repository, the Cloudflare Pages project and the
-database file in the browser (`tablegrade.sqlite3`) keep that name, as renaming them would break
-the deployment or lose stored data.
+The app was called "tablegrade" before. The repository and the database file in the browser
+(`tablegrade.sqlite3`) keep that name, as renaming them would break the deployment or lose
+stored data.
 
 ## Privacy
 
@@ -237,12 +237,13 @@ Nobody but the user can read the data or reset the recovery key.
   front of a blurred classroom (`createAvatar` in `lib/mockData.ts`). The explainer video
   (`explainer.mp4`, about one minute) is an animated HTML scene recorded with Playwright, with
   a German voice from Piper (voice "thorsten") mixed in with ffmpeg.
-- **Legal pages** (`components/legal/`): imprint and privacy policy open in a dialog
-  (`LegalLinks`) from the install page, the lock screen and the settings, so they also work
-  offline in the installed app. The landing site renders the same components as
-  `/impressum` and `/datenschutz`, e.g. as the privacy URL of the sign-in providers; old links
-  with the hash (`/#impressum`) move there. The operator's data are placeholders in
-  `src/lib/legal.ts`, the addresses of both sites are in `src/lib/site.ts`.
+- **Legal pages** (`components/legal/`): imprint, privacy policy and terms of use
+  (`LegalText`) open in a dialog (`LegalLinks`) from the install page, the lock screen and the
+  settings, so they also work offline in the installed app. The landing site renders the same
+  components as `/impressum`, `/datenschutz` and `/nutzungsbedingungen`, e.g. as the privacy
+  URL of the sign-in providers. The access request says that it accepts the terms of use. The
+  operator's data are placeholders in `src/lib/legal.ts`, the addresses of both sites are in
+  `src/lib/site.ts`.
 - A cold start of the installed app always opens `/timetable` without parameters
   (`resetLaunchUrl` in `src/services/pwa.ts`), because iPadOS may keep the URL from the
   moment the app was added instead of the manifest's `start_url`. Reloads keep the current page.
@@ -323,8 +324,8 @@ npm run dev
 | `npm run generate-pwa-assets` | render `public/apple-touch-icon.png` from its SVG source   |
 
 SQLocal needs cross-origin isolation. The dev server gets the headers from the SQLocal Vite
-plugin; in production `public/_headers` sets `Cross-Origin-Embedder-Policy` and
-`Cross-Origin-Opener-Policy` for Cloudflare Pages.
+plugin; in production Caddy sets `Cross-Origin-Embedder-Policy` and
+`Cross-Origin-Opener-Policy` ([deploy/Caddyfile](deploy/Caddyfile)).
 
 ### Sync locally
 
@@ -357,28 +358,20 @@ all of them.
 ## Deployment
 
 Every push to `main` or `dev` that changes the frontend build (`src/` without tests, `public/`,
-`index.html`, package and build config, the workflow itself) runs
+`landing/`, `index.html`, package and build config, the workflow itself) runs
 [.github/workflows/deploy.yml](.github/workflows/deploy.yml); server, docs or tests alone deploy
-nothing:
-it builds the app and publishes `dist/` to the Cloudflare Pages project `tablegrade`, from
-`main` as production, from `dev` (the development branch for ad hoc fixes and the target of
-later `<feature>/integration` branches) always as the preview at `dev.tablegrade.pages.dev`. The
-repository needs the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+nothing. It builds the app with the server on its own origin and uploads it with rsync to the
+Hetzner server: from `main` to `app.notenfeder.de`, from `dev` (the development branch for ad
+hoc fixes and the target of later `<feature>/integration` branches) to `dev.app.notenfeder.de`.
+The landing site (`notenfeder.de`) has no dev copy: a push to `main` deploys it, a manual run
+only with the option "Landingpage", from any branch. The repository needs the variable
+`HETZNER_HOST` and the secrets `HETZNER_SSH_KEY` and `HETZNER_KNOWN_HOSTS`, see
+[deploy/README.md](deploy/README.md).
 
 The message of the newest commit of a push steers the deployment: `[skip deploy]` deploys
-nothing, `[deploy dev]` on `main` publishes the preview instead of
-production (its own origin, so an installed dev app keeps its own data). GitHub's `[skip ci]`
-skips all workflows. Run manually, the workflow asks for the target (`production` or `dev`).
-The build reads the repository variable `VITE_SYNC_URL` (the server's Tailscale address);
-without it the app has no sync. A preview build uses `VITE_SYNC_URL_DEV` instead, if set.
-
-**Hetzner** (job `hetzner`, runs once the repository variable `HETZNER_HOST` is set): the same
-triggers build the app with the server on its own origin and upload it with rsync, from `main`
-to `app.notenfeder.de`, from `dev` to `dev.app.notenfeder.de`. The landing site
-(`notenfeder.de`) has no dev copy: a push to `main` deploys it, a manual run only with the
-option "Landingpage", from any branch. Secrets `HETZNER_SSH_KEY` and `HETZNER_KNOWN_HOSTS`, see
-[deploy/README.md](deploy/README.md). Cloudflare Pages runs in parallel until the move is done
-([docs/hosting-migration.md](docs/hosting-migration.md)).
+nothing, `[deploy dev]` on `main` deploys to dev instead of production (its own origin, so an
+installed dev app keeps its own data). GitHub's `[skip ci]` skips all workflows. Run manually,
+the workflow asks for the target (`production` or `dev`).
 
 The sync server deploys on its own: a push to `main` (or `dev`, tag `dev` only) that changes `server/` runs
 [.github/workflows/server-image.yml](.github/workflows/server-image.yml), which builds the
@@ -434,7 +427,7 @@ src/
 └── lib/                            pure helpers: dates, school year, lessons and their mark
                                     rules, seating, grades and grading tools, reports,
                                     warnings, colors, formatters, paths, page memory
-public/                             _headers and icons
+public/                             icons of the app
 landing/                            static landing site (notenfeder.de): TSX pages rendered to
                                     HTML at build time, small script, screenshots and video
 scripts/build-landing.mjs           renders the landing pages, then bundles them with Vite
@@ -450,9 +443,8 @@ Routes ([src/lib/paths.ts](src/lib/paths.ts) builds all URLs): `/timetable`, `/c
 settings) lead to the page they were opened from ([src/lib/returnPage.ts](src/lib/returnPage.ts)).
 Each route has its own loader, pages only reload their data after changes (`useRevalidator`).
 The routes are real paths: the server and the service worker (`navigateFallback`) answer every
-page with `index.html`, `/api` excluded. A former hash URL (`/#/classes`) moves into the path
-on start. Each page component loads lazily next to its loader; once the browser is idle after
-the start, `preloadPages` (`router.tsx`) loads all of them, so later page changes need neither
+page with `index.html`, `/api` excluded. Each page component loads lazily next to its loader;
+once the browser is idle after the start, `preloadPages` (`router.tsx`) loads all of them, so later page changes need neither
 network nor parse time. The service worker precaches every page as well.
 
 State: data lives in SQLite and comes through the loaders. Shared UI state lives in small

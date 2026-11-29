@@ -29,7 +29,7 @@ type Config struct {
 	// DevAuth enables POST /auth/dev/login for tests. Never set it in production.
 	DevAuth bool
 	// TrustForwardedFor takes the client IP for rate limits from the last X-Forwarded-For
-	// entry. Set it when the server runs behind a proxy such as Tailscale Funnel.
+	// entry. Set it when the server runs behind a proxy such as Caddy.
 	TrustForwardedFor bool
 	Microsoft         OIDCProvider
 	Google            OIDCProvider
@@ -39,8 +39,8 @@ type Config struct {
 const (
 	defaultListenAddr = ":8080"
 	defaultDataDir    = "./data"
-	defaultOrigins    = "https://tablegrade.pages.dev,https://dev.tablegrade.pages.dev"
-	defaultRPID       = "tablegrade.pages.dev"
+	defaultOrigins    = "https://app.notenfeder.de"
+	defaultRPID       = "notenfeder.de"
 )
 
 // Load reads the configuration via getenv (os.Getenv in production, a map in tests).

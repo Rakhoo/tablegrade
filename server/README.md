@@ -58,8 +58,8 @@ node server/testdata/gen-vectors.mjs
 | `LISTEN_ADDR` | `:8080` | Address of the HTTP server |
 | `DATA_DIR` | `./data` | Photo folder, daily backups and, without `DATABASE_URL`, the SQLite file |
 | `DATABASE_URL` | empty | Postgres, e.g. `postgres://user:pass@db:5432/notenfeder?sslmode=disable`. Empty = SQLite |
-| `APP_ORIGINS` | `https://tablegrade.pages.dev,https://dev.tablegrade.pages.dev` | Allowed app origins (CORS, WebAuthn), comma-separated. Only `https://` or `http://localhost…` |
-| `RP_ID` | `tablegrade.pages.dev` | WebAuthn RP ID |
+| `APP_ORIGINS` | `https://app.notenfeder.de` | Allowed app origins (CORS, WebAuthn), comma-separated. Only `https://` or `http://localhost…` |
+| `RP_ID` | `notenfeder.de` | WebAuthn RP ID; changing it later invalidates all passkeys |
 | `DEV_AUTH` | empty | `1` enables the test sign-in `POST /api/v1/auth/dev/login` (tests only, never in production) |
 | `TRUST_FORWARDED_FOR` | empty | `1` takes the client IP for rate limits from the last `X-Forwarded-For` entry (set it behind a proxy such as Caddy) |
 | `OIDC_MICROSOFT_CLIENT_ID` | empty | Microsoft sign-in (tenant `consumers`). Empty = off |

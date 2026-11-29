@@ -42,9 +42,7 @@ GitHub Actions) and `data/` (`postgres/`, `main/` and `dev/` with photos and dai
    cd /opt/notenfeder
    bash setup.sh "ssh-ed25519 AAAA… github-actions"   # content of notenfeder-deploy.pub
    ```
-3. Add the sign-in clients to `.env` (`nano .env`). Until the Postgres server is on `main`,
-   also set `SERVER_TAG_MAIN=dev`: the older `latest` image ignores `DATABASE_URL` and would
-   write to a SQLite file instead. Register the redirect URIs
+3. Add the sign-in clients to `.env` (`nano .env`). Register the redirect URIs
    `https://app.notenfeder.de/` and `https://dev.app.notenfeder.de/` at Microsoft and Google.
 4. Sign in to GHCR. On GitHub create a token (classic) with only `read:packages`, then:
    ```sh
@@ -110,15 +108,6 @@ The deploy key can only run rsync inside `/opt/notenfeder/sites` (`rrsync`), no 
    upload all their data again (docs/protocol.md 4).
 
 For an older state, restore a Hetzner backup of the whole server in the Hetzner Console.
-
-## Move from the Raspberry Pi
-
-1. On the Pi: `docker compose stop server`, then copy `data/notenfeder.sqlite3` and
-   `data/blobs/` to the new server (`scp -r`).
-2. Load the database like in "Restore", step 3, with the copied file.
-3. Put the photos in place: `mv blobs data/main/ && chown -R 65532:65532 data/main/blobs`.
-4. `docker compose up -d`. Further steps: [docs/hosting-migration.md](../docs/hosting-migration.md),
-   phase 5.
 
 ## Commands
 

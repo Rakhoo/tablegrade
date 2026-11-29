@@ -69,6 +69,12 @@ export function SyncContactForm({
           data-help="Kurze Nachricht zur Anfrage. Hilft bei der Entscheidung über die Freischaltung."
         />
       )}
+      {withNote && (
+        <p className="text-sm text-muted">
+          Mit der Anfrage stimmst du den Nutzungsbedingungen zu. Du findest sie
+          unten auf dieser Seite.
+        </p>
+      )}
       <SyncErrorAlert error={error} />
       <div className="flex flex-wrap gap-2">
         <Button

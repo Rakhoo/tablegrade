@@ -55,12 +55,6 @@ const root = createRoot(container, {
   onUncaughtError: (error) => showFatalError(error),
 });
 
-/** Moves a route from the former hash router (`/#/classes`) into the path. */
-function moveHashRoute() {
-  if (location.hash.startsWith("#/"))
-    history.replaceState(null, "", location.hash.slice(1));
-}
-
 /** Time after which a start that shows nothing yet counts as stuck. */
 const START_TIMEOUT_MS = 15000;
 
@@ -85,7 +79,6 @@ async function startApp() {
     import("react-router/dom"),
     import("./sync"),
   ]);
-  moveHashRoute();
   restoreOidcRoute();
   root.render(<RouterProvider router={createAppRouter()} />);
   preloadPages();

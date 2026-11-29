@@ -91,21 +91,19 @@ Notes:
 
 ## 6. Operation for customers
 
-The Raspberry Pi with Tailscale Funnel is enough for own use, not for customers.
+Notenfeder already runs on a Hetzner Cloud server (`deploy/`); it also carries the first
+customers.
 
 | Item | Choice | Cost |
 |---|---|---|
-| Server | Hetzner (EU), smallest ARM VM, the existing Docker image | approx. €4–5/month |
-| Database | SQLite as today; Postgres only with many schools (store interface exists) | €0 |
-| Photos | File system of the VM as today, later S3-compatible (Hetzner Object Storage) | small |
-| Domain | own domain for app and server | approx. €10/year |
-| PWA hosting | Cloudflare Pages as today | €0 |
-| **Total** | | **approx. €60–70/year** plus fees per payment |
+| Server | Hetzner Cloud CAX11 (Nuremberg) with backups, Caddy, Postgres, the Docker image | approx. €9/month |
+| Database | Postgres | €0 |
+| Photos | File system of the server, later S3-compatible (Hetzner Object Storage) | small |
+| Domain | `notenfeder.de` for landing site, app and server | approx. €10/year |
+| **Total** | | **approx. €120/year** plus fees per payment |
 
-**Important before the first customer:** passkeys are bound to the RP ID (today
-`tablegrade.pages.dev`). Moving to an own domain invalidates all passkeys. Existing accounts
-then have to sign in once with the recovery key and create a new passkey. So fix the domain
-before other users join.
+Passkeys are bound to the RP ID `notenfeder.de`. It must not change again, or all passkeys
+become invalid.
 
 ## 7. Law and data protection
 
@@ -139,8 +137,8 @@ before other users join.
 
 ### Phase 1: basis for customers
 
-- [ ] Fix an own domain, change the RP ID, create existing passkeys again.
-- [ ] Move the server to Hetzner (same image), adjust the backup target.
+- [x] Fix an own domain, change the RP ID, create existing passkeys again.
+- [x] Move the server to Hetzner (same image), adjust the backup target.
 - [ ] Tables `customers`, `orgLogins`, `schools`, columns in `users`.
 - [ ] Check at sign-in and a lock page without a license.
 

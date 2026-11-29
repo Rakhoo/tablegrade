@@ -14,7 +14,7 @@ vi.mock("./webauthn", async (original) => ({
 }));
 
 /** Relying party id of the server; differs from the page's host in the dev preview. */
-const RP_ID = "tablegrade.pages.dev";
+const RP_ID = "notenfeder.de";
 
 /** A passkey as the browser returns it. */
 const passkey = (

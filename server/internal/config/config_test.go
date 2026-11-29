@@ -14,10 +14,10 @@ func TestLoadDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.ListenAddr != ":8080" || cfg.RPID != "tablegrade.pages.dev" {
+	if cfg.ListenAddr != ":8080" || cfg.RPID != "notenfeder.de" {
 		t.Errorf("unexpected defaults: %+v", cfg)
 	}
-	want := []string{"https://tablegrade.pages.dev", "https://dev.tablegrade.pages.dev"}
+	want := []string{"https://app.notenfeder.de"}
 	if !slices.Equal(cfg.AppOrigins, want) {
 		t.Errorf("AppOrigins = %v, want %v", cfg.AppOrigins, want)
 	}

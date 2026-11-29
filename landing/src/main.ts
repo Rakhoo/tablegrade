@@ -1,17 +1,10 @@
 /**
- * The little behavior of the static landing pages: fade-in on scroll, the topic carousel, the
- * video start and the move of old legal links. Without JavaScript all content stays visible.
+ * The little behavior of the static landing pages: fade-in on scroll, the topic carousel and the
+ * video start. Without JavaScript all content stays visible.
  */
 
 /** Time a topic stays before the next one, while nobody has clicked. */
 const TOPIC_MS = 6000;
-
-/** Old links to the legal pages used the hash (`/#impressum`); they now have their own path. */
-function moveLegalHash() {
-  const page = location.hash.replace(/^#\/?/, "");
-  if (page == "impressum" || page == "datenschutz")
-    location.replace(`/${page}`);
-}
 
 /** Fades sections in the first time they scroll into view (`.landing-reveal`). */
 function revealOnScroll() {
@@ -84,7 +77,6 @@ function setUpVideo(button: HTMLElement) {
   });
 }
 
-moveLegalHash();
 revealOnScroll();
 for (const carousel of document.querySelectorAll<HTMLElement>(
   "[data-carousel]",

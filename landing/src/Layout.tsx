@@ -29,12 +29,15 @@ export function Layout({ children }: LayoutProps) {
       {children}
       <footer className="flex flex-col items-center gap-2 border-t border-brand-100 px-4 py-8 text-center text-sm text-ink/70">
         Notenfeder · Beta · ein Projekt eines einzelnen Entwicklers
-        <nav className="flex gap-4">
+        <nav className="flex flex-wrap justify-center gap-x-4 gap-y-1">
           <a href="/impressum" className="hover:text-brand-700">
             Impressum
           </a>
           <a href="/datenschutz" className="hover:text-brand-700">
             Datenschutzerklärung
+          </a>
+          <a href="/nutzungsbedingungen" className="hover:text-brand-700">
+            Nutzungsbedingungen
           </a>
         </nav>
       </footer>

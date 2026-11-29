@@ -37,6 +37,7 @@ export default defineConfig({
         home: at("landing/index.html"),
         impressum: at("landing/impressum/index.html"),
         datenschutz: at("landing/datenschutz/index.html"),
+        nutzungsbedingungen: at("landing/nutzungsbedingungen/index.html"),
       },
     },
   },

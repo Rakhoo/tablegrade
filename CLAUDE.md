@@ -2,7 +2,7 @@
 
 ## Working together
 
-- Repo, Cloudflare project and database file (`tablegrade.sqlite3`) keep the name
+- Repo and database file (`tablegrade.sqlite3`) keep the name
   "tablegrade". Do not rename them.
 - Talk to the developer in **German**. All Markdown files, code and comments are in
   **English**. JSDoc on exported functions/components, not overloaded. All UI texts in
@@ -61,8 +61,8 @@ encryption**; the server only sees ciphertext, wrapped keys, HMAC ids and timest
 contact email and reason of the access request. Sign-in with Microsoft or Google (passkeys only
 unlock); apart from these sign-ins no third-party services. Until the device is signed in,
 approved and has its recovery key, the app shows only the setup. The app only runs installed
-(a browser tab shows the landing page with the install steps; signing in happens in the app;
-`npm run dev`/local runs in a tab).
+(in a browser tab the app shows the install steps, the landing site `notenfeder.de` explains
+the app; signing in happens in the app; `npm run dev`/local runs in a tab).
 
 ## Tech stack (fixed)
 
@@ -78,7 +78,6 @@ approved and has its recovery key, the app shows only the setup. The app only ru
   static sites), PostgreSQL and the server for `main` and `dev`. Landing site `notenfeder.de`
   (static, `landing/`), app `app.notenfeder.de`, dev `dev.app.notenfeder.de`. GitHub Actions
   uploads the sites via rsync and builds the server image to GHCR, a systemd timer pulls it.
-  Cloudflare Pages and the Pi run until the move is done (`docs/hosting-migration.md`).
 - Not: plaintext data on the server, tracking, third-party cloud backends. No new dependencies
   without asking.
 - The files named in VitePWA `includeAssets` and as apple-touch-icon must exist (exception:

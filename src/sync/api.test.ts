@@ -38,7 +38,7 @@ describe("api", () => {
       json({ results: [{ id: "a", seq: 1, updatedAt: 2 }] }),
     );
     const api = createApi({
-      baseUrl: "https://pi.test/",
+      baseUrl: "https://server.test/",
       getToken: () => "tok",
       fetch: doFetch,
     });
@@ -47,7 +47,7 @@ describe("api", () => {
     ]);
     expect(results).toEqual([{ id: "a", seq: 1, updatedAt: 2 }]);
     const { url, init } = calls[0];
-    expect(url).toBe("https://pi.test/api/v1/records/push");
+    expect(url).toBe("https://server.test/api/v1/records/push");
     expect(init.method).toBe("POST");
     const headers = init.headers as Record<string, string>;
     expect(headers.Authorization).toBe("Bearer tok");
@@ -60,12 +60,12 @@ describe("api", () => {
       () => new Response(null, { status: 204 }),
     );
     const api = createApi({
-      baseUrl: "https://pi.test",
+      baseUrl: "https://server.test",
       getToken: () => null,
       fetch: doFetch,
     });
     await api.deleteKey("k/1");
-    expect(calls[0].url).toBe("https://pi.test/api/v1/keys/k%2F1");
+    expect(calls[0].url).toBe("https://server.test/api/v1/keys/k%2F1");
     expect(calls[0].init.method).toBe("DELETE");
     expect(
       (calls[0].init.headers as Record<string, string>).Authorization,
@@ -120,13 +120,15 @@ describe("api", () => {
       () => new Response(new Uint8Array([1, 2, 3])),
     );
     const api = createApi({
-      baseUrl: "https://pi.test",
+      baseUrl: "https://server.test",
       getToken: () => "t",
       fetch: doFetch,
     });
     expect(await api.getBlob("b")).toEqual(new Uint8Array([1, 2, 3]));
-    expect(calls[0].url).toBe("https://pi.test/api/v1/blobs/b");
-    expect(api.socketUrl("a+b")).toBe("wss://pi.test/api/v1/ws?token=a%2Bb");
+    expect(calls[0].url).toBe("https://server.test/api/v1/blobs/b");
+    expect(api.socketUrl("a+b")).toBe(
+      "wss://server.test/api/v1/ws?token=a%2Bb",
+    );
   });
 });
 

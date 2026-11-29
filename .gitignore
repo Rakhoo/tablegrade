@@ -14,6 +14,7 @@ dist-landing
 /landing/index.html
 /landing/impressum/
 /landing/datenschutz/
+/landing/nutzungsbedingungen/
 dist-ssr
 dev-dist
 *.local

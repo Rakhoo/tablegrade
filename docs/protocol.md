@@ -14,10 +14,10 @@ Status: **binding** (since 2026-11-23)
 - Times as Unix milliseconds, always set by the server.
 - Auth via header `Authorization: Bearer <sessionToken>`. WebSocket via query `?token=` when
   connecting (browsers cannot set headers on a WebSocket), never afterwards.
-- CORS: only the configured app origins are allowed (`APP_ORIGINS`, comma-separated:
-  production `https://tablegrade.pages.dev` and dev preview `https://dev.tablegrade.pages.dev`).
-  `RP_ID` for passkeys is `tablegrade.pages.dev`; the dev preview may use this RP ID as its
-  parent domain, so passkeys work for both. The app runs with COEP `require-corp`, so it loads
+- CORS: only the configured app origins are allowed (`APP_ORIGINS`, comma-separated). The
+  app and its server share one origin: production `https://app.notenfeder.de` with `RP_ID`
+  `notenfeder.de`, dev `https://dev.app.notenfeder.de` with its own server and `RP_ID`
+  `dev.app.notenfeder.de`, so passkeys of both stay apart. The app runs with COEP `require-corp`, so it loads
   photos via `fetch`, not via `<img src>`.
 - Errors: HTTP status plus `{ "error": "<code>", "message": "<German, for the UI>" }`.
   Codes: `unauthorized`, `session_revoked`, `not_found`, `conflict`, `too_large`,

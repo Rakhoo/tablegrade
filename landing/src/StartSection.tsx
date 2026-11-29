@@ -44,6 +44,10 @@ export function StartSection() {
           <a href="/datenschutz" className="text-brand-700 underline">
             Datenschutzerklärung
           </a>
+          , die Regeln der Beta in den{" "}
+          <a href="/nutzungsbedingungen" className="text-brand-700 underline">
+            Nutzungsbedingungen
+          </a>
           .
         </p>
       </div>

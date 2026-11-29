@@ -4,6 +4,7 @@ import type { LegalPage } from "../../lib/legal";
 export const LEGAL_TITLES: Record<LegalPage, string> = {
   impressum: "Impressum",
   datenschutz: "Datenschutzerklärung",
+  nutzungsbedingungen: "Nutzungsbedingungen",
 };
 
 /** Typography of the legal texts: headings, lists and links inside plain sections. */

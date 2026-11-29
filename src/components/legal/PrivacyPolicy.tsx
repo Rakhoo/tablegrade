@@ -58,24 +58,29 @@ export function PrivacyPolicy() {
       </section>
 
       <section>
-        <h3>4. Aufruf der Web-App (Hosting)</h3>
+        <h3>4. Aufruf der Website und der Web-App (Hosting)</h3>
         <p>
-          Die Dateien der App liefert Cloudflare Pages aus (Cloudflare, Inc.,
-          101 Townsend St., San Francisco, CA 94107, USA). Dabei verarbeitet
-          Cloudflare technisch nötige Daten wie die IP-Adresse, Zeitpunkt und
-          angefragte Datei, um die App auszuliefern und vor Angriffen zu
-          schützen. Rechtsgrundlage ist unser berechtigtes Interesse an einer
-          sicheren und schnellen Bereitstellung (Art. 6 Abs. 1 lit. f DSGVO).
-          Cloudflare ist nach dem EU-US Data Privacy Framework zertifiziert
-          (Art. 45 DSGVO). Mehr:{" "}
+          Die Website, die App und der Server laufen auf einem Server, den der
+          Betreiber bei der Hetzner Online GmbH mietet (Industriestr. 25, 91710
+          Gunzenhausen, Deutschland). Das Rechenzentrum steht in Nürnberg.
+          Hetzner verarbeitet die Daten im Auftrag des Betreibers (Art. 28
+          DSGVO). Der Webserver verarbeitet deine IP-Adresse, den Zeitpunkt und
+          die angefragte Datei nur, um sie auszuliefern. Er schreibt kein
+          Zugriffsprotokoll. Rechtsgrundlage ist unser berechtigtes Interesse an
+          einer sicheren Bereitstellung (Art. 6 Abs. 1 lit. f DSGVO). Mehr:{" "}
           <a
-            href="https://www.cloudflare.com/privacypolicy/"
+            href="https://www.hetzner.com/de/legal/privacy-policy/"
             target="_blank"
             rel="noreferrer"
           >
-            Datenschutzerklärung von Cloudflare
+            Datenschutzerklärung von Hetzner
           </a>
           .
+        </p>
+        <p>
+          Die Website notenfeder.de setzt keine Cookies und speichert nichts auf
+          deinem Gerät. Sie lädt keine Inhalte von anderen Anbietern: Bilder und
+          Video kommen vom eigenen Server.
         </p>
       </section>
 
@@ -118,25 +123,12 @@ export function PrivacyPolicy() {
         <p>
           Zweck ist die Bereitstellung der App und der Abgleich zwischen deinen
           Geräten. Rechtsgrundlage ist die Erfüllung des Nutzungsvertrags (Art.
-          6 Abs. 1 lit. b DSGVO). Der Server steht in Deutschland. Er
-          protokolliert pro Anfrage nur den Pfad, den Status und die Dauer, aber
-          keine IP-Adresse und keine Inhalte. Zum Schutz vor Missbrauch zählt er
-          Anfragen pro IP-Adresse kurz im Arbeitsspeicher, ohne sie zu
-          speichern.
-        </p>
-        <p>
-          Den Server erreichst du über Tailscale Funnel (Tailscale Inc.). Die
-          Verbindung ist bis zum Server verschlüsselt (TLS). Tailscale leitet
-          sie weiter und sieht dabei die IP-Adresse, aber keine Inhalte.
-          Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Mehr:{" "}
-          <a
-            href="https://tailscale.com/privacy-policy"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Datenschutzerklärung von Tailscale
-          </a>
-          .
+          6 Abs. 1 lit. b DSGVO). Der Server steht bei Hetzner in Deutschland.
+          Er protokolliert pro Anfrage nur den Pfad, den Status und die Dauer,
+          aber keine IP-Adresse und keine Inhalte. Diese Protokolle überschreibt
+          er fortlaufend, sie umfassen höchstens 30 MB. Zum Schutz vor
+          Missbrauch zählt er Anfragen pro IP-Adresse kurz im Arbeitsspeicher,
+          ohne sie zu speichern.
         </p>
       </section>
 
@@ -189,11 +181,10 @@ export function PrivacyPolicy() {
         <h3>8. Sicherungen des Servers</h3>
         <p>
           Der Server legt täglich eine Sicherung seiner Datenbank an und behält
-          die letzten 7. Eine Kopie liegt zusätzlich verschlüsselt in einem
-          Cloud-Speicher (Google Drive, Google Ireland Limited). Die Kopie ist
-          mit einem Schlüssel des Betreibers verschlüsselt. Google kann sie
-          nicht lesen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Schutz
-          vor Datenverlust).
+          die letzten 7. Zusätzlich sichert Hetzner den ganzen Server täglich
+          und behält diese Sicherungen 7 Tage, ebenfalls in Deutschland.
+          Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Schutz vor
+          Datenverlust).
         </p>
       </section>
 
@@ -216,19 +207,39 @@ export function PrivacyPolicy() {
       </section>
 
       <section>
-        <h3>10. Speicherdauer und Löschung</h3>
+        <h3>10. Empfänger</h3>
+        <p>Deine Daten erhalten nur:</p>
+        <ul>
+          <li>
+            Hetzner als Auftragsverarbeiter für Server und Sicherungen, in
+            Deutschland (Abschnitt 4),
+          </li>
+          <li>
+            Google oder Microsoft, nur wenn du dich mit ihnen anmeldest
+            (Abschnitt 6),
+          </li>
+          <li>mehr-schulferien.de für die Ferientermine (Abschnitt 9).</li>
+        </ul>
         <p>
-          Die Daten auf dem Server bleiben, solange dein Konto besteht. Löschst
-          du das Konto in der App, löscht der Server sofort alle Daten des
-          Kontos. In den Sicherungen bleiben sie höchstens 7 Tage, in der Kopie
-          im Cloud-Speicher bis zu 30 weitere Tage. Gelöschte Einträge hält der
-          Server bis zu 180 Tage als Löschvermerk, damit Geräte ohne Verbindung
-          sie nachholen können.
+          Eine Übermittlung in Drittländer gibt es nur bei der Anmeldung mit
+          Google oder Microsoft. Deine Schuldaten erhält niemand lesbar.
         </p>
       </section>
 
       <section>
-        <h3>11. Daten von Schülerinnen und Schülern</h3>
+        <h3>11. Speicherdauer und Löschung</h3>
+        <p>
+          Die Daten auf dem Server bleiben, solange dein Konto besteht. Löschst
+          du das Konto in der App, löscht der Server sofort alle Daten des
+          Kontos. In den Sicherungen des Servers bleiben sie höchstens 7 Tage,
+          in den Sicherungen bei Hetzner bis zu 7 weitere Tage. Gelöschte
+          Einträge hält der Server bis zu 180 Tage als Löschvermerk, damit
+          Geräte ohne Verbindung sie nachholen können.
+        </p>
+      </section>
+
+      <section>
+        <h3>12. Daten von Schülerinnen und Schülern</h3>
         <p>
           Für die Schuldaten, die du in die App einträgst, bist du bzw. deine
           Schule nach dem Schulrecht deines Bundeslands verantwortlich. Bitte
@@ -239,7 +250,7 @@ export function PrivacyPolicy() {
       </section>
 
       <section>
-        <h3>12. Deine Rechte</h3>
+        <h3>13. Deine Rechte</h3>
         <p>Du hast das Recht auf</p>
         <ul>
           <li>Auskunft über deine Daten (Art. 15 DSGVO),</li>
@@ -267,7 +278,7 @@ export function PrivacyPolicy() {
 
       <section>
         <h3>
-          13. Pflicht zur Bereitstellung, keine automatisierte Entscheidung
+          14. Pflicht zur Bereitstellung, keine automatisierte Entscheidung
         </h3>
         <p>
           Ohne Konto lässt sich die App nicht nutzen. Über die Freischaltung

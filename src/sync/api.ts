@@ -88,7 +88,7 @@ export type SessionInfo = {
   contactEmail: string | null;
   /** Free text of the access request. */
   accessNote: string | null;
-  /** WebAuthn relying party id of the server, e.g. `tablegrade.pages.dev`. */
+  /** WebAuthn relying party id of the server, e.g. `notenfeder.de`. */
   rpId: string;
 };
 
@@ -148,7 +148,7 @@ export type LinkResult =
 
 /** Dependencies of the client; tests pass a fake `fetch`. */
 export type ApiOptions = {
-  /** Server origin without `/api/v1`, e.g. `https://pi.example.ts.net`. */
+  /** Server origin without `/api/v1`, e.g. `https://app.notenfeder.de`. */
   baseUrl: string;
   /** Current session token, `null` while signed out. */
   getToken: () => string | null;
