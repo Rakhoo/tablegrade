@@ -13,6 +13,45 @@ the domain `notenfeder.de`. Status: planned, not started.
 - Landing page in **German only**.
 - No server-side rendering for the app: data lives only on the device and the server sees only
   ciphertext. Instead: lazy loading per route.
+- Remove the PIN lock completely, including the PIN salt. Accounts with passkeys replace it.
+
+## Server
+
+- Hetzner Cloud **CAX11** (2 vCPU Ampere ARM, 4 GB RAM, 40 GB SSD, 20 TB traffic), name
+  `notenfeder-nbg1`, location **Nuremberg** (Germany).
+- Primary IPv4 and IPv6, Hetzner backups (20 % of the server price including the location
+  surcharge, 7 slots).
+- Cost per month as shown when ordering (November 2026): about €9.15 in total (server with
+  location €7.13, backup about €1.43, IPv4 €0.60).
+- Hetzner backups replace the rclone copy to Google Drive. Old Drive backups may be dropped.
+- ARM is no problem: the server image is already built for `arm64` (as for the Pi), and
+  Caddy and PostgreSQL have official `arm64` images.
+- Upgrade path: rescale to CAX21 with "CPU and RAM only", so the disk stays small and a
+  downgrade stays possible.
+- Free extras: Cloud Firewall (80, 443, SSH), deletion protection for server and IP, SSH only
+  via Tailscale if possible.
+- HTTPS: Caddy fetches and renews Let's Encrypt certificates automatically. No paid certificate
+  needed.
+- The server and the domain exist before any code changes on `dev`. Pi and Cloudflare keep
+  running until phase 5.
+
+## Phase 0: Remove the PIN lock
+
+The lock is hidden today (`PIN_LOCK_ENABLED = false`) and only locks the UI.
+
+1. Delete `src/lib/pin.ts` (`hashPin`, `PIN_LOCK_ENABLED`, salt `tablegrade:`).
+2. Delete `src/components/LockScreen.tsx`.
+3. `src/App.tsx`: remove `LOCK_AFTER_MS`, the unlock state, the visibility listener and the
+   lock branch. `SyncLockScreen` stays.
+4. `src/features/settings/DataSettings.tsx`: remove the PIN section and `MIN_PIN_LENGTH`.
+5. `src/lib/settings.ts`: remove `pinHash` from `DEFAULT_SETTINGS` and `DEVICE_SETTING_KEYS`.
+6. New migration (25): `DELETE FROM Settings WHERE key = 'pinHash'`. The baseline and the
+   frozen `DEVICE_SETTINGS` string in `src/db/migrations.ts` stay unchanged (append-only). The
+   outbox triggers already skip `pinHash`, so the delete is not synced.
+7. Backups: a `pinHash` row in an old backup must not break the import. Check the import or
+   drop unknown setting keys there.
+8. Docs: remove the PIN from `README.md`, `docs/protocol.md` (device settings list) and the PIN
+   salt from `CLAUDE.md`.
 
 ## Target
 
@@ -76,7 +115,8 @@ the domain `notenfeder.de`. Status: planned, not started.
 2. New folder `deploy/` with `compose.yaml` (Caddy, server `main`, server `dev`, Postgres) and
    `Caddyfile`.
 3. Move the headers from `public/_headers` into the `Caddyfile`, then delete `_headers`.
-4. Backups: daily `pg_dump` of both databases and the blob folders, plus Hetzner snapshots.
+4. Backups: daily `pg_dump` of both databases to the server disk, so the Hetzner backup holds a
+   restorable dump. Snapshots before big changes. Remove rclone from `server/deploy/`.
 5. CI:
    - `server-image.yml` stays (GHCR), with tags for `main` and `dev`.
    - `deploy.yml` builds app and landing page and copies them via SSH (`rsync`). `dev` deploys
@@ -112,7 +152,7 @@ with an empty database.
 
 ## Manual steps for the developer
 
-- Order the Cloud server and the domain at Hetzner.
+- Order the Cloud server at Hetzner (domain is bought).
 - Set up DNS.
 - Add the deploy SSH key as a GitHub secret.
 - Change the redirect URIs at Microsoft and Google.
