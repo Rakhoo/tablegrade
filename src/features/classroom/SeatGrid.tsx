@@ -443,13 +443,14 @@ function TraitRow({ traits, traitIds }: TraitRowProps) {
   if (!traits.some((trait) => traitIds.includes(trait.id))) return null;
   return (
     // 9px squares in the 10px bottom padding; they shrink when many traits share a narrow seat
+    // A dark halo keeps the white letters readable on light trait colors without changing them
     <span className="pointer-events-none absolute inset-x-2 bottom-px flex justify-center gap-px">
       {traits.map((trait) => (
         <span
           key={trait.id}
           title={trait.name}
           className={
-            "flex aspect-square max-w-[9px] min-w-0 flex-1 -rotate-5 items-center justify-center overflow-hidden rounded-[1px] text-[6px] leading-none font-bold text-white " +
+            "flex aspect-square max-w-[9px] min-w-0 flex-1 -rotate-5 items-center justify-center overflow-hidden rounded-[1px] text-[6px] leading-none font-bold text-white [text-shadow:0_0_1px_rgb(0_0_0/0.75)] " +
             (traitIds.includes(trait.id) ? "" : "invisible")
           }
           style={{ background: trait.color }}
