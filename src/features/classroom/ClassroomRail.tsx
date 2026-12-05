@@ -76,7 +76,7 @@ export function ClassroomRail({
           <div className="flex h-11 items-center compact:h-10">{back}</div>
           <div
             {...swipe}
-            className="flex touch-pan-y flex-col items-center gap-1 text-center"
+            className="mt-3 flex touch-pan-y flex-col items-center gap-1 text-center compact:mt-2"
             data-help="Klasse und Datum der Stunde; Pfeile oder Wischen über den Titel springen zur vorherigen oder nächsten Stunde."
           >
             <div className="flex flex-wrap items-center justify-center gap-1.5 leading-tight font-bold tracking-tight">
