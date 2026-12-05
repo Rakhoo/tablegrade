@@ -1,9 +1,13 @@
 import type { ReportKind } from "../../lib/reports";
 
-/** Cell tints like a soft checkerboard: the row picks the hue, the column the strength. */
+/** A neutral row tint: the line color mixed into `color`. */
+const neutral = (color: string) =>
+  `color-mix(in srgb, var(--color-line) 45%, ${color})`;
+
+/** Cell tints like a soft checkerboard: rows alternate white and neutral, columns the strength. */
 export const CELL_TINTS = [
-  ["var(--color-brand-50)", "var(--color-brand-100)"],
-  ["var(--color-blush-50)", "var(--color-blush-100)"],
+  ["var(--color-surface)", "var(--color-brand-50)"],
+  [neutral("var(--color-surface)"), neutral("var(--color-brand-50)")],
 ];
 
 /** Marker of a report grade set by hand where too few assessments gave "n.b.". */

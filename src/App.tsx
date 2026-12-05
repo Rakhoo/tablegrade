@@ -52,7 +52,7 @@ export function App() {
             </div>
             {/* Loading the next page only shows after a moment, see `appear-late` */}
             {navigation.state == "loading" && (
-              <div className="appear-late pointer-events-none fixed top-4 left-1/2 z-[1300] -translate-x-1/2 rounded-full bg-surface p-2 text-brand-600 shadow-card">
+              <div className="appear-late pointer-events-none fixed top-4 left-1/2 z-[1300] -translate-x-1/2 rounded-sm bg-surface p-2 text-brand-600 shadow-card">
                 <LoadingFeather size={28} />
               </div>
             )}

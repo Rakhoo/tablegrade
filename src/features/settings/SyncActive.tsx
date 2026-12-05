@@ -91,9 +91,7 @@ function SyncState({ status }: SyncActiveProps) {
           className="flex items-center gap-2 text-sm"
           data-help="Stand des Abgleichs auf diesem Gerät: grün abgeglichen, blau läuft, gelb wartet, rot Fehler."
         >
-          <span
-            className={`h-3 w-3 shrink-0 rounded-full ${STATE_DOTS[tone]}`}
-          />
+          <span className={`h-3 w-3 shrink-0 rounded-sm ${STATE_DOTS[tone]}`} />
           <span>
             <span className="font-medium">{PHASE_TEXTS[phase]}</span>
             {lastSyncAt != null &&

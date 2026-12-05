@@ -7,8 +7,9 @@ const stroke = (color: string, width = 2.5) => ({
   fill: "none",
   stroke: color,
   strokeWidth: width,
-  strokeLinecap: "round" as const,
-  strokeLinejoin: "round" as const,
+  // Square ends and sharp corners give the glyphs the look of a stamp
+  strokeLinecap: "square" as const,
+  strokeLinejoin: "miter" as const,
 });
 
 /** Draws a symbol into the badge's 24 × 24 view box. */
@@ -52,39 +53,37 @@ function getGlyph(
       return (
         <path
           {...stroke(color, 2.2)}
-          d="M8.5 11v6M5.5 14h6M15.5 7v6M12.5 10h6"
+          d="M8.5 11.5v5M6 14h5M15.5 7.5v5M13 10h5"
         />
       );
     case "plus":
-      return <path {...line} d="M12 7v10M7 12h10" />;
+      return <path {...line} d="M12 8v8M8 12h8" />;
     case "circlePlus":
       return (
         <>
-          <circle cx="12" cy="12" r="6.5" {...stroke(color, 1.8)} />
-          <path {...stroke(color, 2)} d="M12 9v6M9 12h6" />
+          <rect x="6" y="6" width="12" height="12" {...stroke(color, 1.8)} />
+          <path {...stroke(color, 2)} d="M12 9.5v5M9.5 12h5" />
         </>
       );
     case "ring":
-      return <circle cx="12" cy="12" r="4.5" {...line} />;
+      return <rect x="8" y="8" width="8" height="8" {...line} />;
     case "dot":
-      return <circle cx="12" cy="12" r="2.8" fill={color} />;
+      return <rect x="9.5" y="9.5" width="5" height="5" fill={color} />;
     case "tilde":
-      return (
-        <path {...line} d="M6.5 13.500c2-3 3.5-3 5.5-1.500s3.5 1.5 5.5-1.5" />
-      );
+      return <path {...line} d="M6.5 13.5l3-3 5 3 3-3" />;
     case "circleMinus":
       return (
         <>
-          <circle cx="12" cy="12" r="6.5" {...stroke(color, 1.8)} />
-          <path {...stroke(color, 2)} d="M9 12h6" />
+          <rect x="6" y="6" width="12" height="12" {...stroke(color, 1.8)} />
+          <path {...stroke(color, 2)} d="M9.5 12h5" />
         </>
       );
     case "minus":
-      return <path {...line} d="M7 12h10" />;
+      return <path {...line} d="M8 12h8" />;
     case "minusMinus":
-      return <path {...line} d="M5.5 14.500h6M12.5 10h6" />;
+      return <path {...line} d="M6 14.5h5M13 10h5" />;
     case "cross":
-      return <path {...line} d="M8.5 8.500l7 7M15.5 8.500l-7 7" />;
+      return <path {...line} d="M9 9l6 6M15 9l-6 6" />;
     case "flash":
       return <path fill={color} d="M13.5 5l-6.5 8h4l-1 6 6.5-8h-4z" />;
     case "arrowUp":
@@ -107,9 +106,11 @@ type GradeBadgeProps = {
   monochrome?: boolean;
   /** Text of the value symbol, e.g. points; by default the mark ("2+"). */
   label?: string;
+  /** A white inner frame, for the stamp look on seats and in the overview. */
+  framed?: boolean;
 };
 
-/** Round badge of a grade, independent of the settings. The exports use it as a separate image. */
+/** Square stamp of a grade, independent of the settings. The exports use it as a separate image. */
 export function GradeBadge({
   symbol,
   value,
@@ -117,6 +118,7 @@ export function GradeBadge({
   size,
   monochrome = false,
   label: text = formatMark(value),
+  framed = false,
 }: GradeBadgeProps) {
   const label = text.replace("-", "−");
   return (
@@ -129,13 +131,19 @@ export function GradeBadge({
       aria-label={label}
     >
       {!monochrome && (
-        <circle
-          cx="12"
-          cy="12"
-          r="10.5"
-          fill={color}
-          stroke={color}
-          strokeWidth="1.5"
+        <rect x="1.5" y="1.5" width="21" height="21" rx="2.5" fill={color} />
+      )}
+      {framed && !monochrome && (
+        <rect
+          x="3.25"
+          y="3.25"
+          width="17.5"
+          height="17.5"
+          rx="1"
+          fill="none"
+          stroke="#ffffff"
+          strokeOpacity="0.85"
+          strokeWidth="1.2"
         />
       )}
       {monochrome
@@ -171,19 +179,19 @@ export function AbsentBadge({
       role="img"
       aria-label="abwesend"
     >
-      <circle
-        cx="12"
-        cy="12"
-        r="10.5"
+      <rect
+        x="1.5"
+        y="1.5"
+        width="21"
+        height="21"
+        rx="2.5"
         fill={symbol == "blank" ? color : background}
         stroke={color}
         strokeWidth="1.5"
         strokeDasharray={symbol == "blank" ? undefined : "3 2"}
       />
-      {symbol == "slashed" && (
-        <path {...stroke(color, 2)} d="M6.5 17.500l11-11" />
-      )}
-      {symbol == "dash" && <path {...stroke(color, 2.5)} d="M7 12h10" />}
+      {symbol == "slashed" && <path {...stroke(color, 2)} d="M7 17l10-10" />}
+      {symbol == "dash" && <path {...stroke(color, 2.5)} d="M8 12h8" />}
       {letter && (
         <text
           x="12"

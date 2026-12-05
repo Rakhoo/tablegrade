@@ -57,7 +57,7 @@ export function SeatLayoutSettings() {
       title="Standard-Sitzordnung"
       hint="Neue Schüler bekommen diese Plätze in der Reihenfolge der Nummern. Plätze lassen sich ziehen, wie beim Anordnen."
     >
-      <div className="h-96 rounded-2xl bg-brand-400 p-2">
+      <div className="h-96 rounded-md bg-brand-100 p-2">
         <SeatGrid
           students={seats}
           traits={[]}

@@ -80,7 +80,7 @@ export function SeatLegend({
               className="flex h-5 items-center gap-2 whitespace-nowrap"
             >
               <span
-                className="h-3.5 w-3.5 rounded-full"
+                className="h-3.5 w-3.5 rounded-sm"
                 style={{ background: trait.color }}
               />
               <span className="font-medium">{trait.name}</span>

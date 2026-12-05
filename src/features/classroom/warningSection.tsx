@@ -11,7 +11,7 @@ export const WARNING_SECTION: PickSection = {
     label: level?.label ?? "Normal",
     content: (
       <span
-        className="rounded-full px-2.5 py-1"
+        className="rounded-sm px-2.5 py-1"
         style={{ background: level?.background }}
       >
         {level?.label ?? "Normal"}

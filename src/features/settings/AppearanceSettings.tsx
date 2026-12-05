@@ -43,7 +43,7 @@ export function AppearanceSettings() {
                 {["brand-200", "brand-500", "blush-400"].map((token) => (
                   <span
                     key={token}
-                    className="-ml-1 h-5 w-5 rounded-full first:ml-0"
+                    className="-ml-1 h-5 w-5 rounded-sm first:ml-0"
                     style={{ background: tokens[token] }}
                   />
                 ))}
@@ -60,7 +60,7 @@ export function AppearanceSettings() {
         onChange={(_, value: ColorMode | null) =>
           value && save({ colorMode: value })
         }
-        className="self-start rounded-full bg-brand-50 p-0.5"
+        className="self-start rounded-sm bg-brand-50 p-0.5"
       >
         {COLOR_MODES.map(({ mode, label }) => (
           <ToggleButton key={mode} value={mode} className="toggle-pill">

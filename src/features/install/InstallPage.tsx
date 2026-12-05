@@ -15,7 +15,7 @@ import { InstallSteps } from "./InstallSteps";
  */
 export function InstallPage() {
   // The light palette of the app, whatever the device prefers, like the landing site
-  const theme = useAppTheme("lavender", "light");
+  const theme = useAppTheme("stamp", "light");
   return (
     <StyledEngineProvider enableCssLayer>
       <GlobalStyles styles="@layer theme, base, mui, components, utilities;" />

@@ -92,9 +92,7 @@ export function GradeToolButton({
         </span>
         <span className="flex min-w-0 flex-col items-start leading-tight">
           <span className="truncate text-sm font-semibold">{name}</span>
-          <span className="truncate text-[11px] text-muted">
-            Halten: wechseln
-          </span>
+          <span className="truncate text-xs text-muted">Halten: wechseln</span>
         </span>
       </button>
       {request && (

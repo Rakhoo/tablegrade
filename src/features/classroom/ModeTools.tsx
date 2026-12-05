@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { GradeToolButton } from "../../components/GradePicker";
 import { GradeToolBar, LessonTypeButton } from "../../components/GradeToolBar";
-import { CheckIcon } from "../../components/icons";
+import { CompleteStamp } from "../../components/CompleteStamp";
 import type { SchoolClass } from "../../db";
 import { formatClassName } from "../../lib/formatters";
 import type { GradeTarget } from "../../lib/gradeTools";
@@ -99,7 +99,7 @@ export function LessonTitle({
   return (
     <>
       <span
-        className="h-3 w-3 shrink-0 rounded-full"
+        className="h-3 w-3 shrink-0 rounded-sm"
         style={{ background: accent }}
       />
       {/* Small screens wrap the title instead of cutting it */}
@@ -107,15 +107,7 @@ export function LessonTitle({
         {formatClassName(schoolClass)} · {schoolClass.subject}
       </span>
       {badges}
-      {complete && (
-        <span
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white"
-          style={{ background: "#15803d" }}
-          aria-label="Vollständig bewertet"
-        >
-          <CheckIcon size={15} strokeWidth={3} />
-        </span>
-      )}
+      {complete && <CompleteStamp size={24} />}
     </>
   );
 }

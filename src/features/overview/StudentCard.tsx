@@ -110,7 +110,9 @@ export function StudentCard({
       >
         {value != null &&
           (column.kind == "oral" ? (
-            <GradeIcon grade={value} size={26} />
+            <span className="flex -rotate-4">
+              <GradeIcon grade={value} size={26} framed />
+            </span>
           ) : (
             <MarkBadge mark={value} />
           ))}

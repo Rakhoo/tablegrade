@@ -100,7 +100,7 @@ export function HelpSteps({ scope, inside, onClose }: HelpStepsProps) {
         <button
           type="button"
           aria-label="Hilfe schließen"
-          className="absolute top-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-full text-xl leading-none text-muted"
+          className="absolute top-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-sm text-xl leading-none text-muted"
           onClick={onClose}
         >
           ×
@@ -122,7 +122,7 @@ export function HelpSteps({ scope, inside, onClose }: HelpStepsProps) {
           </span>
           <button
             type="button"
-            className="rounded-full bg-brand-600 px-4 py-1.5 text-white"
+            className="rounded-sm bg-brand-600 px-4 py-1.5 text-white"
             onClick={() => (last || !step ? onClose() : setIndex(index + 1))}
           >
             {last || !step ? "Fertig" : "Weiter"}

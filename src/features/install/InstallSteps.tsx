@@ -112,7 +112,7 @@ export function InstallSteps() {
         // The steps are fixed, so their position identifies them
         // oxlint-disable-next-line react/no-array-index-key
         <li key={index} className="flex gap-3">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-brand-600 text-sm font-bold text-white">
             {index + 1}
           </span>
           <span className="pt-0.5">{step}</span>

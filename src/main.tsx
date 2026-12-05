@@ -34,7 +34,7 @@ function showFatalError(reason: unknown) {
     const button = document.createElement("button");
     button.textContent = "Neu laden";
     button.style.cssText =
-      "padding:10px 20px;border-radius:999px;border:0;background:#7352d0;color:white;font-weight:600";
+      "padding:10px 20px;border-radius:4px;border:0;background:#7352d0;color:white;font-weight:600";
     button.onclick = async () => {
       const registrations = await navigator.serviceWorker?.getRegistrations();
       await Promise.all(registrations?.map((item) => item.unregister()) ?? []);

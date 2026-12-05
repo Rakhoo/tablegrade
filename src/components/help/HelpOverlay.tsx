@@ -311,7 +311,7 @@ export function HelpOverlay({ scope, inside, onClose }: HelpOverlayProps) {
         {group && (
           <button
             type="button"
-            className="rounded-full bg-surface px-4 py-2 text-sm font-semibold text-brand-700 shadow-card"
+            className="rounded-sm bg-surface px-4 py-2 text-sm font-semibold text-brand-700 shadow-card"
             onClick={(event) => {
               event.stopPropagation();
               open(path.slice(0, -1));
@@ -320,7 +320,7 @@ export function HelpOverlay({ scope, inside, onClose }: HelpOverlayProps) {
             Zurück
           </button>
         )}
-        <span className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold whitespace-nowrap text-white shadow-card">
+        <span className="rounded-sm bg-brand-600 px-4 py-2 text-sm font-semibold whitespace-nowrap text-white shadow-card">
           Zum Schließen irgendwo tippen
         </span>
       </div>

@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { useLongPress } from "../../hooks/useLongPress";
 import { FitText } from "../../components/FitText";
 import { GradeIcon } from "../../components/GradeIcon";
-import { MarkBadge } from "../../components/MarkBadge";
+import { MarkBadge, STAMP_FRAME } from "../../components/MarkBadge";
 import { SuggestedGradeIcon } from "../../components/SuggestedGradeIcon";
 import { CommentIcon } from "../../components/icons";
 import type { Duty, GradeEntry, SeatedStudent, Trait } from "../../db";
@@ -19,7 +19,7 @@ import { WARNING_LEVELS } from "../../lib/warnings";
 
 type SeatGridProps = {
   students: SeatedStudent[];
-  /** All traits in display order; their position decides the slot around the photo. */
+  /** All traits in display order; their position decides the slot in the trait row. */
   traits: Trait[];
   /** Duties shown on the seats; empty while they are hidden. */
   duties: Duty[];
@@ -58,8 +58,8 @@ const HOLD_MS = 450;
 /** Smallest side of a seat in pixels below which its badges shrink, so the name stays readable. */
 const SMALL_SEAT = 64;
 
-/** Margin around each seat in pixels (`m-1`). */
-const SEAT_MARGIN = 4;
+/** Margin around each seat in pixels (`m-px`): neighbouring seats nearly touch. */
+const SEAT_MARGIN = 1;
 
 /** Size of an element in pixels, updated when it changes. */
 function useSize() {
@@ -208,7 +208,7 @@ export function SeatGrid({
           ))}
           {drag && (
             <div
-              className="pointer-events-none m-1 rounded-2xl border-2 border-dashed border-white bg-white/25"
+              className="pointer-events-none m-px rounded-md border-2 border-dashed border-brand-600 bg-brand-600/10"
               style={seatArea(drag.target)}
             />
           )}
@@ -269,12 +269,14 @@ function Seat({
   const grade = entry?.grade ?? null;
   const hasSymbol = grade != null || !!entry?.absent;
   const warning = WARNING_LEVELS[entry?.warnings ?? 0];
-  // Badges are framed in the tile color, so they blend into the tile's edge
+  // Badges are framed in the tile color, so they stand apart from the photo below them
   const tileColor = warning?.background ?? "var(--color-surface)";
-  // Grades show as an inner ring in the symbol's color, warnings as a colored outer ring
+  // All rings lie inside, as neighbouring seats touch: the warning at the edge, the grade
+  // ring in the symbol's color inside it, the 1px line beneath both
   const rings = [
-    grade != null && `inset 0 0 0 2px ${getGradeColor(grade)}66`,
-    warning && `0 0 0 3px ${warning.accent}`,
+    warning && `inset 0 0 0 3px ${warning.accent}`,
+    grade != null &&
+      `inset 0 0 0 ${warning ? 5 : 2}px ${getGradeColor(grade)}66`,
     "var(--shadow-tile)",
   ];
 
@@ -282,7 +284,9 @@ function Seat({
     <div
       ref={seatRef}
       className={
-        "seat relative m-1 flex flex-col items-center justify-center gap-0.5 rounded-2xl bg-surface p-1.5 text-center shadow-tile transition-[transform,opacity,background-color] active:scale-95 " +
+        "seat relative m-px flex flex-col items-center justify-center gap-0.5 rounded-md bg-surface p-1.5 pb-3.5 text-center transition-[transform,opacity,background-color] active:scale-95 " +
+        // Without a photo the top padding keeps the name clear of the corner badges
+        (showPhoto ? "" : small ? "pt-6 " : "pt-7 ") +
         (arranging ? "cursor-grab " : "") +
         (isDragged ? "opacity-30" : isDimmed ? "opacity-40 grayscale" : "")
       }
@@ -296,68 +300,47 @@ function Seat({
       onClick={arranging ? undefined : () => onTap(student)}
     >
       {/* Photo area: keeps its space without a photo, so all names stay on one level. With
-          photos hidden it only holds the trait dots behind the name, which moves to the center */}
-      <div
-        className={
-          (showPhoto
-            ? "relative min-h-0 w-full flex-1"
-            : "absolute inset-1.5") + " [container-type:size]"
-        }
-      >
-        {/* The largest square fitting the area, so the photo never leaves the seat */}
-        <div className="absolute inset-0 m-auto size-[min(100cqw,100cqh)]">
-          {showPhoto && student.image && (
+          photos hidden the name moves to the center */}
+      {showPhoto && (
+        <div className="relative min-h-0 w-full flex-1 [container-type:size]">
+          {/* The largest square fitting the area, so the photo never leaves the seat */}
+          {student.image && (
             <img
               src={student.image}
               alt=""
               draggable={false}
-              className="pointer-events-none h-full w-full rounded-full object-cover"
+              className="pointer-events-none absolute inset-0 m-auto size-[min(100cqw,100cqh)] rounded-full object-cover"
             />
           )}
-          {traits.map((trait, index) => {
-            if (!student.traitIds.includes(trait.id)) return null;
-            // Every trait has a fixed slot on the circle, so its position is recognizable too
-            const angle =
-              ((index / traits.length) * 360 - 90) * (Math.PI / 180);
-            return (
-              <span
-                key={trait.id}
-                title={trait.name}
-                className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70 ring-1 ring-white landscape:h-2 landscape:w-2"
-                style={{
-                  left: `${50 + 50 * Math.cos(angle)}%`,
-                  top: `${50 + 50 * Math.sin(angle)}%`,
-                  background: trait.color,
-                }}
-              />
-            );
-          })}
         </div>
-      </div>
+      )}
+      <TraitRow traits={traits} traitIds={student.traitIds} />
       <FitText
         text={getStudentLabel(student)}
         className="w-full shrink-0 font-semibold"
       />
       {(duty || warning) && (
-        // Duty and warning side by side, slightly overlapping with the duty in front
-        <span className="absolute -top-1 -left-1 z-10 flex">
+        // Duty and warning side by side, slightly overlapping with the duty in front. Badges are
+        // tilted stamps; a small angle keeps their corners inside the seat
+        <span className="absolute top-0.5 left-0.5 z-10 flex -rotate-3">
           {duty && (
             <DutyBadge
               duty={duty}
               size={badge}
-              className="relative z-1 border-2 shadow-tile"
-              style={{ borderColor: tileColor }}
+              className="relative z-1 border-2"
+              style={{ borderColor: tileColor, boxShadow: STAMP_FRAME }}
             />
           )}
           {warning && (
             <span
               className={
-                "flex items-center justify-center rounded-full border-2 px-1 text-xs font-bold text-white shadow-tile " +
+                "flex items-center justify-center rounded-sm border-2 px-1 text-xs font-bold text-white " +
                 (duty ? "-ml-1.5" : "")
               }
               style={{
                 background: warning.accent,
                 borderColor: tileColor,
+                boxShadow: STAMP_FRAME,
                 height: badge,
                 minWidth: badge,
               }}
@@ -370,15 +353,15 @@ function Seat({
       )}
       {hasSymbol && (
         <span
-          className="absolute -top-1 -right-1 z-10 flex rounded-full p-0.5 shadow-tile"
+          className="absolute top-0.5 right-0.5 z-10 flex -rotate-4 rounded-sm p-0.5"
           style={{ background: tileColor }}
         >
-          <GradeIcon grade={grade ?? undefined} size={badge} />
+          <GradeIcon grade={grade ?? undefined} size={badge} framed />
         </span>
       )}
       {!hasSymbol && suggestion != null && (
         <span
-          className="absolute -top-1 -right-1 z-10 flex rounded-full"
+          className="absolute top-0.5 right-0.5 z-10 flex -rotate-4 rounded-sm"
           style={{ background: tileColor }}
         >
           <SuggestedGradeIcon grade={suggestion} size={badge + 4} />
@@ -386,25 +369,21 @@ function Seat({
       )}
       {(entry?.mark != null || entry?.projectMark != null) && (
         // Exam or retake mark and project mark side by side
-        <span className="absolute -bottom-1 -left-1 z-10 flex gap-0.5">
+        <span className="absolute bottom-0.5 left-0.5 z-10 flex gap-0.5">
           {entry.mark != null && (
-            <MarkBadge
-              mark={entry.mark}
-              size={badge}
-              className="border-2 shadow-tile"
-            />
+            <MarkBadge mark={entry.mark} size={badge} className="border-2" />
           )}
           {entry.projectMark != null && (
             <MarkBadge
               mark={entry.projectMark}
               size={badge}
-              className="border-2 shadow-tile"
+              className="border-2"
             />
           )}
         </span>
       )}
       {entry?.comment && showComment && (
-        <span className="absolute inset-x-1 top-1 z-20 rounded-xl bg-surface px-1.5 py-1 text-left text-[11px] leading-tight font-medium text-ink shadow-tile ring-1 ring-brand-200">
+        <span className="absolute inset-x-1 top-1 z-20 rounded-sm bg-surface px-1.5 py-1 text-left text-xs leading-tight font-medium text-ink ring-1 ring-brand-300">
           <span className="line-clamp-3">
             {getCommentPreview(entry.comment)}
           </span>
@@ -413,7 +392,7 @@ function Seat({
       )}
       {entry?.comment && !showComment && (
         <span
-          className="absolute -right-1 -bottom-1 z-10 flex rounded-full border-2 bg-surface p-0.5 text-brand-500 shadow-tile"
+          className="absolute right-0.5 bottom-0.5 z-10 flex -rotate-3 rounded-sm border-2 bg-surface p-0.5 text-brand-600"
           style={{ borderColor: tileColor }}
           title={entry.comment}
         >
@@ -421,5 +400,35 @@ function Seat({
         </span>
       )}
     </div>
+  );
+}
+
+type TraitRowProps = {
+  traits: Trait[];
+  /** The traits of this student. */
+  traitIds: string[];
+};
+
+/**
+ * Small squares in the seat's bottom padding, one fixed slot per trait, so a trait is also
+ * recognizable by its position. Every seat has this padding, so photo and name do not move.
+ */
+function TraitRow({ traits, traitIds }: TraitRowProps) {
+  if (!traits.some((trait) => traitIds.includes(trait.id))) return null;
+  return (
+    // The squares shrink below 8px when many traits share a narrow seat
+    <span className="pointer-events-none absolute inset-x-2 bottom-1 flex justify-center gap-px">
+      {traits.map((trait) => (
+        <span
+          key={trait.id}
+          title={trait.name}
+          className={
+            "aspect-square max-w-2 min-w-0 flex-1 " +
+            (traitIds.includes(trait.id) ? "" : "invisible")
+          }
+          style={{ background: trait.color }}
+        />
+      ))}
+    </span>
   );
 }

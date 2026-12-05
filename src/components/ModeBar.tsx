@@ -20,8 +20,8 @@ type ModeToggleProps<T extends string> = {
 
 /** Classes of the group per layout. */
 const TOGGLE_LAYOUTS = {
-  row: "rounded-full",
-  full: "flex w-full rounded-full",
+  row: "rounded-sm",
+  full: "flex w-full rounded-sm",
   grid: "grid grid-cols-2 gap-0.5 rounded-2xl",
 };
 
@@ -115,7 +115,7 @@ export function ModeBar({
 type BottomBarProps = {
   /** The mode choice, spread over the whole width. */
   modes: ReactNode;
-  /** Undo and redo as round buttons. */
+  /** Undo and redo as icon buttons. */
   history: ReactNode;
   /** Tools or hint of the current mode, next to undo and redo. */
   children?: ReactNode;

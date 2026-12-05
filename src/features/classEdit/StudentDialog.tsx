@@ -125,7 +125,7 @@ export function StudentDialog({
                 aria-pressed={selected}
                 icon={
                   <span
-                    className="h-3 w-3 rounded-full"
+                    className="h-3 w-3 rounded-sm"
                     style={{ background: trait.color }}
                   />
                 }

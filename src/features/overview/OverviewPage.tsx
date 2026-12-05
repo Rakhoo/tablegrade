@@ -372,11 +372,11 @@ export function OverviewPage() {
             rows={rows}
             empty={
               students.length == 0 ? (
-                <EmptyState title="Noch keine Schüler" tone="muted">
+                <EmptyState title="Noch keine Schüler">
                   Über „Bearbeiten“ lässt sich die Schülerliste anlegen.
                 </EmptyState>
               ) : dates.length == 0 ? (
-                <EmptyState title="Noch kein Unterricht" tone="muted">
+                <EmptyState title="Noch kein Unterricht">
                   In diesem Halbjahr gab es noch keine Stunde dieser Klasse.
                 </EmptyState>
               ) : null

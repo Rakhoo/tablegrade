@@ -69,7 +69,7 @@ export function ClassListPage() {
                   <Link
                     key={cls.id}
                     to={paths.table(cls.id)}
-                    className="flex flex-col overflow-hidden rounded-xl border-l-4 px-3 py-2 shadow-tile transition-transform active:scale-[0.97]"
+                    className="flex flex-col overflow-hidden rounded-md border px-3 py-2 transition-transform active:scale-[0.97]"
                     style={{
                       background: color.background,
                       borderColor: color.accent,

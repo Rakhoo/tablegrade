@@ -10,7 +10,7 @@ export function SuggestedGradeIcon({ grade, size }: SuggestedGradeIconProps) {
   return (
     <span
       title={`Vorschlag: ${formatGrade(grade)}`}
-      className="inline-flex rounded-full border border-dashed p-px"
+      className="inline-flex rounded-sm border border-dashed p-px"
       style={{ borderColor: getGradeColor(grade) }}
     >
       <span className="flex opacity-40">

@@ -59,8 +59,8 @@ type SpeedDialItemProps = {
 };
 
 /**
- * One entry, a single raised pill: its label on the left, as wide as the widest of the dial,
- * and its icon on the right, set off by a tinted pill as wide as a toggle.
+ * One entry, a single raised button: its label on the left, as wide as the widest of the dial,
+ * and its icon on the right, set off by a tinted block as wide as a toggle.
  */
 function SpeedDialItem({
   entry,
@@ -101,10 +101,10 @@ function SpeedDialItem({
       </span>
       {isToggle ? (
         // A switch with the icons of both states; the thumb covers the current one
-        <span className="relative flex h-11 w-[5.5rem] shrink-0 items-center rounded-full bg-brand-50">
+        <span className="relative flex h-11 w-[5.5rem] shrink-0 items-center rounded-sm bg-brand-50">
           <span
             className={
-              "absolute top-1 left-1 h-9 w-10 rounded-full bg-brand-600 transition-transform " +
+              "absolute top-1 left-1 h-9 w-10 rounded-sm bg-brand-600 transition-transform " +
               (checked ? "translate-x-[2.5rem]" : "")
             }
           />
@@ -128,7 +128,7 @@ function SpeedDialItem({
       ) : (
         <span
           className={
-            "relative flex h-11 w-[5.5rem] shrink-0 items-center justify-center rounded-full " +
+            "relative flex h-11 w-[5.5rem] shrink-0 items-center justify-center rounded-sm " +
             (danger ? "bg-red-600 text-white" : "bg-brand-50 text-brand-700")
           }
         >
@@ -141,7 +141,7 @@ function SpeedDialItem({
     </>
   );
   const className =
-    `flex w-full items-center rounded-full bg-surface transition-transform active:scale-95 ${RAISED} ` +
+    `flex w-full items-center rounded-sm bg-surface transition-transform active:scale-95 ${RAISED} ` +
     (disabled ? "pointer-events-none opacity-40" : "");
   if (to) {
     return (
@@ -201,9 +201,9 @@ type SpeedDialProps = {
 /** No links next to the help; a constant, so the default stays the same between renders. */
 const NO_LINKS: SpeedDialLink[] = [];
 
-const CIRCLE =
-  "flex h-11 w-11 items-center justify-center rounded-full compact:h-10 compact:w-10";
-const ROUND_BUTTON = `${CIRCLE} shadow-card transition-transform active:scale-95`;
+const ICON_BUTTON =
+  "flex h-11 w-11 items-center justify-center rounded-sm compact:h-10 compact:w-10";
+const ROUND_BUTTON = `${ICON_BUTTON} shadow-card transition-transform active:scale-95`;
 
 /**
  * Speed dial in the top right corner. Collapsed it only shows the help, the button that opens
@@ -276,7 +276,7 @@ function SpeedDial({ entries, links = NO_LINKS, guard }: SpeedDialProps) {
               "relative " +
               (usable
                 ? `${ROUND_BUTTON} bg-brand-600 text-white`
-                : `${CIRCLE} bg-line text-muted`) +
+                : `${ICON_BUTTON} bg-line text-muted`) +
               // A running sync only tints the ring, so it stays unobtrusive
               (syncing ? " animate-pulse ring-2 ring-brand-300" : "")
             }
@@ -371,7 +371,7 @@ function PageSwitch({ link }: { link: SpeedDialLink }) {
       aria-label={label}
       data-help={help}
       onClick={() => rememberReturnPage(to, pathname + search)}
-      className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full compact:h-10 compact:min-w-10 bg-surface text-brand-700 shadow-card transition-transform active:scale-95 landscape:pr-4 landscape:pl-3 compact:landscape:px-0"
+      className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-sm compact:h-10 compact:min-w-10 bg-surface text-brand-700 shadow-card transition-transform active:scale-95 landscape:pr-4 landscape:pl-3 compact:landscape:px-0"
     >
       {icon}
       <span className="text-sm font-medium portrait:hidden compact:hidden">

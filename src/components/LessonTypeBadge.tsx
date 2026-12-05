@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { LessonType } from "../lib/grades";
 import { LESSON_TYPE_LABELS } from "../lib/lessons";
 
-/** Small round label, by default on the primary color. */
+/** Small angular label, by default on the primary color. */
 export function Pill({
   children,
   color = "var(--color-brand-600)",
@@ -13,7 +13,7 @@ export function Pill({
   return (
     <span
       style={{ background: color }}
-      className="rounded-full px-1.5 py-0.5 text-[10px] leading-none font-bold tracking-wide text-white uppercase"
+      className="rounded-xs px-1 py-0.5 text-xs leading-none font-bold tracking-wide text-white uppercase"
     >
       {children}
     </span>

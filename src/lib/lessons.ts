@@ -21,6 +21,18 @@ export const LESSON_TYPE_LABELS: Record<LessonType, string> = {
   extension: "Projektverlängerung",
 };
 
+/** Short forms of type labels longer than a date, so a badge stays as long as a date. */
+const SHORT_TYPE_LABELS: Record<string, string> = {
+  Nachklausur: "N.Kl.",
+  Projektverlängerung: "Proj.V.",
+};
+
+/** A type label at most as long as a date ("dd.MM.yy"), e.g. "Proj.2/3" for "Projekt 2/3". */
+export const shortenTypeLabel = (label: string) =>
+  label.length <= 8
+    ? label
+    : (SHORT_TYPE_LABELS[label] ?? label.replace("Projekt ", "Proj."));
+
 /** The lesson types in the order they are offered: each follow-up after what it continues. */
 export const LESSON_TYPE_ORDER: LessonType[] = [
   "exam",

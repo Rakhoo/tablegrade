@@ -16,7 +16,7 @@ const EXTRA_LABELS: Record<ExtraTool, string> = {
   erase: "Löschen",
 };
 
-/** Round icon of a tool that is no grade. */
+/** Square icon of a tool that is no grade. */
 export function ExtraToolIcon({
   tool,
   size,
@@ -27,7 +27,7 @@ export function ExtraToolIcon({
   if (tool == "suggestion") {
     return (
       <span
-        className="flex items-center justify-center rounded-full border-2 border-dashed border-brand-500 bg-brand-50 text-brand-600"
+        className="flex items-center justify-center rounded-sm border-2 border-dashed border-brand-500 bg-brand-50 text-brand-600"
         style={{ width: size, height: size }}
       >
         <NibIcon size={size * 0.6} />
@@ -36,7 +36,7 @@ export function ExtraToolIcon({
   }
   return (
     <span
-      className="flex items-center justify-center rounded-full text-red-500"
+      className="flex items-center justify-center rounded-sm text-red-500"
       style={{ width: size, height: size }}
     >
       <TrashIcon size={size * 0.5} />
@@ -96,7 +96,7 @@ export function GradeToolBar({
   const twoKinds = markGroups.length > 1;
 
   const buttonClass = (active: boolean) =>
-    "flex flex-col items-center gap-0.5 rounded-2xl p-1 text-[10px] leading-tight font-medium whitespace-nowrap transition-transform active:scale-95 " +
+    "flex flex-col items-center gap-0.5 rounded-2xl p-1 text-xs leading-tight font-medium whitespace-nowrap transition-transform active:scale-95 " +
     (active ? "bg-brand-100 text-ink ring-2 ring-brand-300" : "text-muted");
 
   const renderExtra = (option: ExtraTool | "absent") => (
@@ -291,7 +291,7 @@ export function LessonTypeToggle({
       size="small"
       color="primary"
       value={lessonTypes}
-      className="flex-wrap justify-center rounded-full bg-brand-50 p-0.5"
+      className="flex-wrap justify-center rounded-sm bg-brand-50 p-0.5"
       data-help="Typ der Stunde, z. B. Klausur oder Projekt; ein zweiter Tipp entfernt ihn."
     >
       {LESSON_TYPE_ORDER.filter(

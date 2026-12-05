@@ -8,7 +8,7 @@ import { SettingsSection } from "./SettingsSection";
 
 /** Longest name, which still fits into lists and chips. */
 const MAX_NAME_LENGTH = 12;
-/** Most traits that fit as dots around a photo. */
+/** Most traits that fit as squares into the trait row of a seat. */
 const MAX_TRAITS = 12;
 
 /** Colors for the dots, chosen to be easy to tell apart. */
@@ -92,7 +92,7 @@ export function TraitSettings({ traits }: TraitSettingsProps) {
                 aria-pressed={color == trait.color}
                 disabled={isTaken(color, trait)}
                 onClick={() => update(trait, { color })}
-                className="flex h-6 w-6 items-center justify-center rounded-full text-white disabled:opacity-20"
+                className="flex h-6 w-6 items-center justify-center rounded-sm text-white disabled:opacity-20"
                 style={{ background: color }}
               >
                 {color == trait.color && (

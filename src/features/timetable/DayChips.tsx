@@ -41,7 +41,7 @@ function DayChip({
     >
       <span
         className={
-          "text-[11px] font-semibold tracking-wider uppercase " +
+          "text-xs font-semibold tracking-wider uppercase " +
           (selected ? "" : "text-muted")
         }
       >

@@ -190,7 +190,7 @@ export function TimetablePage() {
   const weekBar = (
     <div
       // Short screens: as high as the speed dial's buttons, with the dates in one line
-      className="flex items-center justify-between gap-1 rounded-full bg-brand-50 p-1 short:p-0.5"
+      className="flex items-center justify-between gap-1 rounded-sm bg-brand-50 p-1 short:p-0.5"
       data-help="Die gezeigte Woche; Pfeile oder Wischen über den Stundenplan wechseln sie."
     >
       <IconButton
@@ -346,7 +346,7 @@ export function TimetablePage() {
         {/* As high as the speed dial's buttons, the right end free for it; phones in landscape
             show the week in the middle */}
         <div className="flex h-10 items-center gap-2 pr-24 short:grid short:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] short:pr-0">
-          <h1 className="flex flex-1 items-center gap-2 text-xl font-bold tracking-tight">
+          <h1 className="flex flex-1 items-center gap-2 font-display text-xl font-bold tracking-tight">
             <Raven className="h-8 shrink-0 text-brand-500" />
             Stundenplan
           </h1>
@@ -403,7 +403,7 @@ export function TimetablePage() {
       >
         <div className="flex flex-col gap-3 px-3 landscape:w-full portrait:w-80 portrait:shrink-0">
           <div className="flex min-h-11 items-center justify-between gap-3">
-            <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight">
+            <h1 className="flex items-center gap-2.5 font-display text-2xl font-bold tracking-tight">
               <Raven className="h-9 shrink-0 text-brand-500" />
               Stundenplan
             </h1>

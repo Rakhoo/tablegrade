@@ -1,27 +1,32 @@
 import { useGradeColor, useGradeFormat } from "../hooks/useGradeFormat";
 
+/** White inner frame that makes a colored badge look stamped. */
+export const STAMP_FRAME = "inset 0 0 0 1.5px rgb(255 255 255 / 0.85)";
+
 type MarkBadgeProps = {
   mark: number;
-  /** Diameter in pixels; the text scales along. */
+  /** Side length in pixels; the text scales along. */
   size?: number;
   className?: string;
 };
 
 /**
- * Small round badge with a mark like "2+", or its points in classes using points. Always a
- * circle, also with a tendency: two characters at half the diameter fit without padding.
+ * Small square stamp with a mark like "2+", or its points in classes using points: slightly
+ * tilted, with a white inner frame. Always a square, also with a tendency: two characters at
+ * half the side length fit without padding.
  */
 export function MarkBadge({ mark, size = 24, className = "" }: MarkBadgeProps) {
   const formatGrade = useGradeFormat();
   const getGradeColor = useGradeColor();
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center rounded-full font-bold tracking-tighter whitespace-nowrap text-white ${className}`}
+      className={`inline-flex shrink-0 -rotate-4 items-center justify-center rounded-sm font-bold tracking-tighter whitespace-nowrap text-white ${className}`}
       style={{
         width: size,
         height: size,
         fontSize: size / 2,
         background: getGradeColor(mark),
+        boxShadow: STAMP_FRAME,
         borderColor: "var(--color-surface)",
       }}
     >

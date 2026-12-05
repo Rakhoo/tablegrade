@@ -3,11 +3,11 @@
   -webkit-touch-callout: none;
 }
 
-/* Faint dots mark the whole-seat positions and give the room a sense of scale */
+/* Dots mark the whole-seat positions on the light floor and give the room a sense of scale */
 .seat-grid {
   background-image: radial-gradient(
     circle,
-    rgb(255 255 255 / 0.35) 1.5px,
+    var(--color-brand-300) 1.5px,
     transparent 1.5px
   );
   background-size: 10% 10%;
@@ -16,6 +16,6 @@
 /* Guide lines in arrange mode marking the whole-seat positions */
 .seat-grid.arranging {
   background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.25) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.25) 1px, transparent 1px);
+    linear-gradient(to right, var(--color-brand-200) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-brand-200) 1px, transparent 1px);
 }

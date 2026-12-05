@@ -12,6 +12,21 @@ type ThemePalette = {
 
 /** Selectable color themes; each one derives its own dark mode. */
 export const THEMES = {
+  // The "Stempelkarte" palette of DESIGN.md: ink indigo with a warm stamp accent
+  stamp: {
+    label: "Stempel",
+    brand: [
+      "#f2f3fd",
+      "#e7e8fb",
+      "#cfd1f3",
+      "#a9add9",
+      "#7d82c6",
+      "#5459b0",
+      "#3b3f9e",
+      "#2d3180",
+    ],
+    accent: ["#fdf8f1", "#fdf0dc", "#d08a3a"],
+  },
   lavender: {
     label: "Lavendel",
     brand: [
@@ -116,8 +131,8 @@ export function getThemeTokens(id: ThemeId, dark: boolean) {
       ? mixColors("#ffffff", main, 0.08)
       : mixColors(brand[7], "#14121f", 0.75),
     muted: dark
-      ? mixColors("#a5a3b3", main, 0.2)
-      : mixColors(brand[7], "#8a8a96", 0.7),
+      ? mixColors("#b9b7c6", main, 0.15)
+      : mixColors(brand[7], "#5e5e6a", 0.6),
     line: dark
       ? mixColors(surface, "#ffffff", 0.1)
       : mixColors(brand[1], "#ffffff", 0.35),

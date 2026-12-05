@@ -166,7 +166,7 @@ export function OptionPicker({ request, onClose }: OptionPickerProps) {
             {row.map((section) => (
               <div key={section.key} className="flex flex-1 flex-col gap-1">
                 {section.title && (
-                  <span className="text-[10px] font-semibold tracking-wider text-muted uppercase">
+                  <span className="text-xs font-semibold tracking-wider text-muted uppercase">
                     {section.title}
                   </span>
                 )}

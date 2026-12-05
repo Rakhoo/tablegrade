@@ -91,7 +91,7 @@ export function DutySettings({ duties }: DutySettingsProps) {
                 aria-label={`Farbe ${color}`}
                 aria-pressed={color == duty.color}
                 onClick={() => save({ ...duty, color })}
-                className="flex h-6 w-6 items-center justify-center rounded-full text-white"
+                className="flex h-6 w-6 items-center justify-center rounded-sm text-white"
                 style={{ background: color }}
               >
                 {color == duty.color && <CheckIcon size={14} strokeWidth={3} />}

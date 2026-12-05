@@ -328,7 +328,7 @@ export function ClassroomPage() {
         {/* With the legend shown, the plan ends above its button, zoomed or not */}
         <main
           className={
-            "card relative min-h-0 min-w-0 flex-1 bg-brand-400 p-2 " +
+            "card relative min-h-0 min-w-0 flex-1 bg-brand-100 p-2 " +
             (hasLegend ? "pb-13 " : "") +
             (rail ? "-order-1" : "")
           }
@@ -336,7 +336,7 @@ export function ClassroomPage() {
         >
           {students.length == 0 && (
             <div className="absolute inset-0">
-              <EmptyState title="Noch keine Schüler" tone="light">
+              <EmptyState title="Noch keine Schüler">
                 Über „Bearbeiten“ lässt sich die Schülerliste anlegen.
               </EmptyState>
             </div>
@@ -372,7 +372,7 @@ export function ClassroomPage() {
             <Button
               startIcon={<InfoIcon size={18} />}
               onClick={(event) => setLegendAnchor(event.currentTarget)}
-              className="absolute bottom-2 left-2 z-20 bg-brand-100 opacity-75 shadow-tile"
+              className="absolute bottom-2 left-2 z-20 bg-surface shadow-tile"
               data-help="Symbole der Dienste und Farben der Eigenschaften mit ihrer Anzahl."
             >
               Legende

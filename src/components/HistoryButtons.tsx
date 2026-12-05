@@ -32,7 +32,7 @@ function HistoryButton({
         step ? `${label}: ${step.action}, ${step.description}` : label
       }
       className={
-        "flex h-7 min-w-0 items-center gap-1.5 rounded-full bg-brand-50 pr-3 pl-2 text-xs text-brand-700 transition-transform active:scale-95 disabled:opacity-40 " +
+        "flex h-7 min-w-0 items-center gap-1.5 rounded-sm bg-brand-50 pr-3 pl-2 text-xs text-brand-700 transition-transform active:scale-95 disabled:opacity-40 " +
         (stacked ? "w-full" : "w-52 portrait:w-36")
       }
     >
@@ -64,7 +64,7 @@ function HistoryButton({
   );
 }
 
-/** Text of a step for screen readers and the notice of the round buttons. */
+/** Text of a step for screen readers and the notice of the icon buttons. */
 const describeStep = (step: EditStep, elsewhere: boolean) =>
   elsewhere
     ? `Zu: ${step.page.label}, ${step.action}`
@@ -73,7 +73,7 @@ const describeStep = (step: EditStep, elsewhere: boolean) =>
 type HistoryButtonsProps = {
   history: EditHistory;
   /**
-   * Two round buttons without the steps, for small screens and the side bar; the step undone
+   * Two icon buttons without the steps, for small screens and the side bar; the step undone
    * or redone shows in a short notice.
    */
   round?: boolean;

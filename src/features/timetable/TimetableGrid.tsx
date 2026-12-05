@@ -3,7 +3,7 @@ import { de } from "date-fns/locale/de";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { rememberCurrentPageFor } from "../../lib/returnPage";
-import { CheckIcon } from "../../components/icons";
+import { CompleteStamp } from "../../components/CompleteStamp";
 import { LessonTypeBadge } from "../../components/LessonTypeBadge";
 import type { SchoolClass } from "../../db";
 import { toIsoDate } from "../../lib/dates";
@@ -13,6 +13,7 @@ import {
   getLessonTime,
   LESSON_TYPE_LABELS,
   lessonKey,
+  shortenTypeLabel,
 } from "../../lib/lessons";
 import {
   getClassOccurrences,
@@ -58,7 +59,8 @@ const newClassLink = ({ day, weekday, date }: Slot, hour: number) => ({
 });
 
 /**
- * Lesson-free block spanning `span` lessons from `hour` ("FREI", "FERIEN" or "FEIERTAG"),
+ * Lesson-free block spanning `span` lessons from `hour` ("FREI", "FERIEN" or "FEIERTAG"; empty
+ * before the first and after the last lesson),
  * starting in grid row `row`. With a `slot`, dashed lesson cells on top still allow creating
  * classes.
  */
@@ -77,7 +79,7 @@ function freeBlock(
       className="free-block flex items-center justify-center"
       style={{ gridColumn: column, gridRow: `${row} / span ${span}` }}
     >
-      <span className="text-xs font-semibold tracking-[0.35em] text-brand-400">
+      <span className="text-xs font-semibold tracking-[0.35em] text-muted">
         {label}
       </span>
     </div>,
@@ -88,7 +90,7 @@ function freeBlock(
         <Link
           key={`${key}-${h}`}
           {...newClassLink(slot, h)}
-          className="m-1 rounded-xl border border-dashed border-brand-300 transition-colors active:bg-brand-100/70 short:m-0.5"
+          className="m-0.5 rounded-md border border-dashed border-brand-300 transition-colors active:bg-brand-100/70 short:m-px"
           style={{ gridColumn: column, gridRow: row + h - hour }}
         />,
       );
@@ -122,7 +124,7 @@ function LessonTile({
   const { levels } = useSettings();
   const pressHandlers = useLongPress(onLongPress);
   const className =
-    "relative flex min-h-0 flex-1 flex-col justify-center overflow-hidden rounded-xl border-l-4 px-3 py-1 select-none short:rounded-lg short:px-2 short:py-0 ";
+    "relative flex min-h-0 flex-1 flex-col justify-center overflow-hidden rounded-md border px-3 py-1 select-none short:px-2 short:py-0 ";
   const texts = (
     <>
       <span className="truncate text-base leading-tight font-bold short:text-sm">
@@ -142,7 +144,7 @@ function LessonTile({
         {...pressHandlers}
       >
         {texts}
-        <span className="absolute right-2 bottom-1 text-[10px] font-semibold tracking-wider no-underline">
+        <span className="absolute right-2 bottom-1 text-xs font-semibold tracking-wider no-underline">
           AUSFALL
         </span>
       </div>
@@ -153,7 +155,7 @@ function LessonTile({
     <Link
       to={paths.seating(schoolClass.id, toIsoDate(date))}
       draggable={false}
-      className={`${className} shadow-tile transition-transform active:scale-[0.97]`}
+      className={`${className} transition-transform active:scale-[0.97]`}
       style={{
         background: color.background,
         borderColor: color.accent,
@@ -169,13 +171,7 @@ function LessonTile({
         ))}
       </span>
       {isComplete && (
-        <span
-          className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full text-white"
-          style={{ background: "#15803d" }}
-          aria-label="Vollständig bewertet"
-        >
-          <CheckIcon size={13} strokeWidth={3} />
-        </span>
+        <CompleteStamp size={20} className="absolute top-1 right-1" />
       )}
     </Link>
   );
@@ -213,7 +209,7 @@ function DayHeader({
       </span>
       <span
         className={
-          "flex h-8 min-w-8 items-center justify-center rounded-full px-2 text-base font-semibold short:h-6 short:text-sm " +
+          "flex h-8 min-w-8 items-center justify-center rounded-sm px-2 text-base font-semibold short:h-6 short:text-sm " +
           (isToday(date) ? "bg-brand-600 text-white " : "") +
           (isDayOff ? "line-through decoration-2 opacity-60" : "")
         }
@@ -286,7 +282,7 @@ export function TimetableGrid({
   ).some(Boolean);
   /**
    * Short labels of a lesson's types to fit the cell: a project or extension reads "Proj.", a
-   * retake "N.Klausur", or only "…" after a project on the same date.
+   * retake "N.Kl.", or only "…" after a project on the same date.
    */
   const typeLabelsOf = (classId: string, date: string) => {
     const types = lessonTypes[lessonKey(classId, date)] ?? [];
@@ -300,7 +296,7 @@ export function TimetableGrid({
         type == "retake"
           ? withProject
             ? "…"
-            : "N.Klausur"
+            : shortenTypeLabel(LESSON_TYPE_LABELS.retake)
           : MARK_KIND[type] == "project"
             ? "Proj."
             : LESSON_TYPE_LABELS[type],
@@ -317,7 +313,7 @@ export function TimetableGrid({
       >
         {hour}
         {time && (
-          <span className="text-[10px] leading-tight font-medium short:hidden">
+          <span className="text-xs leading-tight font-medium short:hidden">
             {time.start}
             <br />
             {time.end}
@@ -392,6 +388,7 @@ export function TimetableGrid({
       hour += span - 1;
     }
     const slot = { day, weekday, date };
+    const lessonStarts = [...blocks.keys()];
 
     for (let hour = firstHour; hour <= lastHour; hour++) {
       const block = blocks.get(hour);
@@ -399,7 +396,7 @@ export function TimetableGrid({
         cells.push(
           <div
             key={`${day}-${hour}`}
-            className="flex flex-col gap-1 bg-surface p-1 short:gap-0.5 short:p-0.5"
+            className="flex flex-col gap-px"
             style={{
               gridColumn: column,
               gridRow: `${rowOf(hour)} / span ${block.span}`,
@@ -427,6 +424,10 @@ export function TimetableGrid({
 
       let end = hour;
       while (end < lastHour && !blocks.has(end + 1)) end++;
+      // "FREI" only marks a gap between two lessons, not the time before or after them
+      const isGap =
+        lessonStarts.some((start) => start < hour) &&
+        lessonStarts.some((start) => start > end);
       cells.push(
         ...freeBlock(
           `free-${day}-${hour}`,
@@ -434,7 +435,7 @@ export function TimetableGrid({
           rowOf(hour),
           hour,
           end - hour + 1,
-          "FREI",
+          isGap ? "FREI" : "",
           slot,
         ),
       );
@@ -445,7 +446,7 @@ export function TimetableGrid({
   return (
     <div
       // Rows get lower on short screens, so a whole day still fits
-      className="grid h-full gap-px overflow-hidden rounded-2xl border border-line bg-line [--row-min:2.5rem] short:[--row-min:1.5rem]"
+      className="grid h-full gap-px overflow-hidden rounded-md border border-line bg-line [--row-min:2.5rem] short:[--row-min:1.5rem]"
       style={{
         gridTemplateColumns: `${hasTimes ? "3.25rem" : "2.75rem"} repeat(${shownDays.length}, minmax(0, 1fr))`,
         gridTemplateRows: `${headless ? "" : "auto "}repeat(${lastHour - firstHour + 1}, minmax(var(--row-min), 1fr))`,

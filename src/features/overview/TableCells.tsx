@@ -134,7 +134,7 @@ type ReportCellProps = {
 };
 
 /**
- * Size of a mark badge next to grade symbols of `iconSize`: the symbols' circle leaves a small
+ * Size of a mark badge next to grade symbols of `iconSize`: the symbols' stamp leaves a small
  * margin, so the badge is a bit smaller to look as large.
  */
 const markSizeOf = (iconSize: number) => iconSize - 2;
@@ -274,7 +274,10 @@ export function LessonCell({
       >
         {value != null &&
           (kind == "oral" ? (
-            <GradeIcon grade={value} size={iconSize} />
+            // Oral grades are tilted stamps like the marks
+            <span className="flex -rotate-4">
+              <GradeIcon grade={value} size={iconSize} framed />
+            </span>
           ) : (
             <MarkBadge mark={value} size={markSizeOf(iconSize)} />
           ))}
@@ -286,7 +289,7 @@ export function LessonCell({
           <SuggestedGradeIcon grade={suggestion} size={iconSize} />
         )}
         {entry?.comment && comment == "preview" && (
-          <span className="relative ml-0.5 max-w-28 truncate rounded-lg bg-surface px-1.5 py-0.5 text-left text-[10px] leading-tight font-medium text-ink shadow-tile ring-1 ring-brand-200">
+          <span className="relative ml-0.5 max-w-28 truncate rounded-sm bg-surface px-1.5 py-0.5 text-left text-xs leading-tight font-medium text-ink shadow-tile ring-1 ring-brand-200">
             {getCommentPreview(entry.comment, 3)}
           </span>
         )}

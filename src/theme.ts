@@ -10,7 +10,7 @@ const NARROW = "@media (max-width: 599.98px)";
 /** Small screens, see `COMPACT_QUERY`. */
 const COMPACT = `@media ${COMPACT_QUERY}`;
 
-/** Creates the MUI theme for the selected colors: pill buttons, rounded surfaces, German texts. */
+/** Creates the MUI theme for the selected colors: angular buttons and surfaces, German texts. */
 export const createAppTheme = (
   tokens: ReturnType<typeof getThemeTokens>,
   dark: boolean,
@@ -26,16 +26,18 @@ export const createAppTheme = (
         background: { default: tokens.canvas, paper: tokens.surface },
         divider: tokens.line,
       },
-      shape: { borderRadius: 12 },
+      shape: { borderRadius: 4 },
       typography: {
-        fontFamily:
-          '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif',
+        fontFamily: '"Public Sans", system-ui, sans-serif',
         button: { textTransform: "none", fontWeight: 600 },
       },
       components: {
         MuiButton: {
           defaultProps: { disableElevation: true },
-          styleOverrides: { root: { borderRadius: 999, paddingInline: 18 } },
+          styleOverrides: { root: { borderRadius: 4, paddingInline: 18 } },
+        },
+        MuiIconButton: {
+          styleOverrides: { root: { borderRadius: 4 } },
         },
         MuiToggleButton: {
           styleOverrides: { root: { textTransform: "none", fontWeight: 600 } },
@@ -47,7 +49,7 @@ export const createAppTheme = (
               [NARROW]: { alignItems: "flex-end" },
             },
             paper: {
-              borderRadius: 28,
+              borderRadius: 6,
               backgroundImage: "none",
               boxShadow: "0 24px 64px -16px rgb(43 37 64 / 0.3)",
               [NARROW]: {
@@ -55,7 +57,7 @@ export const createAppTheme = (
                 width: "100%",
                 maxWidth: "100%",
                 maxHeight: "calc(100% - env(safe-area-inset-top) - 1.5rem)",
-                borderRadius: "28px 28px 0 0",
+                borderRadius: "6px 6px 0 0",
                 paddingBottom: "env(safe-area-inset-bottom)",
               },
             },
@@ -64,6 +66,7 @@ export const createAppTheme = (
         MuiDialogTitle: {
           styleOverrides: {
             root: {
+              fontFamily: '"Literata", Georgia, serif',
               fontWeight: 700,
               fontSize: "1.375rem",
               padding: "24px 28px 8px",
@@ -79,7 +82,7 @@ export const createAppTheme = (
         MuiPopover: {
           styleOverrides: {
             paper: {
-              borderRadius: 24,
+              borderRadius: 6,
               backgroundImage: "none",
               boxShadow: "0 16px 48px -12px rgb(43 37 64 / 0.28)",
             },
@@ -87,20 +90,20 @@ export const createAppTheme = (
         },
         MuiSnackbar: {
           styleOverrides: {
-            // Above the bars and the round menu button at the bottom of small screens
+            // Above the bars and the menu button at the bottom of small screens
             anchorOriginBottomCenter: {
               [COMPACT]: { bottom: "calc(env(safe-area-inset-bottom) + 7rem)" },
             },
           },
         },
         MuiMenu: {
-          styleOverrides: { paper: { borderRadius: 16 } },
+          styleOverrides: { paper: { borderRadius: 4 } },
         },
         MuiOutlinedInput: {
-          styleOverrides: { root: { borderRadius: 14 } },
+          styleOverrides: { root: { borderRadius: 4 } },
         },
         MuiAlert: {
-          styleOverrides: { root: { borderRadius: 14 } },
+          styleOverrides: { root: { borderRadius: 4 } },
         },
       },
     },

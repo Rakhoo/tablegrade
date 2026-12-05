@@ -32,7 +32,7 @@ export function GradeColorSettings() {
         onChange={(_, value: GradePalette | null) =>
           value && save({ gradePalette: value })
         }
-        className="self-start rounded-full bg-brand-50 p-0.5"
+        className="self-start rounded-sm bg-brand-50 p-0.5"
       >
         {PALETTES.map(({ palette, label }) => (
           <ToggleButton key={palette} value={palette} className="toggle-pill">

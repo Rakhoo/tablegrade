@@ -10,6 +10,13 @@ title and in empty seating plans and overview tables, the nib as the tool "Vorsc
 the loading indicator (on start while the database is prepared, and when a page takes a moment
 to load). The full icon is shown on the install page.
 
+Visual system: the angular "Stempelkarte" described in [DESIGN.md](DESIGN.md). Flat white
+cards with 1px lines on a calm canvas, small radii (3–6 px), grades, duties and traits as
+square stamps, round only for photos. Headings use Literata, everything else Public Sans
+(both self-hosted in `src/assets/fonts/`, precached for offline use). Text is at least 12 px,
+except names fitted into small seats. The default theme is *Stempel* (ink indigo); the other
+themes stay selectable.
+
 The app was called "tablegrade" before. The repository and the database file in the browser
 (`tablegrade.sqlite3`) keep that name, as renaming them would break the deployment or lose
 stored data.
@@ -104,10 +111,15 @@ Nobody but the user can read the data or reset the recovery key.
   lesson times are set; optionally only the days and lessons with classes (see Settings).
   - Lessons are colored tiles: the subject sets the hue, the level the shade (5 light, Q2
     dark); double lessons span two rows. Badges show the lesson types, shortened: a project
-    (extension) reads "Proj.", a retake "N.Klausur", or only "…" after a project on the same
-    date.
-  - Lesson-free hours show `FREI` with dashed slots that create a new class for that slot;
-    vacations show `FERIEN`, public holidays `FEIERTAG`.
+    (extension) reads "Proj.", a retake "N.Kl.", or only "…" after a project on the same
+    date. Tiles fill their cell (only the 1px grid line between them) and have a full 1px
+    border in the subject's accent; a complete lesson shows a tilted green check stamp
+    ([src/components/CompleteStamp.tsx](src/components/CompleteStamp.tsx)), as do the
+    seating plan title and the overview's date headers. Grades, exam marks and the badges on
+    seats are tilted stamps with a white inner frame, in the overview too.
+  - Lesson-free hours show dashed slots that create a new class for that slot; only a gap
+    between two lessons of a day is labelled `FREI`. Vacations show `FERIEN`, public
+    holidays `FEIERTAG`.
   - Long press on a day header or a lesson marks it as `AUSFALL` (illness, bridge day, …) or
     makes it regular again. Existing entries must be confirmed and are then deleted.
   - Complete lessons show a check mark, here, in the classroom and in the overview, judged by
@@ -163,9 +175,13 @@ Nobody but the user can read the data or reset the recovery key.
     needed, the name is cut off with "…"
     ([src/components/FitText.tsx](src/components/FitText.tsx)). Photos are the largest
     circle fitting the seat, so they keep the padding on all sides.
-  - Seats show the photo with one colored dot per trait around it (fixed slot per trait,
-    colors in the settings) and a student's duty as a white symbol on its color at the top
-    left; with a warning both sit side by side, slightly overlapping, the duty in front.
+  - Seats nearly touch on a light floor whose dots mark the seat grid. Each seat shows the
+    photo, the name and one small colored square per trait in a row in its bottom padding
+    (fixed slot per trait, colors in the settings; every seat keeps this padding, so photo and
+    name look the same with or without traits). All badges sit inside the seat's corners: a
+    student's duty as a white symbol on its color at the top left (with a warning both sit
+    side by side, slightly overlapping, the duty in front), the grade top right, marks bottom
+    left, the comment bottom right. Warnings and grades tint the seat's inner edge.
     "Legende" in the bottom left corner (while traits or duties of this class are shown)
     explains the duty symbols and trait colors shown and counts them. The plan then ends above the button (zoomed or not), and the legend opens
     in the row to its right, growing upwards only when that row is too narrow.
@@ -268,8 +284,10 @@ Nobody but the user can read the data or reset the recovery key.
   dial holds *Bearbeiten*, *Namen lernen*, the display switches for photos, the traits, which
   are either written out below the names or hidden (photos and traits share their switches
   with the seating plan), and nicknames, and after them the sorting switch (rows sorted by last name,
-  shown or not, else by the shown names; exports follow it). Rows and columns are tinted,
-  comments are marked with a small symbol, and a long press on a date cancels that lesson. A
+  shown or not, else by the shown names; exports follow it). Rows alternate white and a
+  neutral tint, columns alternate in strength. Date headers are slanted; a lesson type stands
+  as its own badge parallel to the date, at the same distance from the bottom edge, and is
+  shortened when longer than a date ("N.Kl.", "Proj.V.", "Proj.2/3"). Comments are marked with a small symbol, and a long press on a date cancels that lesson. A
   tap on a name covers the entries of all other students (and hides all traits) and opens a
   card with all entries of the student, newest first
   ([src/features/overview/StudentCard.tsx](src/features/overview/StudentCard.tsx)), to show a

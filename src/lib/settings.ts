@@ -53,7 +53,7 @@ const DEFAULT_SYMBOLS: Record<number, GradeSymbol> = {
 /** All settings of the app; stored as JSON in the database, so backups include them. */
 export const DEFAULT_SETTINGS = {
   federalState: "nordrhein-westfalen",
-  theme: "lavender" as ThemeId,
+  theme: "stamp" as ThemeId,
   colorMode: "system" as ColorMode,
   gradeSymbols: Object.fromEntries(
     GRADE_VALUES.map((value) => [

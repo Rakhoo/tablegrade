@@ -17,7 +17,7 @@ export function AttentionDot({ tone, className = "" }: AttentionDotProps) {
   return (
     <span
       aria-hidden
-      className={`h-2.5 w-2.5 rounded-full ring-2 ring-surface ${DOT_CLASSES[tone]} ${className}`}
+      className={`h-2.5 w-2.5 rounded-sm ring-2 ring-surface ${DOT_CLASSES[tone]} ${className}`}
     />
   );
 }

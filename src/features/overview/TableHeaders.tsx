@@ -1,8 +1,9 @@
 import { format, parseISO } from "date-fns";
-import { CheckIcon } from "../../components/icons";
+import { CompleteStamp } from "../../components/CompleteStamp";
 import { LessonTypeBadge, Pill } from "../../components/LessonTypeBadge";
 import { useLongPress } from "../../hooks/useLongPress";
 import type { LessonType } from "../../lib/grades";
+import { shortenTypeLabel } from "../../lib/lessons";
 import { REPORT_LABELS, type ReportColumn } from "../../lib/reports";
 import {
   getReportTint,
@@ -10,6 +11,12 @@ import {
   HEADER_TINTS,
   REPORT_COLORS,
 } from "./tableStyles";
+
+/** Rotates a header label parallel to the band, its start at `left` near the bottom edge. */
+const rotatedAt = (left: string) => ({
+  left,
+  transform: "translateY(50%) rotate(-60deg)",
+});
 
 type DateHeaderProps = {
   date: string;
@@ -69,32 +76,34 @@ export function DateHeader({
               : HEADER_TINTS[index % 2],
         }}
       />
-      {/* Rotates around its vertical center, placed on the band's center line, which keeps
-          the date, with or without marker, at an equal distance from both band edges */}
+      {/* Date and type badge rotate around their vertical center as two parallel lines, side
+          by side and at the same distance from the bottom edge; alone, the date sits on the
+          band's center line */}
       <span
         className={
-          "absolute bottom-2.5 flex origin-left flex-col items-start gap-0.5 text-xs font-medium whitespace-nowrap " +
+          "absolute bottom-2.5 flex origin-left items-center gap-1 text-xs font-medium whitespace-nowrap " +
           (isCancelled
             ? "text-muted line-through"
             : isCurrent
               ? "font-bold text-white"
               : "")
         }
-        style={{
-          left: "calc(50% + 6px)",
-          transform: "translateY(50%) rotate(-60deg)",
-        }}
+        style={rotatedAt(lessonType ? "calc(50% - 5px)" : "calc(50% + 6px)")}
       >
-        <span className="flex items-center gap-1">
-          {format(parseISO(date), "dd.MM.yy")}
-          {isComplete && (
-            <span style={{ color: "#15803d" }}>
-              <CheckIcon size={13} strokeWidth={3} />
-            </span>
-          )}
-        </span>
-        {lessonType && <LessonTypeBadge type={lessonType} label={typeLabel} />}
+        {format(parseISO(date), "dd.MM.yy")}
+        {isComplete && <CompleteStamp size={16} />}
       </span>
+      {lessonType && (
+        <span
+          className="absolute bottom-2.5 flex origin-left"
+          style={rotatedAt("calc(50% + 15px)")}
+        >
+          <LessonTypeBadge
+            type={lessonType}
+            label={shortenTypeLabel(typeLabel)}
+          />
+        </span>
+      )}
     </th>
   );
 }

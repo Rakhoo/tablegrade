@@ -54,13 +54,13 @@ export function DutySymbol({ symbol, size = 20 }: DutySymbolProps) {
 
 type DutyBadgeProps = {
   duty: Pick<Duty, "symbol" | "color" | "name">;
-  /** Diameter in pixels. */
+  /** Side length in pixels. */
   size?: number;
   className?: string;
   style?: CSSProperties;
 };
 
-/** A duty as a white symbol on a circle of its color. */
+/** A duty as a white symbol on a square stamp of its color. */
 export function DutyBadge({
   duty,
   size = 24,
@@ -69,7 +69,7 @@ export function DutyBadge({
 }: DutyBadgeProps) {
   return (
     <span
-      className={`flex shrink-0 items-center justify-center rounded-full text-white ${className}`}
+      className={`flex shrink-0 items-center justify-center rounded-sm text-white ${className}`}
       style={{ width: size, height: size, background: duty.color, ...style }}
       title={duty.name}
     >

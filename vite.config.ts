@@ -45,7 +45,7 @@ export default defineConfig({
       },
       workbox: {
         // Includes the PDF worker (.mjs), so the student import also works offline
-        globPatterns: ["**/*.{js,mjs,css,html,wasm}"],
+        globPatterns: ["**/*.{js,mjs,css,html,wasm,woff2}"],
         // Every page is a route of the app; the server answers `/api` itself
         navigateFallback: "index.html",
         navigateFallbackDenylist: [/^\/api\//],
