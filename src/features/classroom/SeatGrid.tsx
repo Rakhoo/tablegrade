@@ -267,12 +267,12 @@ function Seat({
       onHold?.(student, seatRef.current.getBoundingClientRect());
   }, HOLD_MS);
   const grade = entry?.grade ?? null;
-  // The lesson's comment first, then the one on the student in the class (yellow)
+  // The comment on the student in the class (yellow) first, then the lesson's
   const comments = [
-    { text: entry?.comment, color: "var(--color-surface)" },
     { text: student.classComment, color: "var(--color-note-100)" },
+    { text: entry?.comment, color: "var(--color-surface)" },
   ].filter((comment) => !!comment.text);
-  const commentText = comments.map((comment) => comment.text).join("\n");
+  const commentText = comments.map((comment) => comment.text).join("; ");
   // With both comments the badge is split diagonally into both colors
   const commentBackground =
     comments.length > 1

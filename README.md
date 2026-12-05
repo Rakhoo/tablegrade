@@ -147,8 +147,9 @@ Nobody but the user can read the data or reset the recovery key.
     (oral, project, retake) first asks which one to delete, or all.
   - *Kommentieren*: the only place for comments. A tap opens the lesson's comment and, in
     yellow, the student's comment for all lessons of the class (`Classes2Students.comment`).
-    Speech bubbles show their first words; outside the mode one badge marks them, white for
-    the lesson's, yellow for the class comment, split diagonally for both.
+    Speech bubbles show their first words, the class comment first and the lesson's after a
+    ";"; outside the mode one badge marks them, yellow for the class comment, white for the
+    lesson's, split diagonally (yellow first) for both.
   - *Anordnen*: drag students to whole or half seats; dropping onto a student swaps both.
   - In landscape a side bar holds the way back (an arrow in its top left corner, level with
     the speed dial), title with the lesson arrows (swiping the title
