@@ -1,4 +1,5 @@
 import {
+  Alert,
   Button,
   Dialog,
   DialogActions,
@@ -87,8 +88,8 @@ export function GradeSymbolDialog({ onClose }: GradeSymbolDialogProps) {
       </DialogActions>
       <ConfirmDialog
         open={confirmNotGraded}
-        title="„nb“ anbieten?"
-        confirmLabel="Anbieten"
+        title="„nb“ einschalten?"
+        confirmLabel="Einschalten"
         confirmColor="primary"
         onClose={() => setConfirmNotGraded(false)}
         onConfirm={() => {
@@ -97,14 +98,16 @@ export function GradeSymbolDialog({ onClose }: GradeSymbolDialogProps) {
         }}
       >
         <p>
-          „nb“ ist für Schüler, die hier absichtlich keine Note bekommen. Die
-          Stunde, Klausur oder das Projekt gilt für sie dann als erledigt.
+          „nb“ steht für „nicht bewertet“: Ein Schüler bekommt in einer Stunde,
+          einer Klausur oder einem Projekt keine Note, und das mit Absicht. Für
+          ihn ist der Eintrag damit erledigt. In der Gesamtnote zählt „nb“ wie
+          „abwesend“.
         </p>
-        <p className="mt-2">
-          Soll die Note später folgen, das Feld leer lassen. Die Note dann
-          später eintragen oder in einer Nachklausur oder Projektverlängerung
-          setzen.
-        </p>
+        <Alert severity="warning" className="mt-3">
+          Fehlt eine Note nur noch, bitte kein „nb“ setzen. Das Feld bleibt dann
+          leer, bis die Note feststeht. Sie lässt sich später eintragen oder in
+          einer Nachklausur oder Projektverlängerung vergeben.
+        </Alert>
       </ConfirmDialog>
     </Dialog>
   );

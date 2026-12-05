@@ -206,8 +206,9 @@ Nobody but the user can read the data or reset the recovery key.
   year (no data from the account or a backup) the setup ends with the federal state and a
   first school year (`SettingsSetup.tsx`): the settings tabs "Schule", "Unterricht",
   "Benotung", "Schüler" and "Darstellung" step by step (cards shared with the settings page,
-  `SettingsCards.tsx`). "Schule" needs a school year; from then on "Los geht’s", kept visible
-  at the bottom with the step buttons, skips the rest and opens the app.
+  `SettingsCards.tsx`). Until a school year exists only the federal state and the school
+  years show, without buttons; then the steps follow, and "Los geht’s", kept visible at the
+  bottom with the step buttons, skips the rest and opens the app.
   Signing out, deleting the account and an expired sign-in lead back to the wizard. Offline the app keeps
   working once set up. New accounts ask for access (contact email and a short reason) and
   wait until the developer approves them on the server. Details in [Settings](#settings).

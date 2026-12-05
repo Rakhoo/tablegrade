@@ -2,6 +2,7 @@ import { Alert, Button, Step, StepLabel, Stepper } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import { useRevalidator } from "react-router";
 import { ChevronLeftIcon, ChevronRightIcon } from "../../components/icons";
+import { LocationSettings } from "./LocationSettings";
 import { SettingsCards } from "./SettingsCards";
 import { TABS, type TabKey } from "./settingsTabs";
 import { settingsLoader, type SettingsLoaderData } from "./settingsLoader";
@@ -37,15 +38,29 @@ type SettingsSetupProps = {
 };
 
 /**
- * Last part of the first setup on a device without data: the settings tabs step by step,
- * starting with the school, which needs a school year. Once it exists, "Los geht’s" at the
- * bottom skips the rest and opens the app.
+ * Last part of the first setup on a device without data: first the federal state and a school
+ * year, then the settings tabs step by step, starting with the rest of the school. "Los geht’s"
+ * at the bottom skips the rest and opens the app.
  */
 export function SettingsSetup({ ready, onDone }: SettingsSetupProps) {
   const [step, setStep] = useState(0);
   const screen = useRef<HTMLElement>(null);
   const data = useSettingsData();
   const last = step == STEPS.length - 1;
+
+  // Until a school year exists only the federal state and the school years show
+  if (!ready) {
+    return (
+      <SetupScreen intro="Fast geschafft: Es fehlt noch das erste Schuljahr.">
+        <Alert severity="info">
+          Bundesland wählen und ein Schuljahr hinzufügen. Danach folgen die
+          übrigen Einstellungen. Alles lässt sich später in den Einstellungen
+          ändern.
+        </Alert>
+        <LocationSettings schoolClasses={data.schoolClasses} />
+      </SetupScreen>
+    );
+  }
 
   /** Shows another step from its top. */
   const goTo = (index: number) => {
@@ -71,17 +86,15 @@ export function SettingsSetup({ ready, onDone }: SettingsSetupProps) {
           <Button
             // The main button once there is no further step
             variant={last ? "contained" : "outlined"}
-            disabled={!ready}
             onClick={onDone}
             data-help="Öffnet die App; die übrigen Schritte lassen sich später in den Einstellungen nachholen."
           >
-            {ready ? "Los geht’s" : "Erst ein Schuljahr hinzufügen"}
+            Los geht’s
           </Button>
           {!last && (
             <Button
               variant="contained"
               endIcon={<ChevronRightIcon />}
-              disabled={!ready}
               onClick={() => goTo(step + 1)}
             >
               {labelOf(STEPS[step + 1])}
