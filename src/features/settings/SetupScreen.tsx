@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { Raven } from "../../components/brand/Raven";
 import { LegalLinks } from "../../components/legal/LegalLinks";
 
@@ -8,12 +8,22 @@ type SetupScreenProps = {
   children: ReactNode;
   /** Kept visible at the bottom while the page scrolls, e.g. the button to go on. */
   footer?: ReactNode;
+  /** The scrolling page, e.g. to show a new step from its top. */
+  ref?: Ref<HTMLElement>;
 };
 
 /** Page shown instead of the app while the first setup is not finished. */
-export function SetupScreen({ intro, children, footer }: SetupScreenProps) {
+export function SetupScreen({
+  intro,
+  children,
+  footer,
+  ref,
+}: SetupScreenProps) {
   return (
-    <main className="flex h-full flex-col items-center overflow-auto p-4">
+    <main
+      ref={ref}
+      className="flex h-full flex-col items-center overflow-auto p-4"
+    >
       <div className="flex w-full max-w-2xl flex-col gap-4 py-6">
         <header className="flex items-center gap-3">
           <Raven className="h-12 w-12 shrink-0" />
@@ -26,7 +36,7 @@ export function SetupScreen({ intro, children, footer }: SetupScreenProps) {
         <LegalLinks />
       </div>
       {footer && (
-        <div className="sticky bottom-0 flex w-full max-w-2xl justify-end bg-canvas/90 py-3 backdrop-blur">
+        <div className="sticky bottom-0 flex w-full max-w-2xl flex-wrap justify-end gap-2 bg-canvas/90 py-3 backdrop-blur">
           {footer}
         </div>
       )}

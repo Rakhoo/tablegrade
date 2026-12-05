@@ -204,8 +204,10 @@ Nobody but the user can read the data or reset the recovery key.
   the lock stays during the first upload or download (`firstSyncPending` in the device store,
   set by each activation), so the app never opens with an empty calendar. Without a school
   year (no data from the account or a backup) the setup ends with the federal state and a
-  first school year (`SchoolSetup.tsx`): all cards of the settings tab "Schule", which stay
-  open after the first school year until "Los geht’s", a button kept visible at the bottom.
+  first school year (`SettingsSetup.tsx`): the settings tabs "Schule", "Unterricht",
+  "Benotung", "Schüler" and "Darstellung" step by step (cards shared with the settings page,
+  `SettingsCards.tsx`). "Schule" needs a school year; from then on "Los geht’s", kept visible
+  at the bottom with the step buttons, skips the rest and opens the app.
   Signing out, deleting the account and an expired sign-in lead back to the wizard. Offline the app keeps
   working once set up. New accounts ask for access (contact email and a short reason) and
   wait until the developer approves them on the server. Details in [Settings](#settings).
@@ -594,7 +596,8 @@ the default:
   symbols and which ones the bar offers, and switches "nb" on (off by default, with a
   warning that it means "deliberately not graded"; "nb" symbols like the absent ones); the levels shown in points (chips of the school's levels);
   the grading shares.
-- **Schüler**: traits; duties (symbol, color and name up to 24 characters; colors avoid the
+- **Schüler**: traits (usual ones offered with one tap: Brille, Hörgerät, Vorne sitzen, LRS,
+  Dyskalkulie, DaZ, Förderbedarf, Allergie); duties (symbol, color and name up to 24 characters; colors avoid the
   yellow and red of the warnings; usual duties like "Tafel", "iPad" or "Lüftung/Fenster" are
   offered as suggestions).
 - **Darstellung**: theme and light/dark mode; *Bedienung* (this device only, kept in local

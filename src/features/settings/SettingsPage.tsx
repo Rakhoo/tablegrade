@@ -1,29 +1,12 @@
 import { Button, Tab, Tabs } from "@mui/material";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLoaderData, useSearchParams } from "react-router";
 import { SpeedDialLayout } from "../../components/SpeedDial";
 import { ReturnButton } from "../../components/ReturnButton";
 import { resetEditHistory } from "../../hooks/useEditHistory";
-import { AppearanceSettings } from "./AppearanceSettings";
-import { BackupSettings } from "./BackupSettings";
-import { ControlSettings } from "./ControlSettings";
-import { DataSettings } from "./DataSettings";
-import { DevSettings } from "./DevSettings";
-import { DutySettings } from "./DutySettings";
-import { GradeCalculationSettings } from "./GradeCalculationSettings";
-import { GradeColorSettings } from "./GradeColorSettings";
-import { GradeSymbolSettings } from "./GradeSymbolSettings";
-import { LessonSettings } from "./LessonSettings";
-import { LessonTimeSettings } from "./LessonTimeSettings";
-import { LocationSettings } from "./LocationSettings";
-import { OverviewTableSettings } from "./OverviewTableSettings";
-import { PointSettings } from "./PointSettings";
-import { SchoolSettings } from "./SchoolSettings";
-import { SeatLayoutSettings } from "./SeatLayoutSettings";
+import { SettingsCards } from "./SettingsCards";
+import { TABS, type TabKey } from "./settingsTabs";
 import type { SettingsLoaderData } from "./settingsLoader";
-import { SyncSettings } from "./SyncSettings";
-import { TimetableSettings } from "./TimetableSettings";
-import { TraitSettings } from "./TraitSettings";
 import { paths } from "../../lib/paths";
 import { AttentionDot } from "../../components/AttentionDot";
 import { LegalLinks } from "../../components/legal/LegalLinks";
@@ -31,19 +14,6 @@ import { useAttention } from "../../hooks/useAttention";
 import { worstTone } from "../../lib/attention";
 import { useCompact } from "../../hooks/useCompact";
 import { ChevronLeftIcon, ChevronRightIcon } from "../../components/icons";
-
-/** The tabs of the settings, each with the cards of related topics. */
-const TABS = [
-  { key: "sync", label: "Konto & Sync" },
-  { key: "school", label: "Schule" },
-  { key: "lessons", label: "Unterricht" },
-  { key: "grading", label: "Benotung" },
-  { key: "students", label: "Schüler" },
-  { key: "display", label: "Darstellung" },
-  { key: "data", label: "Daten und Export" },
-] as const;
-
-type TabKey = (typeof TABS)[number]["key"];
 
 /** Taps on the active tab "Daten und Export" that unlock the developer options. */
 const DEV_TAPS = 7;
@@ -106,52 +76,6 @@ export function SettingsPage() {
     devTaps.current++;
     if (devTaps.current < DEV_TAPS) return;
     setDevUnlocked(true);
-  };
-
-  const cards: Record<TabKey, ReactNode> = {
-    school: (
-      <>
-        <LocationSettings schoolClasses={schoolClasses} />
-        <SchoolSettings schoolClasses={schoolClasses} />
-        <LessonTimeSettings />
-      </>
-    ),
-    lessons: (
-      <>
-        <LessonSettings />
-        <SeatLayoutSettings />
-      </>
-    ),
-    grading: (
-      <>
-        <GradeSymbolSettings />
-        <PointSettings />
-        <GradeCalculationSettings />
-      </>
-    ),
-    students: (
-      <>
-        <TraitSettings traits={traits} />
-        <DutySettings duties={duties} />
-      </>
-    ),
-    display: (
-      <>
-        <AppearanceSettings />
-        <ControlSettings />
-        <GradeColorSettings />
-        <TimetableSettings />
-        <OverviewTableSettings />
-      </>
-    ),
-    data: (
-      <>
-        <BackupSettings />
-        <DataSettings />
-        {devUnlocked && <DevSettings />}
-      </>
-    ),
-    sync: <SyncSettings />,
   };
 
   /** Opens a tab and remembers it; replacing the URL, so one step back leaves the settings. */
@@ -241,7 +165,13 @@ export function SettingsPage() {
             </Tabs>
           )}
           <main className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto pb-4">
-            {cards[tab]}
+            <SettingsCards
+              tab={tab}
+              schoolClasses={schoolClasses}
+              traits={traits}
+              duties={duties}
+              devUnlocked={devUnlocked}
+            />
             <LegalLinks className="pt-2" />
           </main>
         </>

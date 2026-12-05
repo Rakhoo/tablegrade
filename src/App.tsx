@@ -20,7 +20,7 @@ import { UpdateBanner } from "./components/UpdateBanner";
 import { useAppTheme } from "./hooks/useAppTheme";
 import { useSyncEngine } from "./hooks/useSyncEngine";
 import { useSyncStatus } from "./hooks/useSyncStatus";
-import { SchoolSetup } from "./features/settings/SchoolSetup";
+import { SettingsSetup } from "./features/settings/SettingsSetup";
 import { SyncLockScreen } from "./features/settings/SyncLockScreen";
 import { getSyncView } from "./lib/syncView";
 import { SYNC_AVAILABLE } from "./sync";
@@ -44,8 +44,8 @@ export function App() {
   const firstSync = syncStatus.firstSyncPending;
   const syncLocked =
     SYNC_AVAILABLE && (getSyncView(syncStatus) != "active" || firstSync);
-  // Without data from the account or a backup the setup ends with the school settings; they
-  // stay open after the first school year until the user goes on
+  // Without data from the account or a backup the setup ends with the settings, step by step;
+  // they stay open after the first school year until the user goes on
   const missingYear = !syncLocked && schoolYears.length == 0;
   const [schoolSetup, setSchoolSetup] = useState(false);
   if (missingYear && !reloading && !schoolSetup) setSchoolSetup(true);
@@ -64,7 +64,7 @@ export function App() {
               ) : syncLocked ? (
                 <SyncLockScreen firstSync={firstSync} />
               ) : schoolSetup ? (
-                <SchoolSetup
+                <SettingsSetup
                   ready={schoolYears.length > 0}
                   onDone={() => setSchoolSetup(false)}
                 />
