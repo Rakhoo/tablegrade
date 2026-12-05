@@ -10,11 +10,30 @@ window.addEventListener("beforeinstallprompt", (event) => {
 });
 window.addEventListener("appinstalled", () => (installPrompt = null));
 
+/** Display modes of an installed PWA. */
+const APP_MODES = ["standalone", "window-controls-overlay"].map((mode) =>
+  window.matchMedia(`(display-mode: ${mode})`),
+);
+
 /** Whether the app runs as an installed PWA instead of a browser tab. */
 export const isStandalone = () =>
-  ["standalone", "window-controls-overlay"].some(
-    (mode) => window.matchMedia(`(display-mode: ${mode})`).matches,
-  ) || (navigator as Navigator & { standalone?: boolean }).standalone == true;
+  APP_MODES.some((query) => query.matches) ||
+  (navigator as Navigator & { standalone?: boolean }).standalone == true;
+
+/**
+ * Calls `onApp` once when the browser tab becomes the app window, e.g. via Chrome's "open in
+ * app" after installing: the page stays loaded, only its display mode changes.
+ */
+export function onBecomingApp(onApp: () => void) {
+  const handleChange = () => {
+    if (!isStandalone()) return;
+    APP_MODES.forEach((query) =>
+      query.removeEventListener("change", handleChange),
+    );
+    onApp();
+  };
+  APP_MODES.forEach((query) => query.addEventListener("change", handleChange));
+}
 
 /**
  * Whether this is a local run (`npm run dev` or `npm run preview`). These run in a normal tab,

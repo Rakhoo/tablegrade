@@ -228,7 +228,9 @@ Nobody but the user can read the data or reset the recovery key.
   (`src/features/install/`: the browser's own install dialog where it has one, numbered steps
   otherwise) with a link to the landing site. Signing in and the access request happen in the
   installed app, the same on every device. The tab never opens the database; only
-  `npm run dev` runs the app in a tab.
+  `npm run dev` runs the app in a tab. A tab moved into the app window after installing
+  (Chrome's "open in app") notices the new display mode and starts the app in place
+  (`onBecomingApp` in `src/services/pwa.ts`).
 - **Landing site** (`landing/`, notenfeder.de): static HTML for search engines, without React
   in the browser. `npm run build:landing` renders the TSX pages once with React
   (`landing/src/pages.tsx`, `scripts/build-landing.mjs`), then Vite bundles them with
