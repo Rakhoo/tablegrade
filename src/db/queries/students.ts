@@ -16,6 +16,8 @@ export type SeatedStudent = Student & {
   y: number | null;
   hidden: boolean;
   dutyId: string | null;
+  /** Comment on the student in this class, see `classStudents.comment`. */
+  classComment: string | null;
   traitIds: string[];
 };
 
@@ -42,6 +44,7 @@ export async function getClassStudents(
       y: classStudents.y,
       hidden: classStudents.hidden,
       dutyId: classStudents.dutyId,
+      classComment: classStudents.comment,
     })
     .from(classStudents)
     .innerJoin(students, eq(students.id, classStudents.studentId))
@@ -69,6 +72,23 @@ export const deleteOrphanStudents = () =>
   client.sql(
     "DELETE FROM Students WHERE id NOT IN (SELECT studentId FROM Classes2Students)",
   );
+
+/** Sets the comment on a student in a class; `null` removes it. */
+export async function setClassComment(
+  classId: string,
+  studentId: string,
+  comment: string | null,
+) {
+  await db
+    .update(classStudents)
+    .set({ comment })
+    .where(
+      and(
+        eq(classStudents.classId, classId),
+        eq(classStudents.studentId, studentId),
+      ),
+    );
+}
 
 /** A student's seat, `null` coordinates for no seat. */
 export type SeatPosition = {

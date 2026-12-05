@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
 import { formatMark } from "../lib/grades";
-import type { AbsentSymbol, GradeSymbol } from "../lib/gradeSymbols";
+import type {
+  AbsentSymbol,
+  GradeSymbol,
+  NotGradedSymbol,
+} from "../lib/gradeSymbols";
 
 /** Strokes share these props; `color` is the glyph color. */
 const stroke = (color: string, width = 2.5) => ({
@@ -197,6 +201,67 @@ export function AbsentBadge({
           {letter}
         </text>
       )}
+    </svg>
+  );
+}
+
+type NotGradedBadgeProps = {
+  symbol: NotGradedSymbol;
+  color: string;
+  size: number;
+  /** Fill of the badge, by default the surface color of the theme. */
+  background?: string;
+};
+
+/**
+ * Badge for "nb" set by hand: like "excused" no grade, but with a solid ring, as it settles the
+ * lesson, exam or project.
+ */
+export function NotGradedBadge({
+  symbol,
+  color,
+  size,
+  background = "var(--color-surface)",
+}: NotGradedBadgeProps) {
+  const line = stroke(color, 2);
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      role="img"
+      aria-label="nicht bewertet"
+    >
+      <circle
+        cx="12"
+        cy="12"
+        r="10.5"
+        fill={symbol == "blank" ? color : background}
+        stroke={color}
+        strokeWidth="1.5"
+      />
+      {symbol == "letters" && (
+        <text
+          x="12"
+          y="15.5"
+          textAnchor="middle"
+          fontSize="10"
+          fontWeight="700"
+          fontFamily="inherit"
+          fill={color}
+        >
+          nb
+        </text>
+      )}
+      {symbol == "emptySet" && (
+        <path
+          {...line}
+          d="M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M8 17l8-10"
+        />
+      )}
+      {symbol == "check" && <path {...line} d="M7.5 12.5l3 3 6-7" />}
+      {symbol == "equals" && <path {...line} d="M7.5 10h9M7.5 14h9" />}
     </svg>
   );
 }

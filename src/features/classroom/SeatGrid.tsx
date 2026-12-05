@@ -267,6 +267,17 @@ function Seat({
       onHold?.(student, seatRef.current.getBoundingClientRect());
   }, HOLD_MS);
   const grade = entry?.grade ?? null;
+  // The lesson's comment first, then the one on the student in the class (yellow)
+  const comments = [
+    { text: entry?.comment, color: "var(--color-surface)" },
+    { text: student.classComment, color: "var(--color-note-100)" },
+  ].filter((comment) => !!comment.text);
+  const commentText = comments.map((comment) => comment.text).join("\n");
+  // With both comments the badge is split diagonally into both colors
+  const commentBackground =
+    comments.length > 1
+      ? `linear-gradient(135deg, ${comments[0].color} 50%, ${comments[1].color} 50%)`
+      : comments[0]?.color;
   const hasSymbol = grade != null || !!entry?.absent;
   const warning = WARNING_LEVELS[entry?.warnings ?? 0];
   // Badges are framed in the tile color, so they blend into the tile's edge
@@ -403,19 +414,29 @@ function Seat({
           )}
         </span>
       )}
-      {entry?.comment && showComment && (
-        <span className="absolute inset-x-1 top-1 z-20 rounded-xl bg-surface px-1.5 py-1 text-left text-[11px] leading-tight font-medium text-ink shadow-tile ring-1 ring-brand-200">
-          <span className="line-clamp-3">
-            {getCommentPreview(entry.comment)}
-          </span>
-          <span className="absolute -bottom-1 left-4 h-2 w-2 rotate-45 bg-surface" />
+      {comments.length > 0 && showComment && (
+        <span
+          className="absolute inset-x-1 top-1 z-20 rounded-xl px-1.5 py-1 text-left text-[11px] leading-tight font-medium text-ink shadow-tile ring-1 ring-brand-200"
+          style={{ background: commentBackground }}
+        >
+          <span className="line-clamp-3">{getCommentPreview(commentText)}</span>
+          <span
+            className="absolute -bottom-1 left-4 h-2 w-2 rotate-45"
+            style={{ background: comments[0].color }}
+          />
         </span>
       )}
-      {entry?.comment && !showComment && (
+      {comments.length > 0 && !showComment && (
         <span
-          className="absolute -right-1 -bottom-1 z-10 flex rounded-full border-2 bg-surface p-0.5 text-brand-500 shadow-tile"
-          style={{ borderColor: tileColor }}
-          title={entry.comment}
+          className="absolute -right-1 -bottom-1 z-10 flex rounded-full border-2 p-0.5 shadow-tile"
+          style={{
+            borderColor: tileColor,
+            background: commentBackground,
+            color: entry?.comment
+              ? "var(--color-brand-500)"
+              : "var(--color-note-600)",
+          }}
+          title={commentText}
         >
           <CommentIcon size={14} />
         </span>

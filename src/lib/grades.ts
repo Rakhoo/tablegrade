@@ -33,6 +33,16 @@ export const GRADE_VALUES = [
   0.7, 1, 1.3, 1.7, 2, 2.3, 2.7, 3, 3.3, 3.7, 4, 4.3, 4.7, 5, 5.3, 6,
 ];
 
+/**
+ * "nb" set by hand ("nicht bewertet"): stored in place of a grade or mark, it settles the lesson,
+ * exam or project for the student, but counts like "excused" in every calculation.
+ */
+export const NOT_GRADED = -1;
+
+/** Whether a stored grade or mark is a real one, neither missing nor "nb". */
+export const isGraded = (value: number | null | undefined): value is number =>
+  value != null && value != NOT_GRADED;
+
 /** The whole grades, which are the ones offered by default. */
 export const WHOLE_GRADES = [1, 2, 3, 4, 5, 6];
 
@@ -83,8 +93,10 @@ export const toPoints = (value: number) =>
  * Formats a grade for display: as points ("13") or as a mark ("1-"). Grades are always stored
  * and calculated as marks, points are only how they are shown.
  */
-export const formatGrade = (value: number, points: boolean) =>
-  points ? String(toPoints(value)) : formatMark(value);
+export const formatGrade = (value: number, points: boolean) => {
+  if (value == NOT_GRADED) return "nb";
+  return points ? String(toPoints(value)) : formatMark(value);
+};
 
 /** The color scales of the grades: green to red, or blue to orange for color blindness. */
 export type GradePalette = "standard" | "colorblind";
@@ -111,6 +123,7 @@ export function getGradeColor(
   value: number,
   palette: GradePalette = "standard",
 ) {
+  if (value == NOT_GRADED) return NOT_GRADED_COLOR;
   const colors = GRADE_PALETTES[palette];
   // "1+" shares the color of the 1
   const grade = Math.max(value, 1);
@@ -121,16 +134,30 @@ export function getGradeColor(
 /** Color of the "excused" symbol. */
 export const ABSENT_COLOR = "#9ca3af";
 
-/** The tools available for a lesson's types; without types all of them (overview table). */
-export function getGradeTools(visibleGrades: number[], types?: LessonType[]) {
+/** Color of the "nb" symbol, darker than "excused", as it settles the lesson. */
+export const NOT_GRADED_COLOR = "#6b7280";
+
+/** Which optional tools the settings switch on, see `suggestions` and `notGraded`. */
+export type ToolOptions = { suggestions: boolean; notGraded: boolean };
+
+/**
+ * The tools available for a lesson's types; without types all of them (overview table).
+ * @param notGraded Adds "nb" after the symbols and after the marks.
+ */
+export function getGradeTools(
+  visibleGrades: number[],
+  types?: LessonType[],
+  notGraded = false,
+) {
+  const extra = notGraded ? [NOT_GRADED] : [];
   const grades: GradeTool[] =
     types && isExamDay(types)
       ? []
-      : visibleGrades.map((grade) => `grade:${grade}` as const);
+      : [...visibleGrades, ...extra].map((grade) => `grade:${grade}` as const);
   const marks: GradeTool[] =
     types && types.length == 0
       ? []
-      : GRADE_VALUES.map((mark) => `mark:${mark}` as const);
+      : [...GRADE_VALUES, ...extra].map((mark) => `mark:${mark}` as const);
   return { grades, marks };
 }
 
@@ -139,12 +166,16 @@ export function getValidGradeTool(
   tool: GradeTool,
   types: LessonType[] | undefined,
   visibleGrades: number[],
-  suggestions: boolean,
+  options: ToolOptions,
 ): GradeTool {
-  const { grades, marks } = getGradeTools(visibleGrades, types);
+  const { grades, marks } = getGradeTools(
+    visibleGrades,
+    types,
+    options.notGraded,
+  );
   const examDay = !!types && isExamDay(types);
   const others: GradeTool[] = ["absent", "erase"];
-  if (suggestions && !examDay) others.push("suggestion");
+  if (options.suggestions && !examDay) others.push("suggestion");
   if ([...grades, ...marks, ...others].includes(tool)) return tool;
   if (examDay) return `mark:${DEFAULT_GRADE}`;
   // Without the suggestion the offered symbol closest to the neutral grade

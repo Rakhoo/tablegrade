@@ -16,7 +16,7 @@ export const MODES: { value: OverviewMode; label: string; help: string }[] = [
   {
     value: "comment",
     label: "Kommentieren",
-    help: "Modus Kommentieren: Kommentare der Stunden lesen und schreiben.",
+    help: "Modus Kommentieren: Kommentare der Stunden lesen und schreiben; ein Tipp auf den Namen öffnet den gelben Kommentar für alle Stunden.",
   },
 ];
 

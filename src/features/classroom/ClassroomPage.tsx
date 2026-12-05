@@ -428,19 +428,27 @@ export function ClassroomPage() {
         {commenting && (
           <CommentDialog
             studentName={formatStudentName(commenting)}
-            initial={gradeMap.get(commenting.id)?.comment ?? ""}
+            lessonComment={gradeMap.get(commenting.id)?.comment ?? ""}
+            classComment={commenting.classComment ?? ""}
             onClose={() => setCommenting(null)}
-            onSave={async (comment) => {
-              setCommenting(null);
-              await history.change(
+            onSaveLesson={(comment) =>
+              history.change(
                 "Kommentar",
                 commenting.id,
                 date,
                 gradeMap.get(commenting.id),
-                { comment: comment.trim() || null },
+                { comment },
                 formatStudentName(commenting),
-              );
-            }}
+              )
+            }
+            onSaveClass={(comment) =>
+              history.changeClassComment(
+                commenting.id,
+                commenting.classComment,
+                comment,
+                `${formatStudentName(commenting)} (Klasse)`,
+              )
+            }
           />
         )}
       </SpeedDialLayout>

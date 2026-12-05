@@ -40,8 +40,9 @@ type NameCellProps = {
 };
 
 /**
- * First cell of a row: number (1 to n from the top, matching the anonymous export), photo, name
- * and traits; a tap shows this student's entries on a card.
+ * First cell of a row: number (1 to n from the top, matching the anonymous export), photo, name,
+ * traits and the yellow symbol of the class comment; a tap shows this student's entries on a
+ * card, or in the comment mode opens the class comment.
  */
 export function NameCell({
   student,
@@ -67,12 +68,13 @@ export function NameCell({
       <button
         type="button"
         aria-pressed={shown}
-        data-help="Name antippen zeigt nur die Einträge dieses Schülers, dazu eine Karte mit allen; ist schon einer gezeigt, wechselt der Tipp zu diesem Schüler."
+        data-help="Name antippen zeigt nur die Einträge dieses Schülers, dazu eine Karte mit allen; ist schon einer gezeigt, wechselt der Tipp zu diesem Schüler. Im Modus Kommentieren öffnet er den Kommentar für alle Stunden."
         data-help-repeat
         data-help-place="below"
         onClick={onTap}
+        title={student.classComment ?? undefined}
         className={
-          "flex min-h-(--cell) w-full items-center gap-2 px-3 py-0.5 text-left " +
+          "relative flex min-h-(--cell) w-full items-center gap-2 px-3 py-0.5 text-left " +
           (hidden ? "opacity-40" : "")
         }
       >
@@ -113,6 +115,15 @@ export function NameCell({
             </div>
           )}
         </div>
+        {student.classComment && (
+          <span
+            className="absolute right-0.5 bottom-0.5 flex text-(--color-note-600)"
+            data-help="Kommentar für alle Stunden der Klasse; im Modus Kommentieren öffnet ein Tipp auf den Namen ihn."
+            data-help-repeat
+          >
+            <CommentIcon size={13} strokeWidth={2.5} />
+          </span>
+        )}
       </button>
     </th>
   );

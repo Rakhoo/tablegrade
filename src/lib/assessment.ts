@@ -1,5 +1,5 @@
 import type { GradeEntry } from "../db";
-import { DEFAULT_GRADE, getNearestGrade } from "./grades";
+import { DEFAULT_GRADE, getNearestGrade, isGraded } from "./grades";
 import type { AppSettings } from "./settings";
 
 /** The settings the calculation depends on. */
@@ -27,14 +27,14 @@ const getSuggestionWeight = (index: number) => index + 1;
 
 /**
  * Weighted average of the symbols, where `getWeight` gets a symbol's position (oldest first)
- * and their number. "Excused" and missing entries are not part of it.
+ * and their number. "Excused", "nb" and missing entries are not part of it.
  */
 function getOralAverage(
   entries: GradeEntry[],
   getWeight: (index: number, total: number) => number,
 ) {
   const values = entries
-    .filter((entry) => entry.grade != null)
+    .filter((entry) => isGraded(entry.grade))
     .sort((a, b) => a.date.localeCompare(b.date))
     .map((entry) => entry.grade!);
   if (values.length == 0) return null;
@@ -56,7 +56,7 @@ function combine(first: number | null, second: number | null, share: number) {
 /**
  * Calculates a student's result from all entries up to `asOf` (`YYYY-MM-DD`): exams against
  * the rest, which splits into projects and oral participation, all shares from the rules.
- * Exam marks include retakes, project marks extensions.
+ * Exam marks include retakes, project marks extensions; "nb" counts like "excused".
  * @param entries The entries of one student in one class.
  */
 export function getStudentResult(
@@ -65,9 +65,13 @@ export function getStudentResult(
   rules: GradingRules,
 ): StudentResult {
   const relevant = entries.filter((entry) => entry.date <= asOf);
-  const examMarks = relevant.flatMap((entry) => entry.mark ?? []);
-  const projectMarks = relevant.flatMap((entry) => entry.projectMark ?? []);
-  const grades = relevant.filter((entry) => entry.grade != null);
+  const examMarks = relevant.flatMap((entry) =>
+    isGraded(entry.mark) ? entry.mark : [],
+  );
+  const projectMarks = relevant.flatMap((entry) =>
+    isGraded(entry.projectMark) ? entry.projectMark : [],
+  );
+  const grades = relevant.filter((entry) => isGraded(entry.grade));
 
   // The newest grade counts `recency` times as much as the oldest, evenly rising in between
   const oral = getOralAverage(grades, (index, total) =>

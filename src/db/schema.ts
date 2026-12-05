@@ -83,6 +83,8 @@ export const classStudents = sqliteTable(
     dutyId: text("dutyId").references(() => duties.id, {
       onDelete: "set null",
     }),
+    /** Comment on the student in this class, shown in every lesson besides the lesson's own. */
+    comment: text("comment"),
   },
   (table) => [primaryKey({ columns: [table.classId, table.studentId] })],
 );

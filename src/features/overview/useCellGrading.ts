@@ -5,6 +5,7 @@ import { formatStudentName } from "../../lib/formatters";
 import { describeValues, FAIL_TOOL, getToolValues } from "../../lib/gradeTools";
 import {
   formatGrade,
+  NOT_GRADED,
   getToolValue,
   type GradeTool,
   type LessonType,
@@ -102,7 +103,9 @@ export function useCellGrading({
     student: SeatedStudent,
     { date, report: kind }: ReportColumn,
   ) => {
-    if (!tool.startsWith("mark:") && tool != "erase")
+    // "nb" settles lessons, exams and projects; a report always has a grade
+    const notGraded = tool == `mark:${NOT_GRADED}`;
+    if ((!tool.startsWith("mark:") || notGraded) && tool != "erase")
       return onMessage("Hier können nur Noten gesetzt oder gelöscht werden.");
     const before =
       reportGrades.find(

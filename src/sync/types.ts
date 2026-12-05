@@ -93,6 +93,8 @@ export type SyncStatus = {
   error: string | null;
   /** Set during the first upload or download, otherwise `null`. */
   progress: SyncProgress | null;
+  /** Set from the activation until its first complete sync, see `firstSyncPending`. */
+  firstSyncPending: boolean;
   /** Set after an imported backup turned sync off, until dismissed or sync is turned on. */
   importNotice: boolean;
 };

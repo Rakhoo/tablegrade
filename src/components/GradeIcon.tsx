@@ -1,7 +1,7 @@
 import { useGradeColor, useGradeFormat } from "../hooks/useGradeFormat";
 import { useSettings } from "../hooks/useSettings";
-import { ABSENT_COLOR } from "../lib/grades";
-import { AbsentBadge, GradeBadge } from "./GradeBadge";
+import { ABSENT_COLOR, NOT_GRADED, NOT_GRADED_COLOR } from "../lib/grades";
+import { AbsentBadge, GradeBadge, NotGradedBadge } from "./GradeBadge";
 
 type GradeIconProps = {
   /** The grade; without one the "excused" symbol is shown. */
@@ -9,14 +9,23 @@ type GradeIconProps = {
   size?: number;
 };
 
-/** Symbol of a grade or of "excused", as selected in the settings. */
+/** Symbol of a grade, of "excused" or of "nb", as selected in the settings. */
 export function GradeIcon({ grade, size = 32 }: GradeIconProps) {
-  const { gradeSymbols, absentSymbol } = useSettings();
+  const { gradeSymbols, absentSymbol, notGradedSymbol } = useSettings();
   const formatGrade = useGradeFormat();
   const getGradeColor = useGradeColor();
   if (grade == null) {
     return (
       <AbsentBadge symbol={absentSymbol} color={ABSENT_COLOR} size={size} />
+    );
+  }
+  if (grade == NOT_GRADED) {
+    return (
+      <NotGradedBadge
+        symbol={notGradedSymbol}
+        color={NOT_GRADED_COLOR}
+        size={size}
+      />
     );
   }
   return (

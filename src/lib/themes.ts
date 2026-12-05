@@ -129,6 +129,9 @@ export function getThemeTokens(id: ThemeId, dark: boolean) {
     "blush-400": accent[2],
     "warning-1": dark ? mixColors("#e3a400", surface, 0.72) : "#fff3c4",
     "warning-2": dark ? mixColors("#d6455d", surface, 0.68) : "#ffdde3",
+    // Yellow of the class comments, unlike the lesson comments in the theme's colors
+    "note-100": dark ? mixColors("#f2c200", surface, 0.78) : "#fff7c2",
+    "note-600": dark ? "#f2c94c" : "#a37800",
   } as Record<string, string> & {
     canvas: string;
     surface: string;

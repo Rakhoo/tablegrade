@@ -2,15 +2,23 @@ import { ExtraToolIcon, ToolIcon } from "../components/GradeToolBar";
 import { GradeIcon } from "../components/GradeIcon";
 import type { PickOption, PickSection } from "../components/OptionPicker";
 import { toPickKey, type GradeTarget } from "../lib/gradeTools";
-import { getToolValue, type GradeTool, type LessonType } from "../lib/grades";
+import {
+  getToolValue,
+  NOT_GRADED,
+  type GradeTool,
+  type LessonType,
+} from "../lib/grades";
 import { useGradeFormat } from "./useGradeFormat";
 import { useGradeToolSet, type MarkGroup } from "./useGradeToolSet";
 
-/** The marks in a grid: one column per grade, "+" above and "−" below; there is no "6+" or "6−". */
-const MARK_ROWS = [
+/**
+ * The marks in a grid: one column per grade, "+" above and "−" below; there is no "6+" or "6−",
+ * so "nb" takes the place below the 6 when it is offered.
+ */
+const markRows = (notGraded: boolean) => [
   [0.7, 1.7, 2.7, 3.7, 4.7, null],
   [1, 2, 3, 4, 5, 6],
-  [1.3, 2.3, 3.3, 4.3, 5.3, null],
+  [1.3, 2.3, 3.3, 4.3, 5.3, notGraded ? NOT_GRADED : null],
 ];
 
 /**
@@ -22,7 +30,11 @@ export function useGradePickSections(
   hideMarks = false,
 ): PickSection[] {
   const formatGrade = useGradeFormat();
-  const { symbols, markGroups } = useGradeToolSet(lessonTypes, hideMarks);
+  const { symbols, marks, markGroups } = useGradeToolSet(
+    lessonTypes,
+    hideMarks,
+  );
+  const marksGrid = markRows(marks.includes(`mark:${NOT_GRADED}`)).flat();
   const option = (
     tool: GradeTool,
     label: string,
@@ -54,7 +66,7 @@ export function useGradePickSections(
       key: `marks-${target ?? "all"}`,
       title,
       columns: 6,
-      options: MARK_ROWS.flat().map((mark) =>
+      options: marksGrid.map((mark) =>
         mark == null ? null : option(`mark:${mark}`, formatGrade(mark), target),
       ),
     })),

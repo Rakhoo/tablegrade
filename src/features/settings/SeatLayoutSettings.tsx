@@ -28,6 +28,7 @@ export function SeatLayoutSettings() {
     hidden: false,
     traitIds: [],
     dutyId: null,
+    classComment: null,
   }));
 
   const move = (seat: SeatedStudent, x: number, y: number) => {

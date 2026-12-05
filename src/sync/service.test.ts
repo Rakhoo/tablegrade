@@ -115,9 +115,13 @@ describe("sync service", () => {
     expect(account.server.records.size).toBe(0);
     await pending.confirm();
     const recovery = pending.text;
+    // The app stays locked until the first upload is done
+    expect(await a.store.get("firstSyncPending")).toBeDefined();
     await a.service.syncNow();
     expect(account.server.records.size).toBe(4);
     expect(readStatus().phase).toBe("idle");
+    expect(readStatus().firstSyncPending).toBe(false);
+    expect(await a.store.get("firstSyncPending")).toBeUndefined();
 
     const b = await setupDevice(account, "device-b", false);
     await b.service.enableSync();

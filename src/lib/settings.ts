@@ -1,5 +1,9 @@
 import { WHOLE_GRADES, GRADE_VALUES, type GradePalette } from "./grades";
-import type { AbsentSymbol, GradeSymbol } from "./gradeSymbols";
+import type {
+  AbsentSymbol,
+  GradeSymbol,
+  NotGradedSymbol,
+} from "./gradeSymbols";
 import type { ColorMode, ThemeId } from "./themes";
 
 /** Federal states with their slug in the mehr-schulferien.de API. */
@@ -65,6 +69,7 @@ export const DEFAULT_SETTINGS = {
     ]),
   ) as Record<number, GradeSymbolSetting>,
   absentSymbol: "slashed" as AbsentSymbol,
+  notGradedSymbol: "letters" as NotGradedSymbol,
   /** Share of the exams in the final grade. */
   examShare: 0.5,
   /** Share of the projects in the part without exams, the rest is oral. */
@@ -100,6 +105,8 @@ export const DEFAULT_SETTINGS = {
   /** Timetable shows only the days and the range of lessons with classes that week. */
   compactTimetable: false,
   suggestions: true,
+  /** Offers "nb" next to the symbols and marks, see `NOT_GRADED`. */
+  notGraded: false,
   startMode: "warn" as ClassroomMode,
   /** No longer written or read; kept as migration 23 lists it among the device settings. */
   lastBackup: null as string | null,

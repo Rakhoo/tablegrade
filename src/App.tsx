@@ -8,13 +8,19 @@ import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { de } from "date-fns/locale/de";
 import { StrictMode } from "react";
-import { Outlet, useLoaderData, useNavigation } from "react-router";
+import {
+  Outlet,
+  useLoaderData,
+  useNavigation,
+  useRevalidator,
+} from "react-router";
 import { LoadingFeather } from "./components/brand/LoadingFeather";
 import { StorageErrorPage } from "./features/errors/StorageErrorPage";
 import { UpdateBanner } from "./components/UpdateBanner";
 import { useAppTheme } from "./hooks/useAppTheme";
 import { useSyncEngine } from "./hooks/useSyncEngine";
 import { useSyncStatus } from "./hooks/useSyncStatus";
+import { SchoolYearSetup } from "./features/settings/SchoolYearSetup";
 import { SyncLockScreen } from "./features/settings/SyncLockScreen";
 import { getSyncView } from "./lib/syncView";
 import { SYNC_AVAILABLE } from "./sync";
@@ -22,16 +28,22 @@ import type { RootLoaderData } from "./rootLoader";
 import "./App.css";
 
 /**
- * Root layout providing theme, German date localization and the required account to all pages.
+ * Root layout providing theme, German date localization, the required account and a first
+ * school year to all pages.
  */
 export function App() {
-  const { settings, persistent } = useLoaderData<RootLoaderData>();
+  const { settings, schoolYears, persistent } = useLoaderData<RootLoaderData>();
   const navigation = useNavigation();
+  // Data from the first sync arrives with a reload of the route data, so the school years
+  // are only known to be missing once that is done
+  const reloading = useRevalidator().state == "loading";
   const theme = useAppTheme(settings.theme, settings.colorMode);
   useSyncEngine();
-  const syncView = getSyncView(useSyncStatus());
-  // An account is required: until the device syncs, the setup replaces every page
-  const syncLocked = SYNC_AVAILABLE && syncView != "active";
+  const syncStatus = useSyncStatus();
+  // An account is required: until the device synced once, the setup replaces every page
+  const firstSync = syncStatus.firstSyncPending;
+  const syncLocked =
+    SYNC_AVAILABLE && (getSyncView(syncStatus) != "active" || firstSync);
 
   return (
     <StrictMode>
@@ -45,7 +57,16 @@ export function App() {
               {!persistent ? (
                 <StorageErrorPage />
               ) : syncLocked ? (
-                <SyncLockScreen />
+                <SyncLockScreen firstSync={firstSync} />
+              ) : schoolYears.length == 0 ? (
+                // Without data from the account or a backup the setup ends with a school year
+                reloading ? (
+                  <div className="flex h-full items-center justify-center text-brand-600">
+                    <LoadingFeather size={40} />
+                  </div>
+                ) : (
+                  <SchoolYearSetup />
+                )
               ) : (
                 <Outlet />
               )}

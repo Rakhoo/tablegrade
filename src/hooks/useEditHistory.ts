@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import {
   moveStudentSeat,
   setAssessment,
+  setClassComment,
   setReportGrade,
   setStudentSeats,
   setWarnings,
@@ -124,6 +125,23 @@ export function useEditHistory(
     });
   };
 
+  /** Sets the comment on a student in the class as a new step; `null` removes it. */
+  const changeClassComment = async (
+    studentId: string,
+    before: string | null,
+    after: string | null,
+    description: string,
+  ) => {
+    if (before == after) return;
+    await apply({
+      action: "Kommentar",
+      description,
+      removed: !after,
+      undo: () => setClassComment(classId!, studentId, before),
+      redo: () => setClassComment(classId!, studentId, after),
+    });
+  };
+
   /** Sets a student's grade in a report as a new step; `null` is the calculated grade. */
   const changeReport = async (
     report: Report,
@@ -206,6 +224,7 @@ export function useEditHistory(
 
   return {
     change,
+    changeClassComment,
     changeReport,
     changeWarnings,
     moveSeat,

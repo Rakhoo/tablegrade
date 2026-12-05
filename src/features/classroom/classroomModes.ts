@@ -27,9 +27,9 @@ export const MODES: {
   {
     mode: "comment",
     label: "Kommentieren",
-    help: "Modus Kommentieren: Kommentare zu dieser Stunde lesen und schreiben.",
+    help: "Modus Kommentieren: Kommentare zu dieser Stunde lesen und schreiben, in Gelb Kommentare für alle Stunden der Klasse.",
     gridHelp:
-      "Antippen bearbeitet oder beginnt einen Kommentar; Sprechblasen zeigen seinen Anfang.",
+      "Antippen bearbeitet die Kommentare; Sprechblasen zeigen ihren Anfang, gelb ist der Kommentar für alle Stunden.",
     hint: "Schüler antippen, um den Kommentar zu bearbeiten oder einen neuen zu schreiben",
   },
   {
