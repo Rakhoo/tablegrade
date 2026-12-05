@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { useLongPress } from "../../hooks/useLongPress";
-import { FULL_VIEW, getView, useSeatZoom } from "./useSeatZoom";
+import { getZoomStyle, useGlide, useSeatZoom } from "./useSeatZoom";
 import { TraitRow } from "./TraitRow";
 import { ZoomControls } from "./ZoomControls";
 import { FitText } from "../../components/FitText";
@@ -83,6 +83,9 @@ function useSize() {
   return [ref, size] as const;
 }
 
+/** Placement of the grid as shares of the plan area: the whole grid fills it. */
+const FULL_VIEW = { left: 0, top: 0, width: 1, height: 1 };
+
 /** Grid placement of a seat whose top left cell is at `(x, y)`. */
 const seatArea = ({ x, y }: Position) => ({
   gridColumn: `${x + 1} / span ${SEAT_SIZE}`,
@@ -112,7 +115,7 @@ export function SeatGrid({
   const gridRef = useRef<HTMLDivElement>(null);
   const [areaRef, area] = useSize();
   const [drag, setDrag] = useState<Drag | null>(null);
-  const zoom = useSeatZoom(!arranging);
+  const zoom = useSeatZoom(!arranging, HOLD_MS);
 
   /** Top left cell of a seat centered below the pointer, kept inside the grid. */
   const targetAt = (clientX: number, clientY: number): Position => {
@@ -160,10 +163,14 @@ export function SeatGrid({
   const seated = students.filter(
     (student) => student.x != null && student.y != null,
   );
-  const view = getView(
-    (zoomed && !arranging && getZoomedArea(seated as Position[])) || FULL_VIEW,
-    zoom.spot,
-  );
+  const view =
+    (zoomed && !arranging && getZoomedArea(seated as Position[])) || FULL_VIEW;
+  const zoomStyle = getZoomStyle(zoom.spot, zoom.pan, area, {
+    x: -view.left * area.width,
+    y: -view.top * area.height,
+  });
+  // The plan follows a pan directly and glides to its spot afterwards
+  useGlide(gridRef, String(zoomStyle.transform), !!zoom.pan);
   const percent = (share: number) => `${share * 100}%`;
   // Small seats, e.g. on phones, show the name alone, as a photo would leave it no room
   const seatSide =
@@ -186,9 +193,7 @@ export function SeatGrid({
           ref={gridRef}
           className={
             "seat-grid absolute grid " +
-            (zoom.pan
-              ? ""
-              : "transition-[left,top,width,height] duration-300 ") +
+            "transition-[left,top,width,height] duration-300 " +
             (arranging ? "arranging touch-none" : "")
           }
           style={{
@@ -198,7 +203,7 @@ export function SeatGrid({
             top: percent(view.top),
             width: percent(view.width),
             height: percent(view.height),
-            translate: zoom.pan ? `${zoom.pan.x}px ${zoom.pan.y}px` : undefined,
+            ...zoomStyle,
           }}
           {...dragHandlers}
         >

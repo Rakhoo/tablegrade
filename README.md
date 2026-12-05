@@ -180,9 +180,12 @@ Nobody but the user can read the data or reset the recovery key.
     arranging always shows the whole room.
   - The mouse wheel or a pinch zooms in on a quarter of the plan, locked to one of nine spots
     (corners, edge middles, center): the plan splits into 3 × 3 cells, and the cell under the
-    pointer or between the fingers picks the spot; wheel down, a pinch
-    or the magnifier button zoom out again. Arrows at the edges move the view by one spot;
-    dragging pans it and snaps to the nearest spot on release, without tapping a seat. No
+    pointer or between the fingers picks the spot. It is a real zoom (CSS transform, twice the
+    size, text and badges included); popovers keep their size. Wheel down, a pinch or the
+    magnifier button zoom out again, arrows at the edges move the view by one spot. A drag
+    past a small tolerance per device (mouse 3 px, pen 4 px, touch 6 px, the same that ends
+    a long press) pans the view and moves on to the next spot in its direction on release,
+    without tapping a seat, unless a long press on a seat came first. No
     zoom while arranging (`useSeatZoom.ts`, `ZoomControls.tsx`).
   - Names too long for their seat (zoomed or not) first get a smaller font (down to 8 px);
     only if one line is still not enough, they take two lines, breaking at spaces and
