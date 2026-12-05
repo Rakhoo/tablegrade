@@ -68,8 +68,18 @@ export function SettingsSetup({ ready, onDone }: SettingsSetupProps) {
               Zurück
             </Button>
           )}
+          <Button
+            // The main button once there is no further step
+            variant={last ? "contained" : "outlined"}
+            disabled={!ready}
+            onClick={onDone}
+            data-help="Öffnet die App; die übrigen Schritte lassen sich später in den Einstellungen nachholen."
+          >
+            {ready ? "Los geht’s" : "Erst ein Schuljahr hinzufügen"}
+          </Button>
           {!last && (
             <Button
+              variant="contained"
               endIcon={<ChevronRightIcon />}
               disabled={!ready}
               onClick={() => goTo(step + 1)}
@@ -77,14 +87,6 @@ export function SettingsSetup({ ready, onDone }: SettingsSetupProps) {
               {labelOf(STEPS[step + 1])}
             </Button>
           )}
-          <Button
-            variant="contained"
-            disabled={!ready}
-            onClick={onDone}
-            data-help="Öffnet die App; die übrigen Schritte lassen sich später in den Einstellungen nachholen."
-          >
-            {ready ? "Los geht’s" : "Erst ein Schuljahr hinzufügen"}
-          </Button>
         </>
       }
     >

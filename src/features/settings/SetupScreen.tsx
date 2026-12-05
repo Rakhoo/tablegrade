@@ -36,7 +36,7 @@ export function SetupScreen({
         <LegalLinks />
       </div>
       {footer && (
-        <div className="sticky bottom-0 flex w-full max-w-2xl flex-wrap justify-end gap-2 bg-canvas/90 py-3 backdrop-blur">
+        <div className="sticky bottom-0 z-20 flex w-full max-w-2xl flex-wrap justify-end gap-2 bg-canvas/90 py-3 backdrop-blur">
           {footer}
         </div>
       )}
