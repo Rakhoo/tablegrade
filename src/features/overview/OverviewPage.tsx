@@ -120,9 +120,10 @@ export function OverviewPage() {
   const showTraits = traitsOption[0] && !compact;
   const [message, setMessage] = useState<string | null>(null);
   const [cancelTarget, setCancelTarget] = useState<string | null>(null);
+  /** The student whose comments are edited; without a date only the class comment. */
   const [commenting, setCommenting] = useState<{
     student: SeatedStudent;
-    date: string;
+    date?: string;
   } | null>(null);
   const history = useEditHistory(
     cls.id,
@@ -173,7 +174,7 @@ export function OverviewPage() {
     tool,
     hasMarkColumns ? undefined : [],
     visibleGrades,
-    settings.suggestions,
+    settings,
   );
   const columns = getOverviewColumns(
     dates,
@@ -278,7 +279,7 @@ export function OverviewPage() {
   );
   const hint =
     mode == "comment"
-      ? "Zelle antippen, um den Kommentar zu bearbeiten oder einen neuen zu schreiben"
+      ? "Zelle antippen: Kommentar der Stunde, Name antippen: Kommentar für alle Stunden"
       : shown
         ? "Ein Tipp auf einen anderen Namen zeigt dessen Einträge"
         : "Ein Tipp auf einen Namen zeigt nur die Einträge des Schülers";
@@ -287,6 +288,11 @@ export function OverviewPage() {
    * while one student is shown, another name switches to them and the shown name opens the card.
    */
   const showStudent = (studentId: string) => {
+    // While commenting a name opens the student's class comment
+    if (mode == "comment") {
+      const student = students.find((one) => one.id == studentId);
+      return student && setCommenting({ student });
+    }
     if (shown ? studentId == shown.id : cardFirst) openCard();
     setShownStudent(studentId);
   };
@@ -463,21 +469,33 @@ export function OverviewPage() {
         {commenting && (
           <CommentDialog
             studentName={formatStudentName(commenting.student)}
-            initial={
-              entryOf(commenting.student.id, commenting.date)?.comment ?? ""
+            lessonComment={
+              commenting.date
+                ? (entryOf(commenting.student.id, commenting.date)?.comment ??
+                  "")
+                : undefined
             }
+            classComment={commenting.student.classComment ?? ""}
             onClose={() => setCommenting(null)}
-            onSave={async (comment) => {
-              setCommenting(null);
+            onSaveLesson={async (comment) => {
+              if (!commenting.date) return;
               await history.change(
                 "Kommentar",
                 commenting.student.id,
                 commenting.date,
                 entryOf(commenting.student.id, commenting.date),
-                { comment: comment.trim() || null },
+                { comment },
                 describeCell(commenting.student, commenting.date),
               );
             }}
+            onSaveClass={(comment) =>
+              history.changeClassComment(
+                commenting.student.id,
+                commenting.student.classComment,
+                comment,
+                `${formatStudentName(commenting.student)} (Klasse)`,
+              )
+            }
           />
         )}
 

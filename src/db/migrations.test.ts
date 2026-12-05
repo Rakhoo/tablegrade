@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import { BASELINE_VERSION, SCHEMA_VERSION } from "./migrations";
-import { openTestDb, userVersion } from "../test/sqliteDb";
+import { migrateTo, openTestDb, userVersion } from "../test/sqliteDb";
 
 /** All rows of a query as plain objects. */
 const all = (db: DatabaseSync, sql: string) =>
@@ -26,9 +26,8 @@ function seeded() {
 }
 
 describe("baseline", () => {
-  it("creates the current schema in one step", () => {
-    const db = openTestDb();
-    expect(SCHEMA_VERSION).toBe(BASELINE_VERSION);
+  it("creates the baseline schema in one step", () => {
+    const db = openTestDb(BASELINE_VERSION);
     expect(userVersion(db)).toBe(BASELINE_VERSION);
     expect(all(db, "PRAGMA foreign_key_check")).toEqual([]);
   });
@@ -72,6 +71,33 @@ describe("baseline", () => {
     expect(all(db, "SELECT tbl, pk FROM _outbox ORDER BY seq")).toEqual([
       { tbl: "Students", pk: '["a"]' },
       { tbl: "Settings", pk: '["theme"]' },
+    ]);
+  });
+});
+
+describe("migrations", () => {
+  it("reach the current schema", () => {
+    expect(userVersion(openTestDb())).toBe(SCHEMA_VERSION);
+  });
+
+  it("25 adds the class comment and records its changes", () => {
+    const db = openTestDb(BASELINE_VERSION);
+    db.exec(
+      `INSERT INTO Classes (id, subject, number, year, part, day, hour, double)
+        VALUES ('c', 'Mathe', '7', 2026, '1', 1, 2, 0);
+      INSERT INTO Students (id, firstName, lastName) VALUES ('a', 'Anna', 'Arm');
+      INSERT INTO Classes2Students (classId, studentId) VALUES ('c', 'a');`,
+    );
+    migrateTo(db, 25);
+    db.exec("INSERT INTO _sync_state (key, value) VALUES ('enabled', '1')");
+    db.exec(
+      "UPDATE Classes2Students SET comment = 'Brille' WHERE studentId = 'a'",
+    );
+    expect(all(db, "SELECT comment FROM Classes2Students")).toEqual([
+      { comment: "Brille" },
+    ]);
+    expect(all(db, "SELECT tbl, pk FROM _outbox")).toEqual([
+      { tbl: "Classes2Students", pk: '["c","a"]' },
     ]);
   });
 });

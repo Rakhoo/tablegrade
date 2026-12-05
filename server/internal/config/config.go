@@ -33,6 +33,10 @@ type Config struct {
 	TrustForwardedFor bool
 	Microsoft         OIDCProvider
 	Google            OIDCProvider
+	// NotifyURL is an ntfy topic URL for operator notifications; empty disables them.
+	NotifyURL string
+	// NotifyToken is the ntfy access token for NotifyURL; empty sends without one.
+	NotifyToken string
 }
 
 // Defaults for local development and the production setup.
@@ -58,6 +62,8 @@ func Load(getenv func(string) string) (Config, error) {
 		RPID:              get("RP_ID", defaultRPID),
 		DevAuth:           get("DEV_AUTH", "") == "1",
 		TrustForwardedFor: get("TRUST_FORWARDED_FOR", "") == "1",
+		NotifyURL:         get("NOTIFY_URL", ""),
+		NotifyToken:       get("NOTIFY_TOKEN", ""),
 		Microsoft: OIDCProvider{
 			ClientID:     get("OIDC_MICROSOFT_CLIENT_ID", ""),
 			ClientSecret: get("OIDC_MICROSOFT_CLIENT_SECRET", ""),
@@ -79,6 +85,9 @@ func Load(getenv func(string) string) (Config, error) {
 	}
 	if len(cfg.AppOrigins) == 0 {
 		return Config{}, fmt.Errorf("APP_ORIGINS: no origin given")
+	}
+	if cfg.NotifyURL != "" && !strings.HasPrefix(cfg.NotifyURL, "https://") && !strings.HasPrefix(cfg.NotifyURL, "http://") {
+		return Config{}, fmt.Errorf("NOTIFY_URL: %q must be an http(s) URL", cfg.NotifyURL)
 	}
 	// The server redeems the codes as confidential client, so both providers need a secret.
 	for name, p := range map[string]OIDCProvider{"MICROSOFT": cfg.Microsoft, "GOOGLE": cfg.Google} {

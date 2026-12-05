@@ -25,6 +25,7 @@ const (
 // testEnv is a server with a temporary database and a manual clock.
 type testEnv struct {
 	t       *testing.T
+	srv     *Server
 	handler http.Handler
 	clock   *storetest.Clock
 	store   *sqlite.DB
@@ -51,7 +52,7 @@ func newEnv(t *testing.T, opts ...Option) *testEnv {
 	if err != nil {
 		t.Fatal(err)
 	}
-	e.handler = srv.Handler()
+	e.srv, e.handler = srv, srv.Handler()
 	return e
 }
 

@@ -38,6 +38,17 @@ export const ABSENT_SYMBOLS = {
 
 export type AbsentSymbol = keyof typeof ABSENT_SYMBOLS;
 
+/** Symbols for "nb" set by hand, see `NOT_GRADED`. */
+export const NOT_GRADED_SYMBOLS = {
+  letters: "Buchstaben nb",
+  emptySet: "Leere Menge",
+  check: "Haken",
+  equals: "Gleichheitszeichen",
+  blank: "Nur Farbe",
+} as const;
+
+export type NotGradedSymbol = keyof typeof NOT_GRADED_SYMBOLS;
+
 /** The symbols that can be chosen for a grade. */
 export const getSymbolsForGrade = (value: number) =>
   (Object.keys(GRADE_SYMBOLS) as GradeSymbol[]).filter(

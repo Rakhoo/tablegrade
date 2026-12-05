@@ -69,7 +69,7 @@ export function useLessonGrading({
     tool,
     lessonTypes,
     visibleGrades,
-    settings.suggestions,
+    settings,
   );
   const examDay = isExamDay(lessonTypes);
   const hasRetake = lessonTypes.includes("retake");

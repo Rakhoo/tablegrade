@@ -128,6 +128,9 @@ Nobody but the user can read the data or reset the recovery key.
     without that mark on another date of the exam or project has one here. In a retake lesson
     the oral grades only count for those not writing it. For exam, retake and project marks
     "abwesend" counts as no entry, so the mark stays due (e.g. via a retake or extension).
+    "nb" (offered once switched on in the settings) settles a lesson, exam or project like a
+    grade, but counts like "abwesend" in every calculation (`NOT_GRADED` in
+    [src/lib/grades.ts](src/lib/grades.ts), stored as -1 in place of the grade or mark).
   - Swiping the timetable switches weeks, swiping the calendar switches months.
   - In landscape the calendar column sits on the left and the week bar above the timetable;
     in portrait calendar and controls (week bar included) sit above it. "Neue Klasse" and
@@ -154,8 +157,11 @@ Nobody but the user can read the data or reset the recovery key.
     default tool; without previous grades it suggests the shown symbol closest to a plain 3,
     the better one of two equally close. Erasing a student with several grades in the lesson
     (oral, project, retake) first asks which one to delete, or all.
-  - *Kommentieren*: the only place for comments. Speech bubbles show their first words, a tap
-    edits the comment or starts a new one.
+  - *Kommentieren*: the only place for comments. A tap opens the lesson's comment and, in
+    yellow, the student's comment for all lessons of the class (`Classes2Students.comment`).
+    Speech bubbles show their first words, the class comment first and the lesson's after a
+    ";"; outside the mode one badge marks them, yellow for the class comment, white for the
+    lesson's, split diagonally (yellow first) for both.
   - *Anordnen*: drag students to whole or half seats; dropping onto a student swaps both.
   - In landscape a side bar holds the way back (an arrow in its top left corner, level with
     the speed dial), title with the lesson arrows (swiping the title
@@ -210,9 +216,17 @@ Nobody but the user can read the data or reset the recovery key.
 
 - **Konto & Sync** (first settings tab, required): an account with Microsoft or Google
   sign-in keeps several devices in sync, end-to-end encrypted. A recovery key, another device
-  or a passkey unlocks the data on a new device. Until the device syncs, the setup wizard
-  replaces every page (`features/settings/SyncLockScreen.tsx`, chosen in `App.tsx`); signing
-  out, deleting the account and an expired sign-in lead back there. Offline the app keeps
+  or a passkey unlocks the data on a new device. Until the device synced once, the setup
+  wizard replaces every page (`features/settings/SyncLockScreen.tsx`, chosen in `App.tsx`):
+  the lock stays during the first upload or download (`firstSyncPending` in the device store,
+  set by each activation), so the app never opens with an empty calendar. Without a school
+  year (no data from the account or a backup) the setup ends with the federal state and a
+  first school year (`SettingsSetup.tsx`): the settings tabs "Schule", "Unterricht",
+  "Benotung", "Schüler" and "Darstellung" step by step (cards shared with the settings page,
+  `SettingsCards.tsx`). Until a school year exists only the federal state and the school
+  years show, without buttons; then the steps follow, and "Los geht’s", kept visible at the
+  bottom with the step buttons, skips the rest and opens the app.
+  Signing out, deleting the account and an expired sign-in lead back to the wizard. Offline the app keeps
   working once set up. New accounts ask for access (contact email and a short reason) and
   wait until the developer approves them on the server. Details in [Settings](#settings).
 - **Hints on open points** (`lib/attention.ts`, `hooks/useAttention.ts`): no school year and a
@@ -235,7 +249,9 @@ Nobody but the user can read the data or reset the recovery key.
   (`src/features/install/`: the browser's own install dialog where it has one, numbered steps
   otherwise) with a link to the landing site. Signing in and the access request happen in the
   installed app, the same on every device. The tab never opens the database; only
-  `npm run dev` runs the app in a tab.
+  `npm run dev` runs the app in a tab. A tab moved into the app window after installing
+  (Chrome's "open in app") notices the new display mode and starts the app in place
+  (`onBecomingApp` in `src/services/pwa.ts`).
 - **Landing site** (`landing/`, notenfeder.de): static HTML for search engines, without React
   in the browser. `npm run build:landing` renders the TSX pages once with React
   (`landing/src/pages.tsx`, `scripts/build-landing.mjs`), then Vite bundles them with
@@ -287,7 +303,9 @@ Nobody but the user can read the data or reset the recovery key.
   shown or not, else by the shown names; exports follow it). Rows alternate white and a
   neutral tint, columns alternate in strength. Date headers are slanted; a lesson type stands
   as its own badge parallel to the date, at the same distance from the bottom edge, and is
-  shortened when longer than a date ("N.Kl.", "Proj.V.", "Proj.2/3"). Comments are marked with a small symbol, and a long press on a date cancels that lesson. A
+  shortened when longer than a date ("N.Kl.", "Proj.V.", "Proj.2/3"). Comments are marked
+  with a small symbol (class comments in yellow at the name; in *Kommentieren* a tap on a name
+  opens it), and a long press on a date cancels that lesson. A
   tap on a name covers the entries of all other students (and hides all traits) and opens a
   card with all entries of the student, newest first
   ([src/features/overview/StudentCard.tsx](src/features/overview/StudentCard.tsx)), to show a
@@ -491,7 +509,7 @@ else in camelCase files; JSDoc on exported functions and components.
 | `Traits`           | student properties with a unique color, edited in the settings          |
 | `Students2Traits`  | traits assigned to students                                             |
 | `Duties`           | class duties with name, symbol key and color, edited in the settings    |
-| `Classes2Students` | class membership, seat (`x`, `y` in half-seat cells) and `dutyId`       |
+| `Classes2Students` | class membership, seat (`x`, `y` in half-seat cells), `dutyId`, comment |
 | `Grades`           | per class, student and date: grade, mark, absent, comment, warnings     |
 | `Holidays`         | cached holiday periods, flagged as summer vacation / public holiday     |
 | `CancelledDays`    | dates marked as "Ausfall"; nothing is graded on these days              |
@@ -512,8 +530,8 @@ the coming sync; their triggers only write while sync is enabled.
 
 [src/db/migrations.ts](src/db/migrations.ts) holds the baseline (`BASELINE`, schema
 version `BASELINE_VERSION` = 24: app tables, sync tables and the change capture triggers,
-the schema every device in use already has) and an append-only list of later migrations,
-empty for now; the schema version is stored in `PRAGMA user_version`. An empty database gets
+the schema every device in use already has) and an append-only list of later migrations
+(25: `Classes2Students.comment`); the schema version is stored in `PRAGMA user_version`. An empty database gets
 the baseline, then every newer migration runs in its own transaction. To change the schema,
 append a new entry (never edit an existing one or the baseline) and update `schema.ts`
 accordingly. Migrations run on every connect and after importing a backup; databases and
@@ -547,7 +565,8 @@ never gets a backup over it, so other devices cannot lose their data.
   average of all oral grades, the newest counting 1.5 times as much as the oldest. The final
   grade is 50 % exams and 50 % the rest, which is 60 % oral and 40 % projects; a missing part
   leaves its share to the other one. All of these numbers are settings. With too few
-  assessments (below 3) the result is "n.b.".
+  assessments (below 3) the result is "n.b.". "nb" set by hand counts like "abwesend": it is
+  no assessment and no part of any average or suggestion.
 - **Suggestions**: while grading, students without a symbol show the offered grade closest to
   their average before that lesson (3 without any), faded with a dashed ring. Their weights
   rise more steeply than for final grades: oldest once, newest n times.
@@ -558,7 +577,10 @@ never gets a backup over it, so other devices cannot lose their data.
 - **New students** added to a class get "abwesend" in all lessons that were complete
   before, so these stay complete; other lessons stay untouched.
 - **School years** are added in the settings, each with the start of its second half (no API
-  exists for these dates; default February 1st). Possible are 2019/20 up to the latest year whose
+  exists for these dates; default February 1st). The settings only show both; a dialog
+  (`SchoolYearDialog.tsx`) sets them when adding a year, also in the first setup, and changes
+  the start later (pencil button). Adding offers the current school year first (by the
+  state's summer holidays, offline August 1st), or the next one not in use. Possible are 2019/20 up to the latest year whose
   starting summer holidays the API knows, at least the current year + 2. The API lacks the
   summer holidays 2019 (constants in `src/services/holidays.ts`); summer holidays it does not
   know yet are estimated from the latest known ones and replaced once it has them. A school year starts the day after the summer
@@ -581,18 +603,22 @@ back stays on it, and on the device (local storage), so opening the settings aga
 the tab used last (or the first tab with an open point). "Konto & Sync" is the first tab and
 the default:
 
-- **Schule**: federal state and school years; levels, letters and lessons per day; the
+- **Schule**: federal state and school years; levels, letters and lessons per day (8 by
+  default, up to 12); the
   lesson times (a switch whether the timetable shows them, on by default; while on, the start of
   each lesson between 6:00 and 19:55 in steps of 5 minutes, and one
-  length in minutes; by default 8:00, 8:50, 9:55, 10:45, 11:45, 12:35, 13:30 and 14:20 for
-  the first eight lessons and 45 minutes), shown below the lesson
+  length in minutes; by default 8:00, 8:50, 9:55, 10:45, 11:45, 12:35, 13:30, 14:20, 15:10,
+  16:00, 16:50 and 17:40 for the twelve lessons and 45 minutes), shown below the lesson
   numbers of the timetable.
-- **Unterricht**: the mode a lesson opens with and the grade suggestions; the default
-  seating plan.
-- **Benotung**: symbol per oral grade (also "1+", hidden by default), which grades the bar
-  offers and the absent symbol; the levels shown in points (chips of the school's levels);
+- **Unterricht**: the mode a lesson opens with and the grade suggestions (on by default; off
+  removes the dashed symbols and the tool "Vorschlag"); the default seating plan.
+- **Benotung**: symbol per offered oral grade, the absent symbol and the "nb" symbol; the
+  dialog "Noten und nb wählen" lists all grades (also "1+", hidden by default) with their
+  symbols and which ones the bar offers, and switches "nb" on (off by default, with a
+  warning that it means "deliberately not graded"; "nb" symbols like the absent ones); the levels shown in points (chips of the school's levels);
   the grading shares.
-- **Schüler**: traits; duties (symbol, color and name up to 24 characters; colors avoid the
+- **Schüler**: traits (usual ones offered with one tap: Brille, Hörgerät, Vorne sitzen, LRS,
+  Dyskalkulie, DaZ, Förderbedarf, Allergie); duties (symbol, color and name up to 24 characters; colors avoid the
   yellow and red of the warnings; usual duties like "Tafel", "iPad" or "Lüftung/Fenster" are
   offered as suggestions).
 - **Darstellung**: theme and light/dark mode; *Bedienung* (this device only, kept in local
@@ -632,7 +658,9 @@ the default:
   green state. A new account first waits for approval (`SyncPending.tsx`, view `pending`, badge
   "Freischaltung offen"): it sends the contact email (suggested from the sign-in) and a reason,
   then shows "Anfrage gesendet" with "Status prüfen" and "Anfrage ändern"; the server refuses
-  data until approval (`not_approved`). A server that needs a newer app pauses sync ("Update nötig", "Neu laden"). A
+  data until approval (`not_approved`). A rejected request shows "Anfrage abgelehnt" (badge
+  and hint) with only "Status prüfen". The developer gets a push via ntfy for new and, daily,
+  for open requests (`deploy/README.md`). A server that needs a newer app pauses sync ("Update nötig", "Neu laden"). A
   locked account without a data key on the server is new (`account.hasDataKey`), also after
   a Microsoft or Google sign-up; then the card shows the recovery key once (form that
   password managers offer to save, "Kopieren", "Drucken", "Als Datei speichern", warning that nobody can reset it) and asks for

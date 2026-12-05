@@ -49,5 +49,6 @@ export async function activateSync(
   await (serverEmpty ? turnOn(db, syncId) : joinAccount(db, syncId));
   await store.set("syncId", syncId);
   await store.set("syncUserId", userId);
+  await store.set("firstSyncPending", syncId);
   return true;
 }

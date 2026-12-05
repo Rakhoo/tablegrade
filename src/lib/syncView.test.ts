@@ -15,6 +15,7 @@ const account = (hasDataKey: boolean): AccountInfo => ({
   hasRecoveryKey: hasDataKey,
   signedInWith: null,
   approved: true,
+  rejected: false,
   contactEmail: null,
   accessNote: null,
   hasPrfPasskey: false,
@@ -55,6 +56,16 @@ describe("getSyncBadge", () => {
     expect(getSyncBadge(status({ phase: "syncing" }))?.tone).toBe("busy");
     expect(getSyncBadge(status({ phase: "offline" }))?.tone).toBe("warning");
     expect(getSyncBadge(status({ phase: "error" }))?.tone).toBe("error");
+  });
+
+  it("tells an open request from a rejected one", () => {
+    const pending = (rejected: boolean) =>
+      status({
+        phase: "notApproved",
+        account: { ...account(false), approved: false, rejected },
+      });
+    expect(getSyncBadge(pending(false))?.label).toBe("Freischaltung offen");
+    expect(getSyncBadge(pending(true))?.label).toBe("Anfrage abgelehnt");
   });
 
   it("asks for attention when the device cannot sync", () => {

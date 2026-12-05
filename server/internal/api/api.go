@@ -19,6 +19,7 @@ import (
 	"github.com/Rakhoo/tablegrade/server/internal/blob"
 	"github.com/Rakhoo/tablegrade/server/internal/config"
 	"github.com/Rakhoo/tablegrade/server/internal/hub"
+	"github.com/Rakhoo/tablegrade/server/internal/notify"
 	"github.com/Rakhoo/tablegrade/server/internal/oidc"
 	"github.com/Rakhoo/tablegrade/server/internal/ratelimit"
 	"github.com/Rakhoo/tablegrade/server/internal/store"
@@ -51,6 +52,10 @@ type Server struct {
 	pingTimeout time.Duration
 	// oidc holds the enabled identity providers by name (store.ProviderMicrosoft, …).
 	oidc map[string]*oidc.Provider
+	// notifier tells the operator about new access requests; nil disables it.
+	notifier notify.Notifier
+	// notifyLimit bounds the notifications, so repeated contact edits cannot flood the phone.
+	notifyLimit *ratelimit.Limiter
 }
 
 // Option changes the behavior of New.
@@ -61,11 +66,19 @@ func WithClock(now func() time.Time) Option {
 	return func(s *Server) { s.now = now }
 }
 
+// WithNotifier replaces the notifier from the configuration, e.g. in tests.
+func WithNotifier(n notify.Notifier) Option {
+	return func(s *Server) { s.notifier = n }
+}
+
 // New returns the server with all routes. It fails if the WebAuthn settings are invalid.
 func New(cfg config.Config, st store.Store, opts ...Option) (*Server, error) {
 	s := &Server{cfg: cfg, store: st, now: time.Now, oidc: newOIDCProviders(cfg),
 		blobs: blob.NewFS(filepath.Join(cfg.DataDir, blob.DirName)), hub: hub.NewMemory(),
 		pingTimeout: defaultPingTimeout}
+	if cfg.NotifyURL != "" {
+		s.notifier = notify.Ntfy{URL: cfg.NotifyURL, Token: cfg.NotifyToken}
+	}
 	for _, opt := range opts {
 		opt(s)
 	}
@@ -77,6 +90,7 @@ func New(cfg config.Config, st store.Store, opts ...Option) (*Server, error) {
 	s.sessions = auth.Sessions{Store: st, Now: s.now}
 	s.authLimit = ratelimit.New(authPerMinute, time.Minute, s.now)
 	s.pushLimit = ratelimit.New(pushPerMinute, time.Minute, s.now)
+	s.notifyLimit = ratelimit.New(notifyPerHour, time.Hour, s.now)
 	s.challenges = auth.NewChallenges[passkeyCeremony](s.now)
 	if cfg.DevAuth {
 		slog.Warn("DEV_AUTH=1: POST /api/v1/auth/dev/login creates accounts without sign-in. Never use this in production.")

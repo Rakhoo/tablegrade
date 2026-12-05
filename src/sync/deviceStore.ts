@@ -38,6 +38,11 @@ export type DeviceValues = {
   syncId: string;
   /** Account the current activation belongs to; another account starts from scratch. */
   syncUserId: string;
+  /**
+   * Id of an activation whose first complete sync is still due; the app stays locked until
+   * then, so it never shows an empty calendar before the data arrived.
+   */
+  firstSyncPending: string;
   /** Set when an imported backup turned sync off; the UI shows a hint until dismissed. */
   importNotice: true;
 };

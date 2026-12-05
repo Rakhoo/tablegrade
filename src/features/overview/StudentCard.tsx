@@ -49,7 +49,7 @@ function Line({
 
 /**
  * All entries of one student, newest first: oral grades, marks of exams, retakes and projects,
- * the comments and the partial and half year grades. Shows a student their own entries without
+ * the comments (the class comment on top) and the partial and half year grades. Shows a student their own entries without
  * the others'; the table behind it is covered but for this student.
  */
 export function StudentCard({
@@ -145,6 +145,14 @@ export function StudentCard({
         </div>
       </div>
       <DialogContent>
+        {student.classComment && (
+          <p
+            className="mb-3 rounded-xl bg-(--color-note-100) px-3 py-2 text-sm whitespace-pre-wrap"
+            data-help="Kommentar für alle Stunden der Klasse."
+          >
+            {student.classComment}
+          </p>
+        )}
         {lines.length > 0 ? (
           <ul>{lines}</ul>
         ) : (

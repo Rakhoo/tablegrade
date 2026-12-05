@@ -191,7 +191,10 @@ export const BASELINE: string[] = [
  * Migrations after the baseline, applied in order: entry `i` brings the database to version
  * `BASELINE_VERSION + i + 1`. Never change an existing entry, always append a new one.
  */
-export const MIGRATIONS: string[][] = [];
+export const MIGRATIONS: string[][] = [
+  // 25: comment of a student in a class, shown in every lesson of it
+  ["ALTER TABLE Classes2Students ADD COLUMN comment TEXT"],
+];
 
 /** Schema version of a fully migrated database; sent as `schema` with every sync record. */
 export const SCHEMA_VERSION = BASELINE_VERSION + MIGRATIONS.length;

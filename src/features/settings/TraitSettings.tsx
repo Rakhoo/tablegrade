@@ -1,4 +1,4 @@
-import { Button, IconButton, TextField } from "@mui/material";
+import { Button, Chip, IconButton, TextField } from "@mui/material";
 import { useState } from "react";
 import { useRevalidator } from "react-router";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
@@ -31,9 +31,21 @@ const TRAIT_COLORS = [
   "#be185d",
 ];
 
+/** Usual traits, offered with one tap; each fits `MAX_NAME_LENGTH`. */
+const SUGGESTED_TRAITS = [
+  "Brille",
+  "Hörgerät",
+  "Vorne sitzen",
+  "LRS",
+  "Dyskalkulie",
+  "DaZ",
+  "Förderbedarf",
+  "Allergie",
+];
+
 type TraitSettingsProps = { traits: Trait[] };
 
-/** Student properties: free name and a color no other trait uses. */
+/** Student properties: free name and a color no other trait uses; usual ones as suggestions. */
 export function TraitSettings({ traits }: TraitSettingsProps) {
   const { revalidate } = useRevalidator();
   const [newName, setNewName] = useState("");
@@ -44,17 +56,20 @@ export function TraitSettings({ traits }: TraitSettingsProps) {
 
   const isTaken = (color: string, trait?: Trait) =>
     traits.some((other) => other.color == color && other.id != trait?.id);
+  const suggestions = SUGGESTED_TRAITS.filter(
+    (name) => !traits.some((trait) => trait.name == name),
+  );
 
   const update = async (trait: Trait, changes: Partial<Trait>) => {
     await saveTrait({ ...trait, ...changes });
     revalidate();
   };
 
-  const add = async () => {
+  /** Adds a trait with the first color no other trait has. */
+  const add = async (name: string) => {
     const color = TRAIT_COLORS.find((option) => !isTaken(option));
     if (!color) return;
-    await saveTrait({ name: newName.trim(), color });
-    setNewName("");
+    await saveTrait({ name, color });
     revalidate();
   };
 
@@ -126,9 +141,33 @@ export function TraitSettings({ traits }: TraitSettingsProps) {
             onChange={(event) => setNewName(event.target.value)}
             slotProps={{ htmlInput: { maxLength: MAX_NAME_LENGTH } }}
           />
-          <Button variant="outlined" disabled={!newName.trim()} onClick={add}>
+          <Button
+            variant="outlined"
+            disabled={!newName.trim()}
+            onClick={async () => {
+              await add(newName.trim());
+              setNewName("");
+            }}
+          >
             Hinzufügen
           </Button>
+        </div>
+      )}
+
+      {traits.length < MAX_TRAITS && suggestions.length > 0 && (
+        <div
+          className="flex flex-wrap items-center gap-1.5"
+          data-help="Übliche Eigenschaften; ein Tipp legt sie mit der nächsten freien Farbe an."
+        >
+          <span className="text-sm text-muted">Vorschläge:</span>
+          {suggestions.map((name) => (
+            <Chip
+              key={name}
+              label={name}
+              variant="outlined"
+              onClick={() => void add(name)}
+            />
+          ))}
         </div>
       )}
 

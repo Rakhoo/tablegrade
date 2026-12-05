@@ -46,7 +46,13 @@ import type {
 export const LOCAL_CHANGE_INTERVAL = 5000;
 
 /** Device store entries that `disableSync` removes besides the session; the data key stays. */
-const OFF_KEYS = ["wanted", "syncId", "syncUserId", "importNotice"] as const;
+const OFF_KEYS = [
+  "wanted",
+  "syncId",
+  "syncUserId",
+  "firstSyncPending",
+  "importNotice",
+] as const;
 
 /** Browser parts of the service. */
 export type ServiceDeps = {
@@ -101,6 +107,11 @@ export function createSyncService(deps: ServiceDeps) {
     getContext: readyContext,
     socketUrl: () => (token ? api.socketUrl(token) : null),
     onStatus: (change) => {
+      // A finished run completes the first sync of the activation
+      if (change.lastSyncAt) {
+        change = { ...change, firstSyncPending: false };
+        void store.delete("firstSyncPending");
+      }
       updateStatus(change);
       if (change.phase == "signedOut") void dropSession();
     },
@@ -152,6 +163,10 @@ export function createSyncService(deps: ServiceDeps) {
         return;
       }
     }
+    const firstSync = await store.get("firstSyncPending");
+    updateStatus({
+      firstSyncPending: firstSync == (await store.get("syncId")),
+    });
     engine.start();
     void engine.requestSync();
   }

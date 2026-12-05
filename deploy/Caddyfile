@@ -65,3 +65,9 @@ dev.app.notenfeder.de {
 	}
 	import app
 }
+
+# Operator notifications (compose.yaml, service ntfy)
+ntfy.notenfeder.de {
+	import security
+	reverse_proxy ntfy:80
+}

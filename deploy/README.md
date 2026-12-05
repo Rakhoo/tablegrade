@@ -8,12 +8,14 @@ Notenfeder runs on one Hetzner Cloud server (CAX11, Ubuntu LTS) with Docker Comp
 | `postgres` | PostgreSQL 17 with the databases `notenfeder_main` and `notenfeder_dev` |
 | `server-main` | Sync server for `app.notenfeder.de` (image tag `latest`) |
 | `server-dev` | Sync server for `dev.app.notenfeder.de` (image tag `dev`) |
+| `ntfy` | Push notifications to the operator on new access requests |
 
 | Address | Content | Folder on the server |
 |---|---|---|
 | `notenfeder.de` | Landing site, `www.` redirects there | `sites/landing` |
 | `app.notenfeder.de` | App from `main`, `/api` → `server-main` | `sites/app` |
 | `dev.app.notenfeder.de` | App from `dev`, `/api` → `server-dev` | `sites/app-dev` |
+| `ntfy.notenfeder.de` | ntfy, only for signed-in users | `data/ntfy` |
 
 Everything lives in `/opt/notenfeder`: the files of this folder, `.env`, `sites/` (uploaded by
 GitHub Actions) and `data/` (`postgres/`, `main/` and `dev/` with photos and daily backups).
@@ -22,7 +24,8 @@ GitHub Actions) and `data/` (`postgres/`, `main/` and `dev/` with photos and dai
 
 1. Hetzner Console: server with your SSH key, IPv4 and IPv6, backups on, firewall with
    TCP 22, 80, 443 and UDP 443 in.
-2. DNS: A and AAAA records for `notenfeder.de`, `www` (or CNAME), `app` and `dev.app`.
+2. DNS: A and AAAA records for `notenfeder.de`, `www` (or CNAME), `app`, `dev.app`
+   and `ntfy`.
 3. A deploy key for GitHub Actions, on your computer:
    ```sh
    ssh-keygen -t ed25519 -f notenfeder-deploy -N "" -C github-actions
@@ -64,6 +67,39 @@ GitHub Actions) and `data/` (`postgres/`, `main/` and `dev/` with photos and dai
    `dev`, or push.
 
 The deploy key can only run rsync inside `/opt/notenfeder/sites` (`rrsync`), no shell.
+
+## Notifications
+
+The servers send a push via ntfy:
+
+- when an account leaves its first access request (at most 10 per hour),
+- daily at 8:00 (Europe/Berlin) with the number of open requests, as long as there are any.
+
+The message names only the app address (main or dev), never the address or the reason of the
+person. Decide with `admin approve` or `admin reject` (see `server/README.md`); then the
+reminder stops. Both servers use `NOTIFY_URL` from `.env`; empty turns it off.
+
+One-time setup on the server, in `/opt/notenfeder`:
+
+1. Users: `mario` (admin, for the phone) and `notenfeder-server` (may only publish):
+   ```sh
+   docker compose exec ntfy ntfy user add --role=admin mario
+   docker compose exec ntfy ntfy user add notenfeder-server
+   docker compose exec ntfy ntfy access notenfeder-server notenfeder-admin write-only
+   docker compose exec ntfy ntfy token add notenfeder-server
+   ```
+2. In `.env`:
+   ```sh
+   NOTIFY_URL=https://ntfy.notenfeder.de/notenfeder-admin
+   NOTIFY_TOKEN=tk_…   # output of "token add"
+   ```
+   Then `docker compose up -d` (restarts the servers with the new variables).
+3. Phone: install the ntfy app, add the server `https://ntfy.notenfeder.de` with user `mario`,
+   subscribe to the topic `notenfeder-admin`.
+4. Test:
+   ```sh
+   source .env && curl -H "Authorization: Bearer $NOTIFY_TOKEN" -d Test "$NOTIFY_URL"
+   ```
 
 ## Update
 
@@ -114,6 +150,7 @@ For an older state, restore a Hetzner backup of the whole server in the Hetzner 
 ```sh
 docker compose logs -f caddy server-main                       # logs
 docker compose exec server-main /notenfeder-server admin pending   # accounts, see server/README.md
+docker compose exec ntfy ntfy user list                           # ntfy users and access
 docker compose exec postgres psql -U notenfeder notenfeder_main    # database shell
 systemctl list-timers notenfeder-update.timer                      # next update check
 ```

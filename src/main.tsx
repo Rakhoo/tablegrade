@@ -1,5 +1,10 @@
 import { createRoot } from "react-dom/client";
-import { isLocalRun, isStandalone, resetLaunchUrl } from "./services/pwa";
+import {
+  isLocalRun,
+  isStandalone,
+  onBecomingApp,
+  resetLaunchUrl,
+} from "./services/pwa";
 import "./index.css";
 
 // iOS Safari ignores `user-scalable=no` for pinch gestures, its gesture events can be blocked
@@ -84,9 +89,14 @@ async function startApp() {
   preloadPages();
 }
 
-if (isStandalone()) {
+/** Starts the installed app on the clean timetable. */
+const launchApp = () => {
   resetLaunchUrl();
   startApp().catch(showFatalError);
+};
+
+if (isStandalone()) {
+  launchApp();
 } else if (isLocalRun()) {
   startApp().catch(showFatalError);
 } else {
@@ -95,4 +105,6 @@ if (isStandalone()) {
   import("./features/install/InstallPage")
     .then(({ InstallPage }) => root.render(<InstallPage />))
     .catch(showFatalError);
+  // Moved into the app window after installing, the tab starts the app in place
+  onBecomingApp(launchApp);
 }

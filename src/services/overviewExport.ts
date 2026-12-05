@@ -1,13 +1,19 @@
 import { format, parseISO } from "date-fns";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { AbsentBadge, GradeBadge } from "../components/GradeBadge";
+import {
+  AbsentBadge,
+  GradeBadge,
+  NotGradedBadge,
+} from "../components/GradeBadge";
 import type { GradeEntry, SchoolClass, Trait } from "../db";
 import { toIsoDate } from "../lib/dates";
 import { formatClassName } from "../lib/formatters";
 import {
   MARK_KIND,
   ABSENT_COLOR,
+  NOT_GRADED,
+  NOT_GRADED_COLOR,
   formatGrade,
   getGradeColor,
   isExamDay,
@@ -319,14 +325,21 @@ export async function exportPdf(data: OverviewExport) {
               size: BADGE_PIXELS,
               background: "#ffffff",
             })
-          : createElement(GradeBadge, {
-              symbol: settings.gradeSymbols[value]?.symbol ?? "value",
-              value,
-              label: formatGrade(value, points),
-              color: getGradeColor(value, settings.gradePalette),
-              size: BADGE_PIXELS,
-              monochrome: !color,
-            });
+          : value == NOT_GRADED
+            ? createElement(NotGradedBadge, {
+                symbol: settings.notGradedSymbol,
+                color: color ? NOT_GRADED_COLOR : "#000000",
+                size: BADGE_PIXELS,
+                background: "#ffffff",
+              })
+            : createElement(GradeBadge, {
+                symbol: settings.gradeSymbols[value]?.symbol ?? "value",
+                value,
+                label: formatGrade(value, points),
+                color: getGradeColor(value, settings.gradePalette),
+                size: BADGE_PIXELS,
+                monochrome: !color,
+              });
       badges.set(
         key,
         await renderBadge(renderToStaticMarkup(element), BADGE_PIXELS),

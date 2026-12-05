@@ -44,3 +44,13 @@ func TestLoadOIDCNeedsSecret(t *testing.T) {
 		}
 	}
 }
+
+func TestLoadNotifyURL(t *testing.T) {
+	cfg, err := Load(env(map[string]string{"NOTIFY_URL": "https://ntfy.example/topic", "NOTIFY_TOKEN": "tk_x"}))
+	if err != nil || cfg.NotifyURL != "https://ntfy.example/topic" || cfg.NotifyToken != "tk_x" {
+		t.Errorf("cfg %+v, err %v", cfg, err)
+	}
+	if _, err := Load(env(map[string]string{"NOTIFY_URL": "ntfy.example/topic"})); err == nil {
+		t.Error("expected an error for a URL without scheme")
+	}
+}

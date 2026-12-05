@@ -15,7 +15,7 @@ export const PROVIDER_LABELS: Record<OidcProvider, string> = {
  * - `active`: signed in and unlocked (syncing, idle, offline or failed).
  * - `expired`: the sign-in ended after the device had synced; the app keeps working locally.
  * - `upgrade`: the server or the synced data needs a newer app version.
- * - `pending`: signed in, but the operator has not approved the account yet.
+ * - `pending`: signed in, but the operator has not approved the account (open or rejected).
  * - `replace`: unlocked, but own local data would be replaced by the account's data.
  */
 export type SyncView =
@@ -79,6 +79,9 @@ const VIEW_BADGES: Record<Exclude<SyncView, "off" | "active">, SyncBadge> = {
   replace: { label: "Einrichtung offen", tone: "warning" },
 };
 
+/** Badge of a pending account whose request the operator rejected. */
+const REJECTED_BADGE: SyncBadge = { label: "Anfrage abgelehnt", tone: "error" };
+
 /** Badges of the phases of an active sync. */
 const PHASE_BADGES: Partial<Record<SyncStatus["phase"], SyncBadge>> = {
   idle: { label: "Synchronisiert", tone: "ok" },
@@ -91,6 +94,7 @@ const PHASE_BADGES: Partial<Record<SyncStatus["phase"], SyncBadge>> = {
 export function getSyncBadge(status: SyncStatus): SyncBadge | null {
   const view = getSyncView(status);
   if (view == "off") return null;
+  if (view == "pending" && status.account?.rejected) return REJECTED_BADGE;
   if (view != "active") return VIEW_BADGES[view];
   return PHASE_BADGES[status.phase] ?? null;
 }

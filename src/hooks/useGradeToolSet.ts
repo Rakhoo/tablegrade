@@ -30,6 +30,7 @@ export function useGradeToolSet(
   const { grades, marks } = getGradeTools(
     getVisibleGrades(settings),
     lessonTypes,
+    settings.notGraded,
   );
   // The suggestion ends the symbols; exams have none, so there is nothing to suggest
   const offersSuggestion =

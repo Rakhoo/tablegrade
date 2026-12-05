@@ -122,4 +122,7 @@ CREATE INDEX links_user ON links(user_id);
 
 // migrations are the schema steps after baseline: entry i brings the database to version
 // baselineVersion+i+1. Append only: never change a step that has been released.
-var migrations = []string{}
+var migrations = []string{
+	// 3: rejected access requests
+	`ALTER TABLE users ADD COLUMN rejected_at INTEGER NOT NULL DEFAULT 0`,
+}
