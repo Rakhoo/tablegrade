@@ -132,7 +132,10 @@ Nobody but the user can read the data or reset the recovery key.
     "nb" (offered once switched on in the settings) settles a lesson, exam or project like a
     grade, but counts like "abwesend" in every calculation (`NOT_GRADED` in
     [src/lib/grades.ts](src/lib/grades.ts), stored as -1 in place of the grade or mark).
-  - Swiping the timetable switches weeks, swiping the calendar switches months.
+  - Swiping the timetable switches weeks, swiping the calendar switches months. Like the
+    calendar's month, the week label and the timetable slide in from the side of the change
+    (by swipe or arrows); so does a lesson's title in the seating plan and the overview
+    (`useSlideIn.ts`, none with reduced motion).
   - In landscape the calendar column sits on the left and the week bar above the timetable;
     in portrait calendar and controls (week bar included) sit above it. "Neue Klasse" and
     "Übersichten" are among the controls.

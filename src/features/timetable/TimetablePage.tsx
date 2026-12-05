@@ -36,6 +36,7 @@ import {
 import { useCompact, useShort } from "../../hooks/useCompact";
 import { useRememberMainPage } from "../../hooks/useRememberMainPage";
 import { rememberCurrentPageFor } from "../../lib/returnPage";
+import { useSlideIn } from "../../hooks/useSlideIn";
 import { useSwipe } from "../../hooks/useSwipe";
 import { getWeekStart, nextSchoolDay, toIsoDate } from "../../lib/dates";
 import { lessonKey } from "../../lib/lessons";
@@ -151,6 +152,11 @@ export function TimetablePage() {
 
   const timetableSwipe = useSwipe(dayView ? switchDay : switchWeek);
   const calendarSwipe = useSwipe(switchMonth);
+  // Week and timetable slide in like the calendar's month, whether swiped or by the arrows
+  const weekSlide = useSlideIn<HTMLSpanElement>(monday.getTime());
+  const timetableSlide = useSlideIn<HTMLDivElement>(
+    dayView ? anchor.getTime() : monday.getTime(),
+  );
 
   /**
    * Marks all days of the selected week as one continuous bar. Today is highlighted softly,
@@ -204,20 +210,25 @@ export function TimetablePage() {
       <button
         type="button"
         disabled={!compact}
-        className="rounded-sm px-2 text-center leading-tight text-ink active:bg-brand-100 short:flex short:items-baseline short:gap-2"
+        className="rounded-sm px-2 text-center leading-tight text-ink active:bg-brand-100"
         onClick={() => setCalendarOpen(true)}
         data-help={compact ? "Öffnet den Kalender." : undefined}
       >
-        <div className="font-semibold whitespace-nowrap">
-          KW {getISOWeek(monday)}
-        </div>
-        <div className="text-sm whitespace-nowrap text-muted">
-          {format(monday, "d. MMM", { locale: de })} –{" "}
-          {format(addDays(monday, 4), "d. MMM", { locale: de })}
-          <span className="short:hidden">
-            {format(addDays(monday, 4), " yyyy", { locale: de })}
-          </span>
-        </div>
+        <span
+          ref={weekSlide}
+          className="block short:flex short:items-baseline short:gap-2"
+        >
+          <div className="font-semibold whitespace-nowrap">
+            KW {getISOWeek(monday)}
+          </div>
+          <div className="text-sm whitespace-nowrap text-muted">
+            {format(monday, "d. MMM", { locale: de })} –{" "}
+            {format(addDays(monday, 4), "d. MMM", { locale: de })}
+            <span className="short:hidden">
+              {format(addDays(monday, 4), " yyyy", { locale: de })}
+            </span>
+          </div>
+        </span>
       </button>
       <IconButton
         aria-label="Nächste Woche"
@@ -268,20 +279,22 @@ export function TimetablePage() {
           : "Eine Stunde öffnet ihren Sitzplan, ein freies Feld legt eine Klasse an; lange drücken setzt Ausfall. ✓ = vollständig bewertet."
       }
     >
-      <TimetableGrid
-        day={dayView ? anchor.getDay() || 1 : undefined}
-        monday={monday}
-        schoolClasses={schoolClasses}
-        calendar={calendar}
-        cancelledDays={cancelledDays}
-        cancelledLessons={cancelledLessons}
-        completedLessons={completedLessons}
-        lessonTypes={lessonTypes}
-        onDayLongPress={(date) => setCancelTarget({ date })}
-        onLessonLongPress={(date, schoolClass) =>
-          setCancelTarget({ date, schoolClass })
-        }
-      />
+      <div ref={timetableSlide} className="h-full">
+        <TimetableGrid
+          day={dayView ? anchor.getDay() || 1 : undefined}
+          monday={monday}
+          schoolClasses={schoolClasses}
+          calendar={calendar}
+          cancelledDays={cancelledDays}
+          cancelledLessons={cancelledLessons}
+          completedLessons={completedLessons}
+          lessonTypes={lessonTypes}
+          onDayLongPress={(date) => setCancelTarget({ date })}
+          onLessonLongPress={(date, schoolClass) =>
+            setCancelTarget({ date, schoolClass })
+          }
+        />
+      </div>
     </section>
   );
   const dialogs = (

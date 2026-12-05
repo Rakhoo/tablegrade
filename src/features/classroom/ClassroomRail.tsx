@@ -2,6 +2,7 @@ import { IconButton } from "@mui/material";
 import type { ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { ChevronLeftIcon, ChevronRightIcon } from "../../components/icons";
+import { useNeighbourSlide } from "../../hooks/useSlideIn";
 import { useSwipe } from "../../hooks/useSwipe";
 
 type ClassroomRailProps = {
@@ -44,7 +45,8 @@ function LessonArrow({
 
 /**
  * Side bar of the seating plan in landscape: everything around the plan in one column, so the
- * plan gets the whole height. Swiping the title goes to the previous or next lesson.
+ * plan gets the whole height. Swiping the title goes to the previous or next lesson, which
+ * slides in from that side.
  */
 export function ClassroomRail({
   back,
@@ -61,6 +63,8 @@ export function ClassroomRail({
     const to = direction == 1 ? next : previous;
     if (to) navigate(to, { replace: true });
   });
+  const titleSlide = useNeighbourSlide<HTMLDivElement>(previous, next);
+  const subtitleSlide = useNeighbourSlide<HTMLSpanElement>(previous, next);
   return (
     <aside
       // No padding at the top: the way back sits level with the speed dial in the corner
@@ -79,14 +83,19 @@ export function ClassroomRail({
             className="mt-3 flex touch-pan-y flex-col items-center gap-1 text-center compact:mt-2"
             data-help="Klasse und Datum der Stunde; Pfeile oder Wischen über den Titel springen zur vorherigen oder nächsten Stunde."
           >
-            <div className="flex flex-wrap items-center justify-center gap-1.5 leading-tight font-bold tracking-tight">
+            <div
+              ref={titleSlide}
+              className="flex flex-wrap items-center justify-center gap-1.5 leading-tight font-bold tracking-tight"
+            >
               {title}
             </div>
             <div className="flex items-center gap-2">
               <LessonArrow to={previous} label="Vorherige Stunde">
                 <ChevronLeftIcon size={20} />
               </LessonArrow>
-              <span className="text-xs text-muted">{subtitle}</span>
+              <span ref={subtitleSlide} className="text-xs text-muted">
+                {subtitle}
+              </span>
               <LessonArrow to={next} label="Nächste Stunde">
                 <ChevronRightIcon size={20} />
               </LessonArrow>

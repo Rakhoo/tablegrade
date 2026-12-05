@@ -1,6 +1,7 @@
 import { IconButton } from "@mui/material";
 import type { ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
+import { useNeighbourSlide } from "../hooks/useSlideIn";
 import { useSwipe } from "../hooks/useSwipe";
 import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
 
@@ -45,9 +46,10 @@ function Arrow({
 
 /**
  * Header of a page: the way back at the left and the centered title, optionally between
- * arrows; swiping the title goes there too. The right end stays free for the speed dial. Small
- * screens give the arrows the whole room between the way back and the speed dial, so they
- * keep their place whatever the title's width.
+ * arrows; swiping the title goes there too, and the new title slides in from that side. The
+ * right end stays free for the speed dial. Small screens give the arrows the whole room
+ * between the way back and the speed dial, so they keep their place whatever the title's
+ * width.
  */
 export function PageHeader({
   back,
@@ -59,6 +61,7 @@ export function PageHeader({
 }: PageHeaderProps) {
   const navigate = useNavigate();
   const arrows = previous !== undefined || next !== undefined;
+  const slide = useNeighbourSlide<HTMLDivElement>(previous, next);
   const swipe = useSwipe((direction) => {
     const to = direction == 1 ? next : previous;
     if (to) navigate(to, { replace: true });
@@ -83,6 +86,7 @@ export function PageHeader({
           />
         )}
         <div
+          ref={slide}
           {...(arrows ? swipe : {})}
           className="min-w-56 touch-pan-y text-center portrait:min-w-44 compact:flex compact:min-h-10 compact:min-w-0 compact:flex-1 compact:flex-col compact:justify-center"
         >
