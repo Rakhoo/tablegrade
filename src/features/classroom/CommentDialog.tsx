@@ -4,9 +4,12 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  IconButton,
+  InputAdornment,
   TextField,
 } from "@mui/material";
 import { useState } from "react";
+import { TrashIcon } from "../../components/icons";
 
 /** Yellow field of the class comment, matching its badges. */
 const CLASS_FIELD = {
@@ -81,13 +84,32 @@ export function CommentDialog({
           value={classText}
           onChange={(event) => setClassText(event.target.value)}
           sx={CLASS_FIELD}
+          slotProps={{
+            input: {
+              endAdornment: classComment && (
+                <InputAdornment position="end" className="self-start">
+                  <IconButton
+                    color="error"
+                    size="small"
+                    aria-label="Kommentar für alle Stunden löschen"
+                    data-help="Löscht den Kommentar für alle Stunden der Klasse; der Kommentar der Stunde bleibt."
+                    // Keeps what was typed for the lesson
+                    onClick={() => void save(lessonText, "")}
+                  >
+                    <TrashIcon size={18} />
+                  </IconButton>
+                </InputAdornment>
+              ),
+            },
+          }}
         />
       </DialogContent>
       <DialogActions>
-        {(lessonComment || classComment) && (
+        {lessonComment && (
           <Button
             color="error"
-            onClick={() => void save("", "")}
+            // Only the lesson's comment; the class comment has its own button
+            onClick={() => void save("", classText)}
             sx={{ mr: "auto" }}
           >
             Löschen

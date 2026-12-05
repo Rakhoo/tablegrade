@@ -36,7 +36,7 @@ export function ClearLessonDialog({
   const options: { part: keyof LessonParts; label: string }[] = [
     { part: "warnings", label: "Ermahnungen" },
     { part: "grades", label: "Bewertungen" },
-    { part: "comments", label: "Kommentare" },
+    { part: "comments", label: "Kommentare der Stunde" },
   ];
   // Everything that exists is preselected
   const [parts, setParts] = useState<LessonParts>({
