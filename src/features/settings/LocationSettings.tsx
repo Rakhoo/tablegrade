@@ -28,6 +28,7 @@ import { getOrphanedEntries } from "../../lib/lessons";
 import {
   createCalendar,
   FIRST_SCHOOL_YEAR,
+  getSchoolYear,
   getBaseLastSchoolYear,
 } from "../../lib/schoolYear";
 import { FEDERAL_STATES } from "../../lib/settings";
@@ -71,11 +72,21 @@ export function LocationSettings({ schoolClasses }: LocationSettingsProps) {
   const [busy, setBusy] = useState(false);
 
   const [lastSchoolYear, setLastSchoolYear] = useState(getBaseLastSchoolYear);
+  // The school year of today; without the summer holidays it starts on August 1st
+  const [currentYear, setCurrentYear] = useState(() =>
+    getSchoolYear(new Date(), createCalendar([], [])),
+  );
 
   useEffect(() => {
     // Offline the assumed year stays, which is fine for an offer
     fetchLastSchoolYear(settings.federalState)
       .then(setLastSchoolYear)
+      .catch(() => undefined);
+    // The summer holidays of this calendar year tell whether the new school year started
+    fetchHolidays(settings.federalState, [new Date().getFullYear()])
+      .then((holidays) =>
+        setCurrentYear(getSchoolYear(new Date(), createCalendar(holidays, []))),
+      )
       .catch(() => undefined);
   }, [settings.federalState]);
 
@@ -227,6 +238,7 @@ export function LocationSettings({ schoolClasses }: LocationSettingsProps) {
         <SchoolYearDialog
           edited={yearDialog == "new" ? undefined : yearDialog}
           freeYears={freeYears}
+          defaultYear={currentYear}
           onClose={() => setYearDialog(null)}
           onSave={(saved) => {
             setYearDialog(null);

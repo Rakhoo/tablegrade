@@ -555,7 +555,8 @@ never gets a backup over it, so other devices cannot lose their data.
 - **School years** are added in the settings, each with the start of its second half (no API
   exists for these dates; default February 1st). The settings only show both; a dialog
   (`SchoolYearDialog.tsx`) sets them when adding a year, also in the first setup, and changes
-  the start later (pencil button). Possible are 2019/20 up to the latest year whose
+  the start later (pencil button). Adding offers the current school year first (by the
+  state's summer holidays, offline August 1st), or the next one not in use. Possible are 2019/20 up to the latest year whose
   starting summer holidays the API knows, at least the current year + 2. The API lacks the
   summer holidays 2019 (constants in `src/services/holidays.ts`); summer holidays it does not
   know yet are estimated from the latest known ones and replaced once it has them. A school year starts the day after the summer

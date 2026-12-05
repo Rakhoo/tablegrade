@@ -19,9 +19,15 @@ type SchoolYearDialogProps = {
   edited?: SchoolYearValue;
   /** Years that can be added, newest first; only used when adding. */
   freeYears: number[];
+  /** Year chosen first when adding: the current school year, or the next one not in use. */
+  defaultYear: number;
   onSave: (value: SchoolYearValue) => void;
   onClose: () => void;
 };
+
+/** The earliest of `years` (newest first) from `start` on; the newest if all lie before it. */
+const getFirstYearFrom = (start: number, years: number[]) =>
+  years.filter((year) => year >= start).at(-1) ?? years[0];
 
 /** The second half starts between January and March of the year after the start. */
 const isInRange = (year: number, date: string) =>
@@ -34,10 +40,13 @@ const isInRange = (year: number, date: string) =>
 export function SchoolYearDialog({
   edited,
   freeYears,
+  defaultYear,
   onSave,
   onClose,
 }: SchoolYearDialogProps) {
-  const [year, setYear] = useState(edited?.year ?? freeYears[0]);
+  const [year, setYear] = useState(
+    () => edited?.year ?? getFirstYearFrom(defaultYear, freeYears),
+  );
   const [secondHalfStart, setSecondHalfStart] = useState(
     edited?.secondHalfStart ?? getDefaultSecondHalfStart(year),
   );
