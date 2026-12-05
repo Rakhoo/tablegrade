@@ -193,7 +193,7 @@ export function OptionPicker({ request, onClose }: OptionPickerProps) {
                             : option.key == selected
                               ? "bg-brand-100 ring-2 ring-brand-300"
                               : "bg-brand-50") +
-                          (option.danger ? " text-red-600" : "")
+                          (option.danger ? " text-danger-text" : "")
                         }
                         onClick={() => {
                           onPick(option.key);

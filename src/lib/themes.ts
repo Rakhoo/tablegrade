@@ -10,96 +10,120 @@ type ThemePalette = {
   accent: string[];
 };
 
-/** Selectable color themes; each one derives its own dark mode. */
+/**
+ * Selectable color themes: each one an ink on its paper, as in DESIGN.md. The ink is the
+ * action color, the paper tints the canvas and the classroom floor, the accent is a counter
+ * color for hints. Each theme derives its own dark mode.
+ */
 export const THEMES = {
-  // The "Stempelkarte" palette of DESIGN.md: ink indigo with a warm stamp accent
-  stamp: {
-    label: "Stempel",
+  royal: {
+    label: "Königsblau",
     brand: [
-      "#f2f3fd",
-      "#e7e8fb",
-      "#cfd1f3",
-      "#a9add9",
-      "#7d82c6",
-      "#5459b0",
-      "#3b3f9e",
-      "#2d3180",
+      "#eef3fc",
+      "#dde7f8",
+      "#bccff1",
+      "#8fb0e6",
+      "#5d89d6",
+      "#3a68c2",
+      "#2350a8",
+      "#1b3d82",
     ],
-    accent: ["#fdf8f1", "#fdf0dc", "#d08a3a"],
+    accent: ["#fdf7ec", "#faecd2", "#d39a3a"],
   },
-  lavender: {
-    label: "Lavendel",
+  petrol: {
+    label: "Petrol",
     brand: [
-      "#f6f2ff",
-      "#ede6ff",
-      "#ddd0ff",
-      "#c5b1fb",
-      "#a68cf2",
-      "#8a6be5",
-      "#7352d0",
-      "#5c3fae",
+      "#edf6f7",
+      "#d8edef",
+      "#b2dadf",
+      "#7fbfc7",
+      "#4a9da8",
+      "#2d7f8b",
+      "#1f6772",
+      "#18525b",
     ],
-    accent: ["#fff6fa", "#fde8f1", "#ec8ab4"],
+    accent: ["#fdf4f1", "#fae4dc", "#d8775a"],
   },
-  ocean: {
-    label: "Ozean",
+  green: {
+    label: "Tannengrün",
     brand: [
-      "#eff8ff",
-      "#dbeefe",
-      "#bddffc",
-      "#8ec9f7",
-      "#57a9ee",
-      "#2f8bdc",
-      "#1f6fc0",
-      "#1a599b",
+      "#eef6f2",
+      "#dcece4",
+      "#b9d9c9",
+      "#8bbfa6",
+      "#5a9e7f",
+      "#3a8062",
+      "#2a684f",
+      "#20523e",
     ],
-    accent: ["#effcfa", "#d6f5ef", "#4cc9b0"],
+    accent: ["#fbf8ee", "#f3ecd2", "#b9973e"],
   },
-  sage: {
-    label: "Salbei",
+  violet: {
+    label: "Violett",
     brand: [
-      "#f2f8f2",
-      "#e1efe1",
-      "#c6e0c7",
-      "#9fcaa2",
-      "#72ac77",
-      "#4f9156",
-      "#3c7544",
-      "#305e37",
+      "#f5f1fb",
+      "#ebe3f7",
+      "#d6c6ef",
+      "#b89de3",
+      "#9471d1",
+      "#7550ba",
+      "#5f3aa0",
+      "#4a2d7e",
     ],
-    accent: ["#fbf8ef", "#f5eed8", "#d9bf78"],
+    accent: ["#fdf3f6", "#f9e3ea", "#cf6f8f"],
   },
-  coral: {
-    label: "Koralle",
+  sepia: {
+    label: "Sepia",
     brand: [
-      "#fff4f1",
-      "#ffe5de",
-      "#ffcdc1",
-      "#ffa795",
-      "#f97f66",
-      "#e9604a",
-      "#cc4736",
-      "#a8392b",
+      "#f8f3ee",
+      "#f0e6dc",
+      "#e0ccb8",
+      "#c9a98a",
+      "#a9825f",
+      "#8a6444",
+      "#714f35",
+      "#5a3e2a",
     ],
-    accent: ["#fff9ec", "#ffefcc", "#f5bd55"],
+    accent: ["#f2f6f8", "#e2ebf0", "#5f8aa3"],
   },
-  slate: {
-    label: "Schiefer",
+  graphite: {
+    label: "Graphit",
     brand: [
-      "#f4f6f9",
-      "#e6ebf1",
-      "#cfd7e2",
-      "#a9b6c7",
-      "#7d8ea6",
-      "#5c6f8a",
-      "#465872",
-      "#38465c",
+      "#f3f4f6",
+      "#e6e8ec",
+      "#cdd1d9",
+      "#a9afbb",
+      "#7f8796",
+      "#5f6777",
+      "#4a5161",
+      "#383e4b",
     ],
-    accent: ["#f5f3f9", "#e9e6f2", "#9d93c0"],
+    accent: ["#f2f6fb", "#e3ecf6", "#4f7cc0"],
   },
 } satisfies Record<string, ThemePalette>;
 
 export type ThemeId = keyof typeof THEMES;
+
+/** The theme of new installations. */
+export const DEFAULT_THEME: ThemeId = "royal";
+
+/** Ids of earlier themes, mapped to the nearest current one, e.g. from old backups. */
+const FORMER_THEMES: Record<string, ThemeId> = {
+  stamp: "royal",
+  ocean: "royal",
+  lavender: "violet",
+  sage: "green",
+  coral: "sepia",
+  slate: "graphite",
+};
+
+/** A stored theme id as a current one; unknown ids get the default theme. */
+export const toThemeId = (id: string): ThemeId =>
+  Object.hasOwn(THEMES, id)
+    ? (id as ThemeId)
+    : Object.hasOwn(FORMER_THEMES, id)
+      ? FORMER_THEMES[id]
+      : DEFAULT_THEME;
 
 const BRAND_STEPS = [50, 100, 200, 300, 400, 500, 600, 700];
 
@@ -112,13 +136,15 @@ export function getThemeTokens(id: ThemeId, dark: boolean) {
     : mixColors(brand[1], "#ffffff", 0.45);
   const surface = dark ? mixColors(brand[7], "#14141c", 0.68) : "#ffffff";
 
-  // In dark mode the light steps become tinted dark surfaces, the main color stays
+  // In dark mode the light steps become tinted dark surfaces, the main color stays for
+  // actions (white text on it keeps 4.5:1) and 700 turns light for text on tints
   const brandScale = dark
-    ? [0.82, 0.72, 0.58, 0.4, 0.2, 0, 0, -0.35].map((amount) =>
-        amount < 0
-          ? mixColors(main, "#ffffff", -amount)
-          : mixColors(main, surface, amount),
-      )
+    ? [
+        ...[0.9, 0.84, 0.7, 0.5, 0.28, 0, 0].map((amount) =>
+          mixColors(main, surface, amount),
+        ),
+        mixColors(main, "#ffffff", 0.45),
+      ]
     : brand;
   const accentScale = dark
     ? [mixColors(accent[2], surface, 0.86), mixColors(accent[2], surface, 0.74)]
@@ -144,6 +170,13 @@ export function getThemeTokens(id: ThemeId, dark: boolean) {
     "blush-400": accent[2],
     "warning-1": dark ? mixColors("#e3a400", surface, 0.72) : "#fff3c4",
     "warning-2": dark ? mixColors("#d6455d", surface, 0.68) : "#ffdde3",
+    // State colors, the same hues in every theme: fills carry white text, `danger-text` is
+    // for text on surfaces
+    success: dark ? "#4fae7c" : "#1f6e43",
+    caution: dark ? "#e0a33c" : "#b86e00",
+    danger: "#b42d1c",
+    "danger-text": dark ? "#f28b7f" : "#b42d1c",
+    "danger-tint": dark ? mixColors("#b42d1c", surface, 0.75) : "#fbe7e4",
     // Yellow of the class comments, unlike the lesson comments in the theme's colors
     "note-100": dark ? mixColors("#f2c200", surface, 0.78) : "#fff7c2",
     "note-600": dark ? "#f2c94c" : "#a37800",
@@ -153,5 +186,6 @@ export function getThemeTokens(id: ThemeId, dark: boolean) {
     ink: string;
     muted: string;
     line: string;
+    danger: string;
   };
 }

@@ -153,8 +153,8 @@ export function TimetablePage() {
   const calendarSwipe = useSwipe(switchMonth);
 
   /**
-   * Marks all days of the selected week as one continuous pill. Today is highlighted softly,
-   * or as a white dot inside the pill when it belongs to the selected week. Days of the
+   * Marks all days of the selected week as one continuous bar. Today is highlighted softly,
+   * or as a white square inside the bar when it belongs to the selected week. Days of the
    * neighboring months are shown to complete the weeks, but grayed out.
    */
   const weekDayClass = (day: Date, isOutsideMonth: boolean) => {
@@ -169,20 +169,20 @@ export function TimetablePage() {
     if (isOutsideMonth) {
       const outsideEdge =
         day.getDay() == 1
-          ? "rounded-l-full"
+          ? "rounded-l-sm"
           : day.getDay() == 5
-            ? "rounded-r-full"
+            ? "rounded-r-sm"
             : "";
       return `${base} rounded-none ${outsideEdge} bg-brand-300 font-semibold text-white/90 hover:bg-brand-400 focus:bg-brand-300`;
     }
     const edge =
       day.getDay() == 1
-        ? "rounded-l-full"
+        ? "rounded-l-sm"
         : day.getDay() == 5
-          ? "rounded-r-full"
+          ? "rounded-r-sm"
           : "";
     const todayDot = isToday(day)
-      ? "bg-[radial-gradient(circle,white_0_15px,transparent_16px)] font-bold text-brand-700"
+      ? "bg-[linear-gradient(white,white)] bg-size-[28px_28px] bg-center bg-no-repeat font-bold text-brand-700"
       : "text-white";
     return `${base} rounded-none ${edge} bg-brand-600 font-semibold ${todayDot} hover:bg-brand-700 focus:bg-brand-600`;
   };
@@ -204,7 +204,7 @@ export function TimetablePage() {
       <button
         type="button"
         disabled={!compact}
-        className="rounded-2xl px-2 text-center leading-tight text-ink active:bg-brand-100 short:flex short:items-baseline short:gap-2"
+        className="rounded-sm px-2 text-center leading-tight text-ink active:bg-brand-100 short:flex short:items-baseline short:gap-2"
         onClick={() => setCalendarOpen(true)}
         data-help={compact ? "Öffnet den Kalender." : undefined}
       >

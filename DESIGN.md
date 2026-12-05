@@ -2,26 +2,26 @@
 name: Notenfeder
 description: Offline teaching companion for timetable, seating plan and grades. Calm, precise, built for the classroom.
 colors:
-  canvas: "#eef0f4"
+  canvas: "#ecf2fb"
   surface: "#ffffff"
-  surface-sunken: "#eef0f4"
+  surface-sunken: "#ecf2fb"
   row-alt: "#f5f6fa"
-  ink: "#1d2a4a"
-  muted: "#4d5875"
-  line: "#dde1ea"
+  ink: "#161d38"
+  muted: "#435174"
+  line: "#e9effa"
   control-border: "#7f88a3"
-  action: "#3b3f9e"
-  action-strong: "#2d3180"
-  action-tint: "#e7e8fb"
-  floor: "#e7e8fb"
-  floor-dot: "#a9aed3"
+  action: "#2350a8"
+  action-strong: "#1b3d82"
+  action-tint: "#dde7f8"
+  floor: "#dde7f8"
+  floor-dot: "#8fb0e6"
   success: "#1f6e43"
   success-tint: "#e2efe7"
-  warning: "#8c4a06"
+  warning: "#b86e00"
   warning-tint: "#fdf0dc"
   error: "#b42d1c"
   error-tint: "#fbe7e4"
-  focus: "#3b3f9e"
+  focus: "#2350a8"
 typography:
   display:
     fontFamily: "Literata, Georgia, serif"
@@ -173,9 +173,14 @@ and keep the small angles, as seats nearly touch. The completion check is a whit
 by −6°. Tool bars, pickers and settings show the symbols straight. Only photos stay round.
 The nib remains the brand mark, the "Vorschlag" tool and the loading indicator.
 
-The default theme *Stempel* carries the palette of this file. The other colour themes
-(Lavendel, Ozean, Salbei, Koralle, Schiefer, …) stay selectable. A theme
-remaps the `action`, `floor` and tint roles; neutrals, shapes and type stay as defined here.
+**Themes are inks on paper.** Each theme is a writing ink (the `action` colour) on its paper
+(the tinted canvas and floor), with a counter colour for hints: *Königsblau* (the default and
+the palette of this file, the classic school ink), *Petrol*, *Tannengrün*, *Violett*, *Sepia*
+and *Graphit*. A theme remaps the `action`, `floor` and tint roles; neutrals, state colours,
+shapes and type stay as defined here. Each theme derives its own dark mode, in which the
+paper becomes a dark tinted surface and white text on the action colour keeps 4.5:1. State
+colours are tokens (`success`, `caution`, `danger`, `danger-text`, `danger-tint`), never
+raw palette classes.
 
 **Key Characteristics:**
 
@@ -188,45 +193,52 @@ remaps the `action`, `floor` and tint roles; neutrals, shapes and type stay as d
 
 ## Colors
 
-Blue-black ink and one stamp blue on white and cool gray, with a fixed semantic set for states.
+Blue-black text and one school ink on white card stock and its tinted paper, with a fixed
+semantic set for states. The values below are those of the default theme *Königsblau*.
 
 ### Primary
 
-- **Stempelblau** (#3b3f9e): the action colour. Primary buttons, the active mode, the selected
-  tool, the speed dial button, the current column header of the overview, focus rings. White text
-  on it reaches 8.8:1. Never a decoration or a large fill.
-- **Stempelblau dunkel** (#2d3180): hover and pressed state; text on `action-tint`.
-- **Stempelblau hell** (#e7e8fb): selected week and today in the timetable, the current column of
-  the overview, secondary tints.
+- **Königsblau** (#2350a8): the action colour. Primary buttons, the active mode, the selected
+  tool, the speed dial button, the selected week, the current column header of the overview,
+  focus rings. White text on it reaches 7.5:1. Never a decoration or a large fill.
+- **Königsblau dunkel** (#1b3d82): hover and pressed state; text on `action-tint`.
+- **Königsblau hell** (#dde7f8): today in the calendar, the classroom floor, secondary tints.
 
 ### Neutral
 
-- **Canvas** (#eef0f4): page ground behind the cards. Flat colour, no gradients or halos.
+- **Paper** (#ecf2fb): page ground behind the cards, the brand's lightest tint. Flat colour, no
+  gradients or halos.
 - **Karton** (#ffffff): cards, tiles, dialogs.
-- **Surface-sunken** (#eef0f4): wells inside a card, toggle tracks.
-- **Row-alt** (#f5f6fa): every second row of the overview. The rows use only white and this
-  neutral; colour stays with the columns and the grades.
-- **Tinte** (#1d2a4a): all primary text and icons. 12.4:1 on canvas.
-- **Muted** (#4d5875): secondary text, captions, inactive controls. 6.2:1 on canvas, 7.1:1 on
-  white.
-- **Line** (#dde1ea): borders of cards and tiles, table rules, dividers.
+- **Row-alt** (#f5f6fa): every second row of the overview, a neutral mixed from `line`. The rows
+  use only white and this neutral; colour stays with the columns and the grades.
+- **Tinte** (#161d38): all primary text and icons. 14.7:1 on the paper.
+- **Muted** (#435174): secondary text, captions, inactive controls. 7.9:1 on white.
+- **Line** (#e9effa): borders of cards and tiles, table rules, dividers.
 - **Control-border** (#7f88a3): borders of inputs and outlined controls, 3.5:1 on white.
 
 ### Semantic
 
-- **Success** (#1f6e43 on #e2efe7): complete lesson check mark, report part columns, sync ok.
-- **Warning** (#8c4a06 on #fdf0dc): *Ermahnt*, `AUSFALL`, attention dot for a step to take.
-- **Error** (#b42d1c on #fbe7e4): *Maßnahme*, sync error, destructive actions such as "Stunde
-  zurücksetzen".
+The same in every theme, as tokens:
+
+- **Success** (`success`, #1f6e43): complete lesson check mark, sync ok.
+- **Caution** (`caution`, #b86e00): attention dot for a step to take, pending sync. *Ermahnt*
+  uses its own yellow tint.
+- **Danger** (`danger` #b42d1c as fill with white text, `danger-text` for text, `danger-tint`
+  behind destructive confirmations): *Maßnahme*, sync error, destructive actions such as
+  "Stunde zurücksetzen".
 
 State is never colour alone: every state also has an icon, a symbol or a word.
 
 ### Class colours
 
 The subject sets the hue and the level the shade (5 light, Q2 dark), see
-`src/lib/subjectColors.ts`. A lesson tile shows the tint as fill plus a **full 1px border** in
-the accent; the seating plan rail shows it as a dot before the class name. Text on a class tint
-uses the palette's text shade.
+`src/lib/subjectColors.ts`. Eight hues sit evenly around the colour wheel at equal lightness
+and chroma (blue, ochre, orange, teal, olive, violet, green, red), so no hue family dominates.
+A seeded hash spreads common subjects evenly and keeps usual subject pairs apart. Each hue takes
+18% of the theme's ink, and the fill and text are CSS `color-mix` with the theme's surface and
+ink, so the class colours follow the theme and its dark mode. A lesson tile shows the tint as
+fill plus a **full 1px border** in the hue; the seating plan rail shows it as a dot before the
+class name. Text on a class tint keeps 4.5:1 in every theme, light and dark.
 
 ### Settings colours
 
@@ -235,7 +247,7 @@ directions never change them; they look the same in every theme and in exports.
 
 ### Classroom floor
 
-The seating plan sits on a light floor (`floor`, #e7e8fb) with a darker dot grid (`floor-dot`).
+The seating plan sits on a light floor (`floor`, #dde7f8) with a darker dot grid (`floor-dot`).
 The dots show the half-seat grid used for arranging, so they are function, not decoration. A
 strong colour on the whole floor would compete with the grade colours.
 

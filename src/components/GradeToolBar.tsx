@@ -36,7 +36,7 @@ export function ExtraToolIcon({
   }
   return (
     <span
-      className="flex items-center justify-center rounded-sm text-red-500"
+      className="flex items-center justify-center rounded-sm text-danger-text"
       style={{ width: size, height: size }}
     >
       <TrashIcon size={size * 0.5} />

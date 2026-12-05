@@ -89,7 +89,7 @@ function SpeedDialItem({
       <span
         className={
           "flex h-11 flex-1 flex-col items-center justify-center px-3.5 text-center text-sm leading-tight font-medium " +
-          (danger ? "text-red-600" : "text-ink")
+          (danger ? "text-danger-text" : "text-ink")
         }
       >
         <span className="whitespace-nowrap">{label}</span>
@@ -129,7 +129,7 @@ function SpeedDialItem({
         <span
           className={
             "relative flex h-11 w-[5.5rem] shrink-0 items-center justify-center rounded-sm " +
-            (danger ? "bg-red-600 text-white" : "bg-brand-50 text-brand-700")
+            (danger ? "bg-danger text-white" : "bg-brand-50 text-brand-700")
           }
         >
           {icon}

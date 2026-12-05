@@ -4,7 +4,7 @@ import type {
   GradeSymbol,
   NotGradedSymbol,
 } from "./gradeSymbols";
-import type { ColorMode, ThemeId } from "./themes";
+import { DEFAULT_THEME, type ColorMode } from "./themes";
 
 /** Federal states with their slug in the mehr-schulferien.de API. */
 export const FEDERAL_STATES = [
@@ -57,7 +57,7 @@ const DEFAULT_SYMBOLS: Record<number, GradeSymbol> = {
 /** All settings of the app; stored as JSON in the database, so backups include them. */
 export const DEFAULT_SETTINGS = {
   federalState: "nordrhein-westfalen",
-  theme: "stamp" as ThemeId,
+  theme: DEFAULT_THEME,
   colorMode: "system" as ColorMode,
   gradeSymbols: Object.fromEntries(
     GRADE_VALUES.map((value) => [

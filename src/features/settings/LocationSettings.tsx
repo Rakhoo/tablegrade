@@ -267,7 +267,7 @@ export function LocationSettings({ schoolClasses }: LocationSettingsProps) {
               ` ${pending.removedClasses.length} Klassen des entfernten Schuljahres mit allen Noten.`}
           </p>
           <FormControlLabel
-            className="rounded-2xl bg-red-50 py-1 pr-3 text-gray-900"
+            className="rounded-md bg-danger-tint py-1 pr-3 text-ink"
             control={
               <Checkbox
                 color="error"

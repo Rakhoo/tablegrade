@@ -6,6 +6,7 @@ import {
 } from "@mui/material";
 import { LegalLinks } from "../../components/legal/LegalLinks";
 import { useAppTheme } from "../../hooks/useAppTheme";
+import { DEFAULT_THEME } from "../../lib/themes";
 import { SITE_URL } from "../../lib/site";
 import { InstallSteps } from "./InstallSteps";
 
@@ -15,7 +16,7 @@ import { InstallSteps } from "./InstallSteps";
  */
 export function InstallPage() {
   // The light palette of the app, whatever the device prefers, like the landing site
-  const theme = useAppTheme("stamp", "light");
+  const theme = useAppTheme(DEFAULT_THEME, "light");
   return (
     <StyledEngineProvider enableCssLayer>
       <GlobalStyles styles="@layer theme, base, mui, components, utilities;" />

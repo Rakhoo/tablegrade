@@ -14,8 +14,9 @@ Visual system: the angular "Stempelkarte" described in [DESIGN.md](DESIGN.md). F
 cards with 1px lines on a calm canvas, small radii (3–6 px), grades, duties and traits as
 square stamps, round only for photos. Headings use Literata, everything else Public Sans
 (both self-hosted in `src/assets/fonts/`, precached for offline use). Text is at least 12 px,
-except names fitted into small seats. The default theme is *Stempel* (ink indigo); the other
-themes stay selectable.
+except names fitted into small seats. The themes are inks on paper: *Königsblau*
+(default), *Petrol*, *Tannengrün*, *Violett*, *Sepia* and *Graphit*, each with its own dark
+mode (`src/lib/themes.ts`); settings and backups with a former theme get the nearest new one.
 
 The app was called "tablegrade" before. The repository and the database file in the browser
 (`tablegrade.sqlite3`) keep that name, as renaming them would break the deployment or lose

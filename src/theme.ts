@@ -21,7 +21,7 @@ export const createAppTheme = (
         mode: dark ? "dark" : "light",
         primary: { main: tokens["brand-600"], light: tokens["brand-100"] },
         secondary: { main: tokens["blush-400"] },
-        error: { main: "#d6455d" },
+        error: { main: tokens["danger-text"] },
         text: { primary: tokens.ink, secondary: tokens.muted },
         background: { default: tokens.canvas, paper: tokens.surface },
         divider: tokens.line,

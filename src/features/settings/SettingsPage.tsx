@@ -2,6 +2,7 @@ import { Button, Tab, Tabs } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import { useLoaderData, useSearchParams } from "react-router";
 import { SpeedDialLayout } from "../../components/SpeedDial";
+import { PageHeader } from "../../components/PageHeader";
 import { ReturnButton } from "../../components/ReturnButton";
 import { resetEditHistory } from "../../hooks/useEditHistory";
 import { SettingsCards } from "./SettingsCards";
@@ -88,29 +89,32 @@ export function SettingsPage() {
 
   return (
     <SpeedDialLayout entries={[]}>
-      <header className="flex items-center gap-3">
-        {compact && chosenTab ? (
-          <Button
-            startIcon={<ChevronLeftIcon />}
-            className="pl-2"
-            data-help="Zurück zur Liste der Themen."
-            onClick={() => setSearchParams({}, { replace: true })}
+      <PageHeader
+        back={
+          compact && chosenTab ? (
+            <Button
+              startIcon={<ChevronLeftIcon />}
+              className="pl-2"
+              data-help="Zurück zur Liste der Themen."
+              onClick={() => setSearchParams({}, { replace: true })}
+            >
+              Themen
+            </Button>
+          ) : (
+            <ReturnButton fallback={paths.timetable()} />
+          )
+        }
+        title={
+          <h1
+            // Hidden: tapping the title of "Daten und Export" often enough shows the developer options
+            onClick={compact ? countDevTap : undefined}
           >
-            Themen
-          </Button>
-        ) : (
-          <ReturnButton fallback={paths.timetable()} />
-        )}
-        <h1
-          className="text-xl font-bold tracking-tight"
-          // Hidden: tapping the title of "Daten und Export" often enough shows the developer options
-          onClick={compact ? countDevTap : undefined}
-        >
-          {compact && chosenTab
-            ? TABS.find((option) => option.key == chosenTab)?.label
-            : "Einstellungen"}
-        </h1>
-      </header>
+            {compact && chosenTab
+              ? TABS.find((option) => option.key == chosenTab)?.label
+              : "Einstellungen"}
+          </h1>
+        }
+      />
       {showList ? (
         <nav
           className="card flex flex-col px-2 py-1"

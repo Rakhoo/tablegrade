@@ -2,8 +2,8 @@ import type { AttentionTone } from "../lib/attention";
 
 /** Dot color per tone. */
 const DOT_CLASSES: Record<AttentionTone, string> = {
-  warning: "bg-amber-500",
-  error: "bg-red-600",
+  warning: "bg-caution",
+  error: "bg-danger",
 };
 
 type AttentionDotProps = {

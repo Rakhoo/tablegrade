@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { DEFAULT_SETTINGS, type AppSettings } from "../../lib/settings";
+import { toThemeId } from "../../lib/themes";
 import { db } from "../client";
 import {
   classStudents,
@@ -14,7 +15,8 @@ import {
 
 /**
  * Returns all settings, unset ones with their default value. The former letter E for absent
- * students ("entschuldigt", also in old backups) becomes the letter A.
+ * students ("entschuldigt", also in old backups) becomes the letter A, a former theme the
+ * nearest current one.
  */
 export async function getSettings(): Promise<AppSettings> {
   const rows = await db.select().from(settings);
@@ -23,6 +25,7 @@ export async function getSettings(): Promise<AppSettings> {
   );
   if ((stored.absentSymbol as string) == "letterE")
     stored.absentSymbol = "letterA";
+  if (stored.theme) stored.theme = toThemeId(stored.theme);
   return {
     ...DEFAULT_SETTINGS,
     ...stored,

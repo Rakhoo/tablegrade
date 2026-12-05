@@ -24,10 +24,10 @@ const PHASE_TEXTS: Partial<Record<SyncStatus["phase"], string>> = {
 
 /** Dot color of the state per tone. */
 const STATE_DOTS: Record<SyncBadgeTone, string> = {
-  ok: "bg-emerald-500",
+  ok: "bg-success",
   busy: "bg-brand-500 animate-pulse",
-  warning: "bg-amber-500",
-  error: "bg-red-600",
+  warning: "bg-caution",
+  error: "bg-danger",
 };
 
 type SyncActiveProps = {
