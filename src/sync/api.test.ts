@@ -160,6 +160,7 @@ describe("session check", () => {
         hasPrfPasskey: true,
         signedInWith: null,
         approved: true,
+        rejected: false,
         contactEmail: null,
         accessNote: null,
       },
@@ -178,7 +179,12 @@ describe("session check", () => {
     );
     expect(sessionStatus(check)).toMatchObject({
       phase: "notApproved",
-      account: { approved: false, contactEmail: "a@b.de", hasDataKey: false },
+      account: {
+        approved: false,
+        rejected: false,
+        contactEmail: "a@b.de",
+        hasDataKey: false,
+      },
     });
   });
 

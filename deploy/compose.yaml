@@ -1,5 +1,5 @@
-# Notenfeder on the Hetzner Cloud server: Caddy (HTTPS, static sites, proxy), PostgreSQL and
-# the sync server twice (main and dev). Setup and operation: README.md in this folder.
+# Notenfeder on the Hetzner Cloud server: Caddy (HTTPS, static sites, proxy), PostgreSQL,
+# the sync server twice (main and dev) and ntfy for operator notifications. Setup and operation: README.md in this folder.
 # Updates of the server images come from the systemd timer notenfeder-update.timer.
 
 x-server: &server
@@ -78,6 +78,29 @@ services:
       TRUST_FORWARDED_FOR: "1"
     volumes:
       - ./data/dev:/data
+
+  # Push notifications to the operator's phone (new access requests). Only signed-in users may
+  # read or write; setup steps in README.md, section "Notifications".
+  ntfy:
+    image: binwiederhier/ntfy:v2
+    restart: unless-stopped
+    command: serve
+    environment:
+      NTFY_BASE_URL: https://ntfy.notenfeder.de
+      NTFY_BEHIND_PROXY: "true"
+      NTFY_AUTH_FILE: /var/lib/ntfy/user.db
+      NTFY_AUTH_DEFAULT_ACCESS: deny-all
+      NTFY_CACHE_FILE: /var/lib/ntfy/cache.db
+      NTFY_ENABLE_LOGIN: "true"
+      # iOS gets instant pushes only via ntfy.sh; it receives a hash of the message id, no content
+      NTFY_UPSTREAM_BASE_URL: https://ntfy.sh
+    volumes:
+      - ./data/ntfy:/var/lib/ntfy
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   caddy-data:

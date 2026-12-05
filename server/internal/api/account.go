@@ -57,11 +57,30 @@ func (s *Server) handlePutContact(w http.ResponseWriter, r *http.Request, sess s
 		writeError(w, newError(http.StatusBadRequest, "bad_request", "Der Text ist zu lang (höchstens 500 Zeichen)."))
 		return
 	}
+	before, err := s.store.GetUser(r.Context(), sess.UserID)
+	if err != nil {
+		writeError(w, err)
+		return
+	}
 	if err := s.store.SetContact(r.Context(), sess.UserID, email, note); err != nil {
 		writeError(w, err)
 		return
 	}
+	if isNewRequest(before, email, note) {
+		s.notifyAccessRequest()
+	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// isNewRequest reports whether an open account leaves its first contact data. Later edits of
+// the same request do not notify again.
+func isNewRequest(before store.User, email, note string) bool {
+	return before.IsOpen() && !hasRequest(before) && (email != "" || note != "")
+}
+
+// hasRequest reports whether the account left contact data, i.e. sent an access request.
+func hasRequest(u store.User) bool {
+	return u.ContactEmail != "" || u.AccessNote != ""
 }
 
 // validEmail accepts a bare address like "name@example.org", without display name.

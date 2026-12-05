@@ -67,7 +67,7 @@ keyWraps    id, userId, kind ('passkey' | 'recovery' | 'org'), credentialId?, al
 | `POST /auth/passkey/login/finish` | Verify, create a session. |
 | `GET  /auth/oidc/{provider}/config` | Client id, authorize URL, scopes for the browser. |
 | `POST /auth/oidc/{provider}/exchange` | Body: `code`, `codeVerifier`, `redirectUri`, `deviceName`. The server exchanges the code, verifies the ID token, creates an account if needed, returns a session. |
-| `GET  /auth/session` | Session check: `{ userId, deviceId, identities[], devices[], approved, contactEmail, accessNote, rpId }`. `rpId` is the WebAuthn RP ID; the app needs it for passkey requests without a server ceremony (unlocking via PRF), because the dev preview runs on a subdomain. |
+| `GET  /auth/session` | Session check: `{ userId, deviceId, identities[], devices[], approved, rejected, contactEmail, accessNote, rpId }`. `rpId` is the WebAuthn RP ID; the app needs it for passkey requests without a server ceremony (unlocking via PRF), because the dev preview runs on a subdomain. |
 | `POST /auth/logout` | End the session. |
 | `GET  /devices` / `POST /devices/{id}/revoke` / `PATCH /devices/{id}` | List, revoke, rename devices. |
 | `PUT  /account/contact` | Body `{ email, note }`: contact address and reason of the access request. Empty values delete. Response `204`. |
@@ -116,7 +116,9 @@ Response of a successful sign-in:
   devices, `PUT /account/contact` and `DELETE /account` work. Keys, records, photos, device
   link and WebSocket respond `403 not_approved`. The operator approves accounts with a command
   on the server (`notenfeder-server admin approve`, see `server/README.md`). Accounts from
-  before this change count as approved. Test sign-ins (`DEV_AUTH`) as well.
+  before this change count as approved. Test sign-ins (`DEV_AUTH`) as well. A rejected request
+  has `rejected: true` and stays `approved: false` (`admin reject`); `admin revoke` opens it
+  again. Older servers do not send `rejected`; the app reads it as `false`.
 - **Contact:** `email` is a plain address (without display name, at most 254 characters),
   `note` at most 500 characters. Purpose: approval, maintenance, payment. Both are stored in
   plaintext on the server (an exception to the "ciphertext only" principle, for this purpose)
@@ -366,3 +368,4 @@ closes. On disconnect the client reconnects with backoff (1 s to 60 s).
 | 2026-11-24 | Device link: `POST /link/{linkId}/key` and status `keyed`, so both devices show the check code before the confirmation. |
 | 2026-11-24 | Exactly one sign-in method per account: `exchange` with a session returns `409 conflict` (no more linking). |
 | 2026-11-24 | `GET /auth/session` returns `rpId` for unlocking via passkey. |
+| 2026-12-05 | `GET /auth/session` returns `rejected` for a rejected access request. |

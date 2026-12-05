@@ -627,7 +627,9 @@ the default:
   green state. A new account first waits for approval (`SyncPending.tsx`, view `pending`, badge
   "Freischaltung offen"): it sends the contact email (suggested from the sign-in) and a reason,
   then shows "Anfrage gesendet" with "Status prüfen" and "Anfrage ändern"; the server refuses
-  data until approval (`not_approved`). A server that needs a newer app pauses sync ("Update nötig", "Neu laden"). A
+  data until approval (`not_approved`). A rejected request shows "Anfrage abgelehnt" (badge
+  and hint) with only "Status prüfen". The developer gets a push via ntfy for new and, daily,
+  for open requests (`deploy/README.md`). A server that needs a newer app pauses sync ("Update nötig", "Neu laden"). A
   locked account without a data key on the server is new (`account.hasDataKey`), also after
   a Microsoft or Google sign-up; then the card shows the recovery key once (form that
   password managers offer to save, "Kopieren", "Drucken", "Als Datei speichern", warning that nobody can reset it) and asks for

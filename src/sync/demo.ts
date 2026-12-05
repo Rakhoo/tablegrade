@@ -59,6 +59,7 @@ async function signIn(provider: OidcProvider, deviceName: string) {
       hasPrfPasskey: !isNewUser,
       signedInWith: { provider, email: "lehrerin@example.org" },
       approved: true,
+      rejected: false,
       contactEmail: "lehrerin@example.org",
       accessNote: null,
     },

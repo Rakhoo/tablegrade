@@ -182,15 +182,15 @@ func (db *DB) CreateUserWithID(ctx context.Context, userID string) (store.User, 
 func (db *DB) GetUser(ctx context.Context, userID string) (store.User, error) {
 	u := store.User{ID: userID}
 	err := db.read.QueryRowContext(ctx,
-		`SELECT created_at, approved_at, contact_email, access_note FROM users WHERE id = ?`, userID).
-		Scan(&u.CreatedAt, &u.ApprovedAt, &u.ContactEmail, &u.AccessNote)
+		`SELECT created_at, approved_at, rejected_at, contact_email, access_note FROM users WHERE id = ?`, userID).
+		Scan(&u.CreatedAt, &u.ApprovedAt, &u.RejectedAt, &u.ContactEmail, &u.AccessNote)
 	return u, mapErr(err)
 }
 
 // ListUsers implements store.Store.
 func (db *DB) ListUsers(ctx context.Context) ([]store.User, error) {
 	rows, err := db.read.QueryContext(ctx,
-		`SELECT id, created_at, approved_at, contact_email, access_note FROM users ORDER BY created_at, id`)
+		`SELECT id, created_at, approved_at, rejected_at, contact_email, access_note FROM users ORDER BY created_at, id`)
 	if err != nil {
 		return nil, err
 	}
@@ -198,7 +198,7 @@ func (db *DB) ListUsers(ctx context.Context) ([]store.User, error) {
 	var users []store.User
 	for rows.Next() {
 		var u store.User
-		if err := rows.Scan(&u.ID, &u.CreatedAt, &u.ApprovedAt, &u.ContactEmail, &u.AccessNote); err != nil {
+		if err := rows.Scan(&u.ID, &u.CreatedAt, &u.ApprovedAt, &u.RejectedAt, &u.ContactEmail, &u.AccessNote); err != nil {
 			return nil, err
 		}
 		users = append(users, u)
@@ -209,6 +209,11 @@ func (db *DB) ListUsers(ctx context.Context) ([]store.User, error) {
 // SetApproved implements store.Store.
 func (db *DB) SetApproved(ctx context.Context, userID string, approvedAt int64) error {
 	return db.exec(ctx, `UPDATE users SET approved_at = ? WHERE id = ?`, approvedAt, userID)
+}
+
+// SetRejected implements store.Store.
+func (db *DB) SetRejected(ctx context.Context, userID string, rejectedAt int64) error {
+	return db.exec(ctx, `UPDATE users SET rejected_at = ? WHERE id = ?`, rejectedAt, userID)
 }
 
 // SetContact implements store.Store.

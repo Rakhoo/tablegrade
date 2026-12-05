@@ -20,7 +20,7 @@ type table struct {
 
 // tables in an order that satisfies the foreign keys.
 var tables = []table{
-	{"users", "id, created_at, latest_seq, purged_seq, link_failures, approved_at, contact_email, access_note", false},
+	{"users", "id, created_at, latest_seq, purged_seq, link_failures, approved_at, rejected_at, contact_email, access_note", false},
 	{"identities", "user_id, provider, subject, created_at", true},
 	{"passkeys", "credential_id, user_id, public_key, sign_count, transports, prf_capable, name, data, created_at", true},
 	{"devices", "id, user_id, name, created_at, last_seen_at, revoked_at", true},

@@ -45,6 +45,17 @@ func TestAdmin(t *testing.T) {
 	if got := run("pending"); !strings.Contains(got, u.ID) {
 		t.Errorf("revoke did not take back the approval:\n%s", got)
 	}
+	run("reject", u.ID)
+	if got := run("pending"); strings.Contains(got, u.ID) {
+		t.Errorf("rejected account still pending:\n%s", got)
+	}
+	if got := run("list"); !strings.Contains(got, "rejected") {
+		t.Errorf("list does not show the rejection:\n%s", got)
+	}
+	run("approve", u.ID)
+	if got := run("list"); strings.Contains(got, "rejected") {
+		t.Errorf("approve kept the rejection:\n%s", got)
+	}
 	if err := admin([]string{"approve", "nobody@example.org"}, &bytes.Buffer{}); err == nil {
 		t.Error("unknown account accepted")
 	}
