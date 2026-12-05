@@ -7,10 +7,11 @@ import {
   MenuItem,
   TextField,
 } from "@mui/material";
+import { format, parseISO } from "date-fns";
 import { useEffect, useState } from "react";
 import { useRevalidator, useRouteLoaderData } from "react-router";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
-import { TrashIcon } from "../../components/icons";
+import { PencilIcon, TrashIcon } from "../../components/icons";
 import {
   deleteEntries,
   deleteSchoolClass,
@@ -27,7 +28,6 @@ import { getOrphanedEntries } from "../../lib/lessons";
 import {
   createCalendar,
   FIRST_SCHOOL_YEAR,
-  getDefaultSecondHalfStart,
   getBaseLastSchoolYear,
 } from "../../lib/schoolYear";
 import { FEDERAL_STATES } from "../../lib/settings";
@@ -37,9 +37,13 @@ import {
   fetchLastSchoolYear,
   storeHolidays,
 } from "../../services/holidays";
+import { SchoolYearDialog, type SchoolYearValue } from "./SchoolYearDialog";
 import { SettingsSection } from "./SettingsSection";
 
 type SchoolYear = RootLoaderData["schoolYears"][number];
+
+/** The open school year dialog: a year to edit, or `"new"` to add one. */
+type YearDialog = SchoolYearValue | "new" | null;
 
 /** A planned change of state or school years, waiting for its confirmation if it deletes data. */
 type PendingChange = {
@@ -60,8 +64,7 @@ export function LocationSettings({ schoolClasses }: LocationSettingsProps) {
   const settings = useSettings();
   const { schoolYears } = useRouteLoaderData("root") as RootLoaderData;
   const { revalidate } = useRevalidator();
-  const [drafts, setDrafts] = useState<Record<number, string>>({});
-  const [newYear, setNewYear] = useState<number | "">("");
+  const [yearDialog, setYearDialog] = useState<YearDialog>(null);
   const [pending, setPending] = useState<PendingChange | null>(null);
   const [acknowledged, setAcknowledged] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -101,7 +104,6 @@ export function LocationSettings({ schoolClasses }: LocationSettingsProps) {
     }
     await saveSettings({ federalState: state });
     await storeHolidays(holidays, state, kept);
-    setDrafts({});
     await revalidate();
   };
 
@@ -175,95 +177,65 @@ export function LocationSettings({ schoolClasses }: LocationSettingsProps) {
         ))}
       </TextField>
 
-      {schoolYears.map(({ year, secondHalfStart }) => {
-        const draft = drafts[year] ?? secondHalfStart;
-        return (
-          <div key={year} className="flex items-center gap-2">
-            <span className="w-20 font-semibold">{formatSchoolYear(year)}</span>
-            <TextField
-              type="date"
-              size="small"
-              label="Beginn 2. Halbjahr"
-              value={draft}
-              onChange={(event) =>
-                setDrafts({ ...drafts, [year]: event.target.value })
-              }
-              slotProps={{
-                inputLabel: { shrink: true },
-                htmlInput: {
-                  min: `${year + 1}-01-01`,
-                  max: `${year + 1}-03-31`,
-                },
-              }}
-            />
-            {draft != secondHalfStart && draft && (
-              <Button
-                variant="contained"
-                size="small"
-                disabled={busy}
-                onClick={() =>
-                  requestChange(
-                    settings.federalState,
-                    schoolYears.map((other) =>
-                      other.year == year
-                        ? { year, secondHalfStart: draft }
-                        : other,
-                    ),
-                  )
-                }
-              >
-                Übernehmen
-              </Button>
-            )}
-            <IconButton
-              color="error"
-              aria-label={`${formatSchoolYear(year)} entfernen`}
-              disabled={busy}
-              onClick={() =>
-                requestChange(
-                  settings.federalState,
-                  schoolYears.filter((other) => other.year != year),
-                )
-              }
-              className="ml-auto"
-            >
-              <TrashIcon size={18} />
-            </IconButton>
-          </div>
-        );
-      })}
+      {schoolYears.map((schoolYear) => (
+        <div key={schoolYear.year} className="flex items-center gap-2">
+          <span className="w-20 font-semibold">
+            {formatSchoolYear(schoolYear.year)}
+          </span>
+          <span className="text-sm text-muted">
+            2. Halbjahr ab{" "}
+            {format(parseISO(schoolYear.secondHalfStart), "dd.MM.yyyy")}
+          </span>
+          <IconButton
+            aria-label={`${formatSchoolYear(schoolYear.year)} bearbeiten`}
+            disabled={busy}
+            onClick={() => setYearDialog(schoolYear)}
+            className="ml-auto"
+            data-help="Beginn des 2. Halbjahres ändern."
+          >
+            <PencilIcon size={18} />
+          </IconButton>
+          <IconButton
+            color="error"
+            aria-label={`${formatSchoolYear(schoolYear.year)} entfernen`}
+            disabled={busy}
+            onClick={() =>
+              requestChange(
+                settings.federalState,
+                schoolYears.filter((other) => other.year != schoolYear.year),
+              )
+            }
+          >
+            <TrashIcon size={18} />
+          </IconButton>
+        </div>
+      ))}
 
       {freeYears.length > 0 && (
-        <div className="flex items-center gap-2">
-          <TextField
-            select
-            size="small"
-            label="Schuljahr"
-            value={newYear}
-            onChange={(event) => setNewYear(Number(event.target.value))}
-            className="min-w-36"
-          >
-            {freeYears.map((year) => (
-              <MenuItem key={year} value={year}>
-                {formatSchoolYear(year)}
-              </MenuItem>
-            ))}
-          </TextField>
-          <Button
-            variant="outlined"
-            disabled={newYear == "" || busy}
-            onClick={() => {
-              const year = Number(newYear);
-              setNewYear("");
-              requestChange(settings.federalState, [
-                ...schoolYears,
-                { year, secondHalfStart: getDefaultSecondHalfStart(year) },
-              ]);
-            }}
-          >
-            Jahr hinzufügen
-          </Button>
-        </div>
+        <Button
+          variant="outlined"
+          className="self-start"
+          disabled={busy}
+          onClick={() => setYearDialog("new")}
+          data-help="Neues Schuljahr mit dem Beginn seines 2. Halbjahres anlegen."
+        >
+          Schuljahr hinzufügen
+        </Button>
+      )}
+
+      {yearDialog && (
+        <SchoolYearDialog
+          edited={yearDialog == "new" ? undefined : yearDialog}
+          freeYears={freeYears}
+          onClose={() => setYearDialog(null)}
+          onSave={(saved) => {
+            setYearDialog(null);
+            void requestChange(settings.federalState, [
+              ...schoolYears.filter((other) => other.year != saved.year),
+              saved,
+            ]);
+          }}
+        />
       )}
 
       {pending && (

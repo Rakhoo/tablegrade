@@ -553,7 +553,9 @@ never gets a backup over it, so other devices cannot lose their data.
 - **New students** added to a class get "abwesend" in all lessons that were complete
   before, so these stay complete; other lessons stay untouched.
 - **School years** are added in the settings, each with the start of its second half (no API
-  exists for these dates; default February 1st). Possible are 2019/20 up to the latest year whose
+  exists for these dates; default February 1st). The settings only show both; a dialog
+  (`SchoolYearDialog.tsx`) sets them when adding a year, also in the first setup, and changes
+  the start later (pencil button). Possible are 2019/20 up to the latest year whose
   starting summer holidays the API knows, at least the current year + 2. The API lacks the
   summer holidays 2019 (constants in `src/services/holidays.ts`); summer holidays it does not
   know yet are estimated from the latest known ones and replaced once it has them. A school year starts the day after the summer
