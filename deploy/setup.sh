@@ -56,7 +56,7 @@ echo "== Folders"
 chmod 755 "$DIR"
 install -d -o deploy -g deploy -m 755 sites sites/landing sites/app sites/app-dev
 install -d -o "$CONTAINER_UID" -g "$CONTAINER_UID" -m 700 data/main data/dev
-install -d -m 700 data/postgres
+install -d -m 700 data/postgres data/ntfy
 
 echo "== Configuration"
 if [ ! -f .env ]; then

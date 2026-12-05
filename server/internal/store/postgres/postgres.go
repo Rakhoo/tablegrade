@@ -219,8 +219,8 @@ func (db *DB) CreateUserWithID(ctx context.Context, userID string) (store.User, 
 func (db *DB) GetUser(ctx context.Context, userID string) (store.User, error) {
 	u := store.User{ID: userID}
 	err := db.db.QueryRowContext(ctx,
-		`SELECT created_at, approved_at, contact_email, access_note FROM users WHERE id = $1`, userID).
-		Scan(&u.CreatedAt, &u.ApprovedAt, &u.ContactEmail, &u.AccessNote)
+		`SELECT created_at, approved_at, rejected_at, contact_email, access_note FROM users WHERE id = $1`, userID).
+		Scan(&u.CreatedAt, &u.ApprovedAt, &u.RejectedAt, &u.ContactEmail, &u.AccessNote)
 	return u, mapErr(err)
 }
 
@@ -228,13 +228,18 @@ func (db *DB) GetUser(ctx context.Context, userID string) (store.User, error) {
 func (db *DB) ListUsers(ctx context.Context) ([]store.User, error) {
 	return queryAll(ctx, db.db, func(rows *sql.Rows) (store.User, error) {
 		var u store.User
-		return u, rows.Scan(&u.ID, &u.CreatedAt, &u.ApprovedAt, &u.ContactEmail, &u.AccessNote)
-	}, `SELECT id, created_at, approved_at, contact_email, access_note FROM users ORDER BY created_at, id`)
+		return u, rows.Scan(&u.ID, &u.CreatedAt, &u.ApprovedAt, &u.RejectedAt, &u.ContactEmail, &u.AccessNote)
+	}, `SELECT id, created_at, approved_at, rejected_at, contact_email, access_note FROM users ORDER BY created_at, id`)
 }
 
 // SetApproved implements store.Store.
 func (db *DB) SetApproved(ctx context.Context, userID string, approvedAt int64) error {
 	return db.exec(ctx, `UPDATE users SET approved_at = $1 WHERE id = $2`, approvedAt, userID)
+}
+
+// SetRejected implements store.Store.
+func (db *DB) SetRejected(ctx context.Context, userID string, rejectedAt int64) error {
+	return db.exec(ctx, `UPDATE users SET rejected_at = $1 WHERE id = $2`, rejectedAt, userID)
 }
 
 // SetContact implements store.Store.

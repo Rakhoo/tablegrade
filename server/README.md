@@ -18,6 +18,7 @@ and photos. It never sees plaintext.
 | `internal/store/sqlite/` | SQLite implementation: WAL, one write connection, baseline (version 2) plus append-only migrations; local runs, tests and the backup files |
 | `internal/store/transfer/` | Copies all tables between two stores of the same version: SQLite into Postgres (`migrate-sqlite`), Postgres into a SQLite backup |
 | `internal/store/storetest/` | Shared tests for every store implementation |
+| `internal/notify/` | Operator notifications via ntfy (new and open access requests) |
 | `internal/hub/` | WebSocket notifications per account (interface, in-memory implementation) |
 | `internal/blob/` | Encrypted photos as files (`DATA_DIR/blobs/<userId>/<blobId>`), interface for S3 later |
 | `internal/vectors/` | Loads the test vectors for tests |
@@ -66,6 +67,8 @@ node server/testdata/gen-vectors.mjs
 | `OIDC_MICROSOFT_CLIENT_SECRET` | empty | Required when the Microsoft client id is set (platform "Web") |
 | `OIDC_GOOGLE_CLIENT_ID` | empty | Google sign-in. Empty = off |
 | `OIDC_GOOGLE_CLIENT_SECRET` | empty | Required when the Google client id is set |
+| `NOTIFY_URL` | empty | ntfy topic URL: a push when an open account leaves its first contact data, and daily at 8:00 (Europe/Berlin) while requests are open. Empty = off |
+| `NOTIFY_TOKEN` | empty | ntfy access token for `NOTIFY_URL` |
 
 Secrets do not belong in the repo. On the server they are in the `.env` next to the compose
 file ([deploy/](../deploy/README.md)).
@@ -110,16 +113,22 @@ New accounts wait for approval. They leave a contact address and a short reason.
 (run next to the server in the container):
 
 ```sh
-docker compose exec server-main /notenfeder-server admin pending            # waiting accounts
+docker compose exec server-main /notenfeder-server admin pending            # open requests
 docker compose exec server-main /notenfeder-server admin list               # all accounts
 docker compose exec server-main /notenfeder-server admin approve <id|mail>  # approve
-docker compose exec server-main /notenfeder-server admin revoke <id|mail>   # take back
+docker compose exec server-main /notenfeder-server admin reject <id|mail>   # reject
+docker compose exec server-main /notenfeder-server admin revoke <id|mail>   # open again
 docker compose exec server-main /notenfeder-server admin emails             # addresses for mailings
 docker compose exec server-main /notenfeder-server admin delete <id|mail>   # preview: which account
 docker compose exec server-main /notenfeder-server admin delete <id> --yes   # delete account, data and photos
 ```
 
-For the dev server use `server-dev`. The server sends no mails. After `approve`, notify the person yourself. For mailings about
+Each request is open, approved or rejected. A rejected account cannot sync; the app shows the
+rejection. `revoke` makes a request open again.
+
+For the dev server use `server-dev`. With `NOTIFY_URL` set, a new request sends a push via
+ntfy, and a reminder follows daily at 8:00 while requests are open (setup:
+`deploy/README.md`, section "Notifications"). The server sends no mails. After `approve`, notify the person yourself. For mailings about
 maintenance or payment, use the list from `admin emails` as BCC. The app notices the approval
 at the next start, when switching to the app or via "Status prüfen".
 

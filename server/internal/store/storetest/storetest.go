@@ -120,11 +120,16 @@ func testUsers(t *testing.T, s store.Store, clock *Clock) {
 		t.Errorf("after approval = %+v", got)
 	}
 	wantErr(t, s.SetApproved(ctx, "missing", 1), store.ErrNotFound)
+	check(t, s.SetRejected(ctx, u.ID, 7))
+	if got := must(s.GetUser(ctx, u.ID)); got.RejectedAt != 7 {
+		t.Errorf("rejected user = %+v", got)
+	}
+	wantErr(t, s.SetRejected(ctx, "missing", 1), store.ErrNotFound)
 	wantErr(t, s.SetContact(ctx, "missing", "x@example.org", ""), store.ErrNotFound)
 	// Both accounts share the clock time, so the order between them is not fixed.
 	users := must(s.ListUsers(ctx))
 	if len(users) != 2 || !slices.ContainsFunc(users, func(x store.User) bool {
-		return x.ID == u.ID && x.ContactEmail == "a@example.org"
+		return x.ID == u.ID && x.ContactEmail == "a@example.org" && x.RejectedAt == 7
 	}) {
 		t.Errorf("ListUsers = %+v", users)
 	}

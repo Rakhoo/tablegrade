@@ -15,6 +15,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+	// The distroless image has no zone files; the reminder needs Europe/Berlin.
+	_ "time/tzdata"
 
 	"github.com/Rakhoo/tablegrade/server/internal/api"
 	"github.com/Rakhoo/tablegrade/server/internal/blob"
@@ -83,6 +85,7 @@ func run() error {
 	defer stop()
 
 	go server.RunMaintenance(ctx)
+	go server.RunReminders(ctx)
 
 	errs := make(chan error, 1)
 	go func() {

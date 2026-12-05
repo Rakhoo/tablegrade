@@ -84,6 +84,8 @@ export type SessionInfo = {
   devices: Device[];
   /** Whether the operator approved the account; until then it cannot sync. */
   approved: boolean;
+  /** Whether the operator rejected the access request; older servers leave it out. */
+  rejected?: boolean;
   /** Contact address for approval, maintenance and billing mails. */
   contactEmail: string | null;
   /** Free text of the access request. */

@@ -41,6 +41,8 @@ type User struct {
 	CreatedAt int64
 	// ApprovedAt is 0 until the operator approves the account; until then it cannot sync.
 	ApprovedAt int64
+	// RejectedAt is set when the operator rejects the access request; 0 otherwise.
+	RejectedAt int64
 	// ContactEmail is the address the user gave for approval, maintenance and billing mails;
 	// empty if none.
 	ContactEmail string
@@ -90,6 +92,12 @@ type Session struct {
 	CreatedAt  int64
 	LastUsedAt int64
 	ExpiresAt  int64
+}
+
+// IsOpen reports whether the access request waits for a decision: neither approved nor
+// rejected.
+func (u User) IsOpen() bool {
+	return u.ApprovedAt == 0 && u.RejectedAt == 0
 }
 
 // KeyWrap is the data key encrypted with one key encryption key.
@@ -179,6 +187,8 @@ type Store interface {
 	ListUsers(ctx context.Context) ([]User, error)
 	// SetApproved sets the approval time; 0 withdraws the approval.
 	SetApproved(ctx context.Context, userID string, approvedAt int64) error
+	// SetRejected sets the rejection time; 0 opens the request again.
+	SetRejected(ctx context.Context, userID string, rejectedAt int64) error
 	// SetContact stores the contact address and the note of the access request; empty
 	// values remove them.
 	SetContact(ctx context.Context, userID, email, note string) error

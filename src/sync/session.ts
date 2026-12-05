@@ -70,6 +70,7 @@ export function accountInfo(info: SessionInfo, keys: KeyWrap[]): AccountInfo {
     hasPrfPasskey: keys.some((wrap) => wrap.kind == "passkey"),
     signedInWith: null,
     approved: info.approved,
+    rejected: info.rejected ?? false,
     contactEmail: info.contactEmail,
     accessNote: info.accessNote,
   };

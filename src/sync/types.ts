@@ -60,6 +60,8 @@ export type AccountInfo = {
   signedInWith: SignedInWith | null;
   /** Whether the operator approved the account; until then it cannot sync. */
   approved: boolean;
+  /** Whether the operator rejected the access request. */
+  rejected: boolean;
   /** Contact address for approval, maintenance and billing mails. */
   contactEmail: string | null;
   /** Free text of the access request, e.g. who recommended the app. */
