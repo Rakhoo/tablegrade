@@ -1,6 +1,9 @@
 .app {
   position: absolute;
   inset: 0;
+  /* Content sliding in from the side must not make the page scroll sideways for a moment:
+     a swipe would fling it, and Chrome then spends the next tap on stopping the fling */
+  overflow-x: clip;
   padding: env(safe-area-inset-top) env(safe-area-inset-right)
     env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
