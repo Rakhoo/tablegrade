@@ -15,8 +15,8 @@ export function SchoolYearSetup() {
     <SetupScreen intro="Fast geschafft: Es fehlt noch das erste Schuljahr.">
       <Alert severity="info">
         Bundesland wählen und ein Schuljahr hinzufügen. Danach öffnet sich die
-        App. Beides lässt sich später in den Einstellungen unter „Bundesland und
-        Schuljahre“ ändern.
+        App. Beides lässt sich später in den Einstellungen unter „Schule“ →
+        „Bundesland und Schuljahre“ ändern.
       </Alert>
       <LocationSettings schoolClasses={NO_CLASSES} />
     </SetupScreen>
