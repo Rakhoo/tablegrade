@@ -166,7 +166,9 @@ Nobody but the user can read the data or reset the recovery key.
   - In landscape a side bar holds the way back (an arrow in its top left corner, level with
     the speed dial), title with the lesson arrows (swiping the title
     switches too), undo/redo, the modes and their tools (the tool button above the lesson
-    type), so the plan gets the whole height
+    type), so the plan gets the whole height. The upper two fifths spread lesson, undo/redo
+    and modes, the lower three fifths center the tools, so the modes stay in place when
+    switching
     ([src/features/classroom/ClassroomRail.tsx](src/features/classroom/ClassroomRail.tsx)). It
     sits on the right, below the speed dial with the switch to the overview.
   - Seats under 44 px show no photo, under 64 px smaller badges, so names stay readable.

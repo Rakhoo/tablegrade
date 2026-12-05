@@ -350,7 +350,7 @@ Borders are 1px; a thicker border appears only as the 2px focus ring.
   draw an inner edge; a grade draws a thin inner ring in its colour. Suggestions show faded
   with a dashed frame; "abwesend" as a dashed slashed square.
 - **Trait labels:** one row in the bottom padding of every seat, with a fixed place per
-  trait: 9 × 6px, tilted −5°, in the trait colour with its first two letters in white 6px. They shrink when many traits share a narrow seat. Every seat keeps this
+  trait: 9px squares in the 10px padding, tilted −5°, in the trait colour with its first two letters in white 6px. They shrink when many traits share a narrow seat. Every seat keeps this
   padding, so photo size, name and text colour are the same with or without traits. The
   legend explains the colours.
 - **Grading tools:** "Abwesend", "Löschen", the grade symbols, the nib for "Vorschlag" and the

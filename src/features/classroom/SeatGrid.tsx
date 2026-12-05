@@ -295,7 +295,7 @@ function Seat({
     <div
       ref={seatRef}
       className={
-        "seat relative m-px flex flex-col items-center justify-center gap-0.5 rounded-md bg-surface p-2 text-center transition-[transform,opacity,background-color] active:scale-95 " +
+        "seat relative m-px flex flex-col items-center justify-center gap-0.5 rounded-md bg-surface p-2.5 text-center transition-[transform,opacity,background-color] active:scale-95 " +
         // Without a photo the top padding keeps the name clear of the corner badges
         (showPhoto ? "" : small ? "pt-5 " : "pt-6 ") +
         (arranging ? "cursor-grab " : "") +
@@ -442,14 +442,14 @@ type TraitRowProps = {
 function TraitRow({ traits, traitIds }: TraitRowProps) {
   if (!traits.some((trait) => traitIds.includes(trait.id))) return null;
   return (
-    // 9 × 6px labels in the 8px bottom padding; they shrink when many traits share a narrow seat
+    // 9px squares in the 10px bottom padding; they shrink when many traits share a narrow seat
     <span className="pointer-events-none absolute inset-x-2 bottom-px flex justify-center gap-px">
       {traits.map((trait) => (
         <span
           key={trait.id}
           title={trait.name}
           className={
-            "flex h-1.5 max-w-[9px] min-w-0 flex-1 -rotate-5 items-center justify-center overflow-hidden rounded-[1px] text-[6px] leading-none font-bold text-white " +
+            "flex aspect-square max-w-[9px] min-w-0 flex-1 -rotate-5 items-center justify-center overflow-hidden rounded-[1px] text-[6px] leading-none font-bold text-white " +
             (traitIds.includes(trait.id) ? "" : "invisible")
           }
           style={{ background: trait.color }}

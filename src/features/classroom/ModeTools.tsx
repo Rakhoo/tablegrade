@@ -58,8 +58,9 @@ export function ModeTools({
   return (
     <div
       className={
-        "flex min-w-0 flex-1 items-stretch gap-1.5 " +
-        (layout == "rail" ? "flex-col" : "")
+        // In the side bar a column of its own height, centered there instead of stretched
+        "flex min-w-0 items-stretch gap-1.5 " +
+        (layout == "rail" ? "flex-col" : "flex-1")
       }
     >
       <GradeToolButton
