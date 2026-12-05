@@ -1,5 +1,8 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { useLongPress } from "../../hooks/useLongPress";
+import { FULL_VIEW, getView, useSeatZoom } from "./useSeatZoom";
+import { TraitRow } from "./TraitRow";
+import { ZoomControls } from "./ZoomControls";
 import { FitText } from "../../components/FitText";
 import { GradeIcon } from "../../components/GradeIcon";
 import { MarkBadge, STAMP_FRAME } from "../../components/MarkBadge";
@@ -109,6 +112,7 @@ export function SeatGrid({
   const gridRef = useRef<HTMLDivElement>(null);
   const [areaRef, area] = useSize();
   const [drag, setDrag] = useState<Drag | null>(null);
+  const zoom = useSeatZoom(!arranging);
 
   /** Top left cell of a seat centered below the pointer, kept inside the grid. */
   const targetAt = (clientX: number, clientY: number): Position => {
@@ -156,14 +160,16 @@ export function SeatGrid({
   const seated = students.filter(
     (student) => student.x != null && student.y != null,
   );
-  const zoomedArea =
-    zoomed && !arranging ? getZoomedArea(seated as Position[]) : null;
+  const view = getView(
+    (zoomed && !arranging && getZoomedArea(seated as Position[])) || FULL_VIEW,
+    zoom.spot,
+  );
   const percent = (share: number) => `${share * 100}%`;
   // Small seats, e.g. on phones, show the name alone, as a photo would leave it no room
   const seatSide =
     Math.min(
-      ((area.width * (zoomedArea?.width ?? 1)) / GRID_COLUMNS) * SEAT_SIZE,
-      ((area.height * (zoomedArea?.height ?? 1)) / GRID_ROWS) * SEAT_SIZE,
+      ((area.width * view.width) / GRID_COLUMNS) * SEAT_SIZE,
+      ((area.height * view.height) / GRID_ROWS) * SEAT_SIZE,
     ) -
     2 * SEAT_MARGIN;
   const photosFit = area.width == 0 || seatSide >= MIN_PHOTO_SEAT;
@@ -171,20 +177,28 @@ export function SeatGrid({
 
   return (
     <>
-      <div ref={areaRef} className="relative h-full touch-none overflow-hidden">
+      <div
+        ref={areaRef}
+        className="relative h-full touch-none overflow-hidden"
+        {...zoom.handlers}
+      >
         <div
           ref={gridRef}
           className={
-            "seat-grid absolute grid transition-[left,top,width,height] duration-300 " +
+            "seat-grid absolute grid " +
+            (zoom.pan
+              ? ""
+              : "transition-[left,top,width,height] duration-300 ") +
             (arranging ? "arranging touch-none" : "")
           }
           style={{
             gridTemplateColumns: `repeat(${GRID_COLUMNS}, minmax(0, 1fr))`,
             gridTemplateRows: `repeat(${GRID_ROWS}, minmax(0, 1fr))`,
-            left: percent(zoomedArea?.left ?? 0),
-            top: percent(zoomedArea?.top ?? 0),
-            width: percent(zoomedArea?.width ?? 1),
-            height: percent(zoomedArea?.height ?? 1),
+            left: percent(view.left),
+            top: percent(view.top),
+            width: percent(view.width),
+            height: percent(view.height),
+            translate: zoom.pan ? `${zoom.pan.x}px ${zoom.pan.y}px` : undefined,
           }}
           {...dragHandlers}
         >
@@ -213,6 +227,7 @@ export function SeatGrid({
             />
           )}
         </div>
+        {zoom.spot && <ZoomControls spot={zoom.spot} onChange={zoom.setSpot} />}
       </div>
       {drag && (
         <div
@@ -425,91 +440,5 @@ function Seat({
         </span>
       )}
     </div>
-  );
-}
-
-type TraitRowProps = {
-  traits: Trait[];
-  /** The traits of this student. */
-  traitIds: string[];
-};
-
-/**
- * Small tilted labels in the seat's bottom padding with the first two letters of each trait,
- * one fixed slot per trait, so a trait is also recognizable by its position. Every seat has
- * this padding, so photo and name do not move.
- */
-function TraitRow({ traits, traitIds }: TraitRowProps) {
-  if (!traits.some((trait) => traitIds.includes(trait.id))) return null;
-  return (
-    // 9px squares in the 10px bottom padding; they shrink when many traits share a narrow seat
-    <span className="pointer-events-none absolute inset-x-2 bottom-px flex justify-center gap-px">
-      {traits.map((trait) => (
-        <span
-          key={trait.id}
-          title={trait.name}
-          className={
-            "flex aspect-square max-w-[9px] min-w-0 flex-1 -rotate-5 overflow-hidden rounded-[1px] " +
-            (traitIds.includes(trait.id) ? "" : "invisible")
-          }
-          style={{ background: trait.color }}
-        >
-          <TraitLetters text={firstLetters(trait.name)} />
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/** Width of the label text in SVG units (the square is 18); wider text is squeezed to it. */
-const LETTERS_WIDTH = 14;
-
-const graphemes = new Intl.Segmenter("de", { granularity: "grapheme" });
-
-/** First two characters of a trait name, keeping umlauts with accents and emoji whole. */
-const firstLetters = (name: string) =>
-  Array.from(graphemes.segment(name.trim()), ({ segment }) => segment)
-    .slice(0, 2)
-    .join("");
-
-/** Squeezes the text only when it is wider than the square allows, e.g. "WM" or emoji. */
-const fitLetters = (node: SVGTextElement | null) => {
-  if (node && node.getComputedTextLength() > LETTERS_WIDTH) {
-    node.setAttribute("textLength", String(LETTERS_WIDTH));
-  }
-};
-
-type TraitLettersProps = {
-  /** The first two characters of the trait. */
-  text: string;
-};
-
-/**
- * The letters of a trait label as SVG text, scaled with the square, so they fit it the same
- * way on every device, whatever font size or minimum the browser applies. A dark
- * halo keeps the white letters readable on light trait colors without changing them.
- */
-function TraitLetters({ text }: TraitLettersProps) {
-  return (
-    <svg viewBox="0 0 18 18" className="size-full" aria-hidden>
-      {/* The key measures a renamed trait anew */}
-      <text
-        key={text}
-        x="9"
-        y="9.5"
-        textAnchor="middle"
-        dominantBaseline="central"
-        ref={fitLetters}
-        lengthAdjust="spacingAndGlyphs"
-        fontSize="11"
-        fontWeight="700"
-        fill="white"
-        stroke="rgb(0 0 0 / 0.5)"
-        strokeWidth="1.5"
-        paintOrder="stroke"
-      >
-        {text}
-      </text>
-    </svg>
   );
 }

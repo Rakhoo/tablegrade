@@ -178,6 +178,12 @@ Nobody but the user can read the data or reset the recovery key.
     fit; each direction grows on its own, so that part fills the plan from corner to corner,
     inside the same padding as unzoomed. The choice is kept per device;
     arranging always shows the whole room.
+  - The mouse wheel or a pinch zooms in on a quarter of the plan, locked to one of nine spots
+    (corners, edge middles, center): the plan splits into 3 × 3 cells, and the cell under the
+    pointer or between the fingers picks the spot; wheel down, a pinch
+    or the magnifier button zoom out again. Arrows at the edges move the view by one spot;
+    dragging pans it and snaps to the nearest spot on release, without tapping a seat. No
+    zoom while arranging (`useSeatZoom.ts`, `ZoomControls.tsx`).
   - Names too long for their seat (zoomed or not) first get a smaller font (down to 8 px);
     only if one line is still not enough, they take two lines, breaking at spaces and
     hyphens, then also splitting words with a hyphen; only if three lines would still be
