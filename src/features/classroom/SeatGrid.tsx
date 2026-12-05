@@ -280,7 +280,7 @@ function Seat({
       : comments[0]?.color;
   const hasSymbol = grade != null || !!entry?.absent;
   const warning = WARNING_LEVELS[entry?.warnings ?? 0];
-  // Badges are framed in the tile color, so they stand apart from the photo below them
+  // Badges are framed 1.5px in the tile color like the grade symbol, so all have the same size
   const tileColor = warning?.background ?? "var(--color-surface)";
   // All rings lie inside, as neighbouring seats touch: the warning at the edge, the grade
   // ring in the symbol's color inside it, the 1px line beneath both
@@ -295,9 +295,9 @@ function Seat({
     <div
       ref={seatRef}
       className={
-        "seat relative m-px flex flex-col items-center justify-center gap-0.5 rounded-md bg-surface p-1.5 pb-3.5 text-center transition-[transform,opacity,background-color] active:scale-95 " +
+        "seat relative m-px flex flex-col items-center justify-center gap-0.5 rounded-md bg-surface p-2 text-center transition-[transform,opacity,background-color] active:scale-95 " +
         // Without a photo the top padding keeps the name clear of the corner badges
-        (showPhoto ? "" : small ? "pt-6 " : "pt-7 ") +
+        (showPhoto ? "" : small ? "pt-5 " : "pt-6 ") +
         (arranging ? "cursor-grab " : "") +
         (isDragged ? "opacity-30" : isDimmed ? "opacity-40 grayscale" : "")
       }
@@ -332,20 +332,20 @@ function Seat({
       />
       {(duty || warning) && (
         // Duty and warning side by side, slightly overlapping with the duty in front. Badges are
-        // tilted stamps; a small angle keeps their corners inside the seat
-        <span className="absolute top-0.5 left-0.5 z-10 flex -rotate-3">
+        // tilted stamps that reach 2px over the seat edge
+        <span className="absolute -top-0.5 -left-0.5 z-10 flex -rotate-3">
           {duty && (
             <DutyBadge
               duty={duty}
               size={badge}
-              className="relative z-1 border-2"
+              className="relative z-1 border-[1.5px]"
               style={{ borderColor: tileColor, boxShadow: STAMP_FRAME }}
             />
           )}
           {warning && (
             <span
               className={
-                "flex items-center justify-center rounded-sm border-2 px-1 text-xs font-bold text-white " +
+                "flex items-center justify-center rounded-sm border-[1.5px] px-1 text-xs font-bold text-white " +
                 (duty ? "-ml-1.5" : "")
               }
               style={{
@@ -364,7 +364,7 @@ function Seat({
       )}
       {hasSymbol && (
         <span
-          className="absolute top-0.5 right-0.5 z-10 flex -rotate-4 rounded-sm p-0.5"
+          className="absolute -top-0.5 -right-0.5 z-10 flex -rotate-4 rounded-sm"
           style={{ background: tileColor }}
         >
           <GradeIcon grade={grade ?? undefined} size={badge} framed />
@@ -372,7 +372,7 @@ function Seat({
       )}
       {!hasSymbol && suggestion != null && (
         <span
-          className="absolute top-0.5 right-0.5 z-10 flex -rotate-4 rounded-sm"
+          className="absolute -top-0.5 -right-0.5 z-10 flex -rotate-4 rounded-sm"
           style={{ background: tileColor }}
         >
           <SuggestedGradeIcon grade={suggestion} size={badge + 4} />
@@ -380,15 +380,19 @@ function Seat({
       )}
       {(entry?.mark != null || entry?.projectMark != null) && (
         // Exam or retake mark and project mark side by side
-        <span className="absolute bottom-0.5 left-0.5 z-10 flex gap-0.5">
+        <span className="absolute -bottom-0.5 -left-0.5 z-10 flex gap-0.5">
           {entry.mark != null && (
-            <MarkBadge mark={entry.mark} size={badge} className="border-2" />
+            <MarkBadge
+              mark={entry.mark}
+              size={badge}
+              className="border-[1.5px]"
+            />
           )}
           {entry.projectMark != null && (
             <MarkBadge
               mark={entry.projectMark}
               size={badge}
-              className="border-2"
+              className="border-[1.5px]"
             />
           )}
         </span>
@@ -407,7 +411,7 @@ function Seat({
       )}
       {comments.length > 0 && !showComment && (
         <span
-          className="absolute right-0.5 bottom-0.5 z-10 flex -rotate-3 rounded-sm border-2 p-0.5"
+          className="absolute -right-0.5 -bottom-0.5 z-10 flex -rotate-3 rounded-sm border-2 p-0.5"
           style={{
             borderColor: tileColor,
             background: commentBackground,
@@ -437,14 +441,14 @@ type TraitRowProps = {
 function TraitRow({ traits, traitIds }: TraitRowProps) {
   if (!traits.some((trait) => traitIds.includes(trait.id))) return null;
   return (
-    // The squares shrink below 8px when many traits share a narrow seat
-    <span className="pointer-events-none absolute inset-x-2 bottom-1 flex justify-center gap-px">
+    // 6px squares in the 8px bottom padding; they shrink when many traits share a narrow seat
+    <span className="pointer-events-none absolute inset-x-2 bottom-px flex justify-center gap-px">
       {traits.map((trait) => (
         <span
           key={trait.id}
           title={trait.name}
           className={
-            "aspect-square max-w-2 min-w-0 flex-1 " +
+            "aspect-square max-w-1.5 min-w-0 flex-1 " +
             (traitIds.includes(trait.id) ? "" : "invisible")
           }
           style={{ background: trait.color }}

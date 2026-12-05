@@ -168,8 +168,8 @@ grade symbols, exam marks, the "abwesend" symbol, duty symbols, warnings, trait 
 check mark of a complete lesson and the lesson type badges. The glyphs inside use square line
 ends and sharp corners (a ring becomes a square frame, a dot a small square). On seats and in
 the overview, grade symbols and exam marks are tilted by −4° with a white inner frame; seat
-badges for duty, warning and comment by −3°. The small angles keep the corners inside the
-seat, as seats nearly touch. The completion check is a white stamp with a green frame, tilted
+badges for duty, warning and comment by −3°. Seat badges reach only 2px over the seat edge
+and keep the small angles, as seats nearly touch. The completion check is a white stamp with a green frame, tilted
 by −6°. Tool bars, pickers and settings show the symbols straight. Only photos stay round.
 The nib remains the brand mark, the "Vorschlag" tool and the loading indicator.
 
@@ -342,7 +342,8 @@ Borders are 1px; a thicker border appears only as the 2px focus ring.
   `action`. Undo and redo name the step.
 - **Cards:** level 1, `md` corners, 16px padding. Cards never contain cards.
 - **Seat tiles:** level 1, `sm` corners, 1px apart, so the floor shows only between seat
-  groups. Round photo, name (`FitText`). All badges sit inside the corners: duty and warning
+  groups. Round photo, name (`FitText`). All badges sit on the corners, 2px over the edge, with a
+  thin frame in the tile colour: duty and warning
   top left, grade top right, exam marks bottom left, comment bottom right. Without a photo the
   top padding keeps the name clear of the badges. *Ermahnt* and *Maßnahme* tint the tile and
   draw an inner edge; a grade draws a thin inner ring in its colour. Suggestions show faded

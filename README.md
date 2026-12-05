@@ -184,7 +184,7 @@ Nobody but the user can read the data or reset the recovery key.
   - Seats nearly touch on a light floor whose dots mark the seat grid. Each seat shows the
     photo, the name and one small colored square per trait in a row in its bottom padding
     (fixed slot per trait, colors in the settings; every seat keeps this padding, so photo and
-    name look the same with or without traits). All badges sit inside the seat's corners: a
+    name look the same with or without traits). All badges sit on the seat's corners, reaching 2 px over its edge: a
     student's duty as a white symbol on its color at the top left (with a warning both sit
     side by side, slightly overlapping, the duty in front), the grade top right, marks bottom
     left, the comment bottom right. Warnings and grades tint the seat's inner edge.
