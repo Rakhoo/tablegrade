@@ -164,7 +164,7 @@ lesson side bar, the trait dots, the type badges), the change keeps the informat
 interaction.
 
 **Signature move: the stamp.** Everything that marks a student or a lesson is a square stamp:
-grade symbols, exam marks, the "abwesend" symbol, duty symbols, warnings, trait squares, the
+grade symbols, exam marks, the "abwesend" symbol, duty symbols, warnings, trait labels, the
 check mark of a complete lesson and the lesson type badges. The glyphs inside use square line
 ends and sharp corners (a ring becomes a square frame, a dot a small square). On seats and in
 the overview, grade symbols and exam marks are tilted by −4° with a white inner frame; seat
@@ -273,8 +273,9 @@ plain, legible sans for every control and datum. Both are self-hosted, so the ap
 ### Named Rules
 
 **The Twelve Pixel Floor.** No text below 0.75rem, badges like `KLAUSUR` and `FREI` included.
-The one exception is a student name fitted into a small seat (`FitText`): it may shrink to 8px
-before it wraps, because the full name and a calm seat matter more than its size.
+Two exceptions: a student name fitted into a small seat (`FitText`) may shrink to 8px before
+it wraps, because the full name and a calm seat matter more than its size; the trait labels
+on a seat use 6px, as a hint next to their colour.
 
 **The Aligned Numbers Rule.** Every column of numbers uses tabular figures.
 
@@ -325,7 +326,7 @@ gets a shadow.
 - **Circle (`full`):** photos only.
 - **Stamp:** grade badges, exam marks, duty and warning symbols and the complete-lesson check
   are squares with a 3–4px corner, tilted −3° to −6° where they mark a student or lesson.
-  Trait markers are plain squares.
+  Trait labels are small tilted stamps too.
 
 Borders are 1px; a thicker border appears only as the 2px focus ring.
 
@@ -348,8 +349,8 @@ Borders are 1px; a thicker border appears only as the 2px focus ring.
   top padding keeps the name clear of the badges. *Ermahnt* and *Maßnahme* tint the tile and
   draw an inner edge; a grade draws a thin inner ring in its colour. Suggestions show faded
   with a dashed frame; "abwesend" as a dashed slashed square.
-- **Trait squares:** one row in the bottom padding of every seat, with a fixed place per
-  trait; the squares shrink when many traits share a narrow seat. Every seat keeps this
+- **Trait labels:** one row in the bottom padding of every seat, with a fixed place per
+  trait: 9 × 6px, tilted −5°, in the trait colour with its first two letters in white 6px. They shrink when many traits share a narrow seat. Every seat keeps this
   padding, so photo size, name and text colour are the same with or without traits. The
   legend explains the colours.
 - **Grading tools:** "Abwesend", "Löschen", the grade symbols, the nib for "Vorschlag" and the

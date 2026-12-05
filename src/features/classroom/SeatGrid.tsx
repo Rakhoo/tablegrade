@@ -435,24 +435,27 @@ type TraitRowProps = {
 };
 
 /**
- * Small squares in the seat's bottom padding, one fixed slot per trait, so a trait is also
- * recognizable by its position. Every seat has this padding, so photo and name do not move.
+ * Small tilted labels in the seat's bottom padding with the first two letters of each trait,
+ * one fixed slot per trait, so a trait is also recognizable by its position. Every seat has
+ * this padding, so photo and name do not move.
  */
 function TraitRow({ traits, traitIds }: TraitRowProps) {
   if (!traits.some((trait) => traitIds.includes(trait.id))) return null;
   return (
-    // 6px squares in the 8px bottom padding; they shrink when many traits share a narrow seat
+    // 9 × 6px labels in the 8px bottom padding; they shrink when many traits share a narrow seat
     <span className="pointer-events-none absolute inset-x-2 bottom-px flex justify-center gap-px">
       {traits.map((trait) => (
         <span
           key={trait.id}
           title={trait.name}
           className={
-            "aspect-square max-w-1.5 min-w-0 flex-1 " +
+            "flex h-1.5 max-w-[9px] min-w-0 flex-1 -rotate-5 items-center justify-center overflow-hidden rounded-[1px] text-[6px] leading-none font-bold text-white " +
             (traitIds.includes(trait.id) ? "" : "invisible")
           }
           style={{ background: trait.color }}
-        />
+        >
+          {trait.name.slice(0, 2)}
+        </span>
       ))}
     </span>
   );
