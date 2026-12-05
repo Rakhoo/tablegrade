@@ -82,7 +82,7 @@ export const DEFAULT_SETTINGS = {
   /** Levels whose grades, marks and reports are shown as points (0–15) instead of marks. */
   pointLevels: ["EF", "Q1", "Q2"],
   letters: ["a", "b", "c", "d", "e", "f", "mix"],
-  lessonsPerDay: 9,
+  lessonsPerDay: 8,
   /** Color scale of the grades, also in the PDF export. */
   gradePalette: "standard" as GradePalette,
   /** Overview tables with lower rows and narrower columns. */
@@ -99,6 +99,10 @@ export const DEFAULT_SETTINGS = {
     "12:35",
     "13:30",
     "14:20",
+    "15:10",
+    "16:00",
+    "16:50",
+    "17:40",
   ] as string[],
   /** Length of a lesson in minutes, for its end time. */
   lessonMinutes: 45,

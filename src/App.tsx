@@ -7,7 +7,7 @@ import {
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { de } from "date-fns/locale/de";
-import { StrictMode } from "react";
+import { StrictMode, useState } from "react";
 import {
   Outlet,
   useLoaderData,
@@ -20,7 +20,7 @@ import { UpdateBanner } from "./components/UpdateBanner";
 import { useAppTheme } from "./hooks/useAppTheme";
 import { useSyncEngine } from "./hooks/useSyncEngine";
 import { useSyncStatus } from "./hooks/useSyncStatus";
-import { SchoolYearSetup } from "./features/settings/SchoolYearSetup";
+import { SchoolSetup } from "./features/settings/SchoolSetup";
 import { SyncLockScreen } from "./features/settings/SyncLockScreen";
 import { getSyncView } from "./lib/syncView";
 import { SYNC_AVAILABLE } from "./sync";
@@ -44,6 +44,11 @@ export function App() {
   const firstSync = syncStatus.firstSyncPending;
   const syncLocked =
     SYNC_AVAILABLE && (getSyncView(syncStatus) != "active" || firstSync);
+  // Without data from the account or a backup the setup ends with the school settings; they
+  // stay open after the first school year until the user goes on
+  const missingYear = !syncLocked && schoolYears.length == 0;
+  const [schoolSetup, setSchoolSetup] = useState(false);
+  if (missingYear && !reloading && !schoolSetup) setSchoolSetup(true);
 
   return (
     <StrictMode>
@@ -58,15 +63,15 @@ export function App() {
                 <StorageErrorPage />
               ) : syncLocked ? (
                 <SyncLockScreen firstSync={firstSync} />
-              ) : schoolYears.length == 0 ? (
-                // Without data from the account or a backup the setup ends with a school year
-                reloading ? (
-                  <div className="flex h-full items-center justify-center text-brand-600">
-                    <LoadingFeather size={40} />
-                  </div>
-                ) : (
-                  <SchoolYearSetup />
-                )
+              ) : schoolSetup ? (
+                <SchoolSetup
+                  ready={schoolYears.length > 0}
+                  onDone={() => setSchoolSetup(false)}
+                />
+              ) : missingYear ? (
+                <div className="flex h-full items-center justify-center text-brand-600">
+                  <LoadingFeather size={40} />
+                </div>
               ) : (
                 <Outlet />
               )}

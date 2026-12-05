@@ -6,10 +6,12 @@ type SetupScreenProps = {
   /** Line below the app name: why the app is not open yet. */
   intro: string;
   children: ReactNode;
+  /** Kept visible at the bottom while the page scrolls, e.g. the button to go on. */
+  footer?: ReactNode;
 };
 
 /** Page shown instead of the app while the first setup is not finished. */
-export function SetupScreen({ intro, children }: SetupScreenProps) {
+export function SetupScreen({ intro, children, footer }: SetupScreenProps) {
   return (
     <main className="flex h-full flex-col items-center overflow-auto p-4">
       <div className="flex w-full max-w-2xl flex-col gap-4 py-6">
@@ -23,6 +25,11 @@ export function SetupScreen({ intro, children }: SetupScreenProps) {
         {children}
         <LegalLinks />
       </div>
+      {footer && (
+        <div className="sticky bottom-0 flex w-full max-w-2xl justify-end bg-canvas/90 py-3 backdrop-blur">
+          {footer}
+        </div>
+      )}
     </main>
   );
 }

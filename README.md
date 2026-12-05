@@ -204,8 +204,9 @@ Nobody but the user can read the data or reset the recovery key.
   the lock stays during the first upload or download (`firstSyncPending` in the device store,
   set by each activation), so the app never opens with an empty calendar. Without a school
   year (no data from the account or a backup) the setup ends with the federal state and a
-  first school year (`SchoolYearSetup.tsx`). Signing out, deleting the account and an expired
-  sign-in lead back to the wizard. Offline the app keeps
+  first school year (`SchoolSetup.tsx`): all cards of the settings tab "Schule", which stay
+  open after the first school year until "Los geht’s", a button kept visible at the bottom.
+  Signing out, deleting the account and an expired sign-in lead back to the wizard. Offline the app keeps
   working once set up. New accounts ask for access (contact email and a short reason) and
   wait until the developer approves them on the server. Details in [Settings](#settings).
 - **Hints on open points** (`lib/attention.ts`, `hooks/useAttention.ts`): no school year and a
@@ -579,11 +580,12 @@ back stays on it, and on the device (local storage), so opening the settings aga
 the tab used last (or the first tab with an open point). "Konto & Sync" is the first tab and
 the default:
 
-- **Schule**: federal state and school years; levels, letters and lessons per day; the
+- **Schule**: federal state and school years; levels, letters and lessons per day (8 by
+  default, up to 12); the
   lesson times (a switch whether the timetable shows them, on by default; while on, the start of
   each lesson between 6:00 and 19:55 in steps of 5 minutes, and one
-  length in minutes; by default 8:00, 8:50, 9:55, 10:45, 11:45, 12:35, 13:30 and 14:20 for
-  the first eight lessons and 45 minutes), shown below the lesson
+  length in minutes; by default 8:00, 8:50, 9:55, 10:45, 11:45, 12:35, 13:30, 14:20, 15:10,
+  16:00, 16:50 and 17:40 for the twelve lessons and 45 minutes), shown below the lesson
   numbers of the timetable.
 - **Unterricht**: the mode a lesson opens with and the grade suggestions (on by default; off
   removes the dashed symbols and the tool "Vorschlag"); the default seating plan.
