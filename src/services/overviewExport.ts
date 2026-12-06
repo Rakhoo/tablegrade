@@ -339,6 +339,7 @@ export async function exportPdf(data: OverviewExport) {
                 color: getGradeColor(value, settings.gradePalette),
                 size: BADGE_PIXELS,
                 monochrome: !color,
+                plain: true,
               });
       badges.set(
         key,

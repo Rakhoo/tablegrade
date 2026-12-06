@@ -1,0 +1,72 @@
+import { useLayoutEffect, useRef, useState } from "react";
+import { stampPath } from "../lib/stampShape";
+
+type StampEdgeProps = {
+  /** Fill of the stamp. */
+  color: string;
+  /** Picks the worn edge; the same seed gives the same edge. */
+  seed: number;
+  /** Frame inside the edge, e.g. the green of the completion check. */
+  frame?: { color: string; width: number };
+  /** Corner radius in pixels. */
+  radius?: number;
+  /**
+   * Size in pixels when it is known before the layout, e.g. for squares and the static landing
+   * page; without it the edge measures its element.
+   */
+  size?: { width: number; height: number };
+};
+
+/**
+ * The area of a tilted stamp with a slightly worn edge, drawn behind the content of its element.
+ * The element needs `relative isolate`, so the edge sits above its parent and below its content.
+ */
+export function StampEdge({
+  color,
+  seed,
+  frame,
+  radius = 2,
+  size,
+}: StampEdgeProps) {
+  const ref = useRef<SVGSVGElement>(null);
+  const [measured, setMeasured] = useState<StampEdgeProps["size"]>();
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (size || !node) return;
+    const observer = new ResizeObserver(() =>
+      setMeasured({ width: node.clientWidth, height: node.clientHeight }),
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [size]);
+  const box = size ?? measured;
+  // The frame's stroke is centered on the path, so the path moves inside by half its width
+  const inset = frame ? frame.width / 2 : 0;
+  return (
+    <svg
+      ref={ref}
+      aria-hidden
+      className="absolute inset-0 -z-1 size-full overflow-visible"
+      viewBox={box ? `0 0 ${box.width} ${box.height}` : undefined}
+      preserveAspectRatio="none"
+    >
+      {box && box.width > 0 && (
+        <path
+          d={stampPath(seed, {
+            x: inset,
+            y: inset,
+            width: box.width - 2 * inset,
+            height: box.height - 2 * inset,
+            radius: Math.min(radius, box.width / 2, box.height / 2),
+          })}
+          // As style, so theme variables like var(--color-brand-50) work as colors
+          style={{
+            fill: color,
+            stroke: frame?.color,
+            strokeWidth: frame?.width,
+          }}
+        />
+      )}
+    </svg>
+  );
+}
