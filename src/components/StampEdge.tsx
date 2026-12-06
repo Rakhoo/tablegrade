@@ -42,6 +42,22 @@ export function StampEdge({
   const box = size ?? measured;
   // The frame's stroke is centered on the path, so the path moves inside by half its width
   const inset = frame ? frame.width / 2 : 0;
+  const inner =
+    box && box.width > 0
+      ? {
+          x: inset,
+          y: inset,
+          width: box.width - 2 * inset,
+          height: box.height - 2 * inset,
+          radius: Math.min(radius, box.width / 2, box.height / 2),
+        }
+      : undefined;
+  // As style, so theme variables like var(--color-brand-50) work as colors
+  const paint = {
+    fill: color,
+    stroke: frame?.color,
+    strokeWidth: frame?.width,
+  };
   return (
     <svg
       ref={ref}
@@ -50,22 +66,24 @@ export function StampEdge({
       viewBox={box ? `0 0 ${box.width} ${box.height}` : undefined}
       preserveAspectRatio="none"
     >
-      {box && box.width > 0 && (
-        <path
-          d={stampPath(seed, {
-            x: inset,
-            y: inset,
-            width: box.width - 2 * inset,
-            height: box.height - 2 * inset,
-            radius: Math.min(radius, box.width / 2, box.height / 2),
-          })}
-          // As style, so theme variables like var(--color-brand-50) work as colors
-          style={{
-            fill: color,
-            stroke: frame?.color,
-            strokeWidth: frame?.width,
-          }}
-        />
+      {inner && (
+        <>
+          <path
+            className="stamp-worn"
+            d={stampPath(seed, inner)}
+            style={paint}
+          />
+          {/* Shown instead when the settings turn the worn edge off */}
+          <rect
+            className="stamp-plain"
+            x={inner.x}
+            y={inner.y}
+            width={inner.width}
+            height={inner.height}
+            rx={inner.radius}
+            style={paint}
+          />
+        </>
       )}
     </svg>
   );

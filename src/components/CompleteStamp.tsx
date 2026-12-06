@@ -14,7 +14,7 @@ type CompleteStampProps = {
 export function CompleteStamp({ size, className = "" }: CompleteStampProps) {
   return (
     <span
-      className={`relative isolate flex shrink-0 -rotate-6 items-center justify-center ${className}`}
+      className={`stamp-tilt relative isolate flex shrink-0 -rotate-6 items-center justify-center ${className}`}
       style={{ width: size, height: size, color: STAMP_GREEN }}
       aria-label="Vollständig bewertet"
     >

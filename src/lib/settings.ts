@@ -85,6 +85,10 @@ export const DEFAULT_SETTINGS = {
   lessonsPerDay: 8,
   /** Color scale of the grades, also in the PDF export. */
   gradePalette: "standard" as GradePalette,
+  /** Stamps tilt: grades by their value, traits by their slot, badges slightly. */
+  stampTilt: true,
+  /** Stamps have a slightly worn edge like a rubber stamp. */
+  stampEdge: true,
   /** Overview tables with lower rows and narrower columns. */
   compactTable: false,
   /** Whether the timetable shows the times of the lessons. */

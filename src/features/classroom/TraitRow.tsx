@@ -24,7 +24,7 @@ export function TraitRow({ traits, traitIds }: TraitRowProps) {
           key={trait.id}
           title={trait.name}
           className={
-            "relative isolate flex aspect-square max-w-[9px] min-w-0 flex-1 " +
+            "stamp-tilt relative isolate flex aspect-square max-w-[9px] min-w-0 flex-1 " +
             (traitIds.includes(trait.id) ? "" : "invisible")
           }
           style={{ rotate: `${rowTilt(index, traits.length)}deg` }}

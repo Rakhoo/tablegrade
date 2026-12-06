@@ -55,3 +55,17 @@
   --shadow-card:
     inset 0 0 0 1px var(--color-line), 0 8px 24px -10px rgb(29 42 74 / 0.25);
 }
+
+/* Stamp settings (useStampStyle): tilted stamps carry `stamp-tilt`, stamps draw a worn
+   outline (`stamp-worn`) and a plain one (`stamp-plain`) of which only one shows */
+:root[data-stamp-straight] .stamp-tilt {
+  rotate: none !important;
+  transform: none !important;
+}
+.stamp-plain,
+:root[data-stamp-plain] .stamp-worn {
+  display: none;
+}
+:root[data-stamp-plain] .stamp-plain {
+  display: inline;
+}

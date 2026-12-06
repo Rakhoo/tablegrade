@@ -12,6 +12,7 @@ import { LessonSettings } from "./LessonSettings";
 import { LessonTimeSettings } from "./LessonTimeSettings";
 import { LocationSettings } from "./LocationSettings";
 import { OverviewTableSettings } from "./OverviewTableSettings";
+import { StampSettings } from "./StampSettings";
 import { PointSettings } from "./PointSettings";
 import { ReloadSettings } from "./ReloadSettings";
 import { SchoolSettings } from "./SchoolSettings";
@@ -76,6 +77,7 @@ export function SettingsCards({
         <>
           <AppearanceSettings />
           <GradeColorSettings />
+          <StampSettings />
           <TimetableSettings />
           <OverviewTableSettings />
         </>

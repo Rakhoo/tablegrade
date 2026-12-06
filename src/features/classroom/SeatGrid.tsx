@@ -348,7 +348,7 @@ function Seat({
       {(duty || warning) && (
         // Duty and warning side by side, slightly overlapping with the duty in front. Badges are
         // tilted stamps that reach 2px over the seat edge
-        <span className="absolute -top-0.5 -left-0.5 z-10 flex -rotate-3">
+        <span className="stamp-tilt absolute -top-0.5 -left-0.5 z-10 flex -rotate-3">
           {duty && (
             <DutyBadge duty={duty} size={badge} className="relative z-1" />
           )}
@@ -407,7 +407,7 @@ function Seat({
       )}
       {comments.length > 0 && !showComment && (
         <span
-          className="absolute -right-0.5 -bottom-0.5 z-10 flex -rotate-3 isolate p-1"
+          className="stamp-tilt absolute -right-0.5 -bottom-0.5 z-10 flex -rotate-3 isolate p-1"
           style={{
             color: entry?.comment
               ? "var(--color-brand-600)"
