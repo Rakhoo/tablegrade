@@ -175,9 +175,9 @@ warning and comment badges (tilted −3°), trait labels, lesson type badges, th
 check, and on the landing page the beta stamp, step numbers and feature icons (`StampEdge`).
 Trait labels tilt by their slot, from −5° in the first to +5° in the last, like the grades.
 Both the tilt and the worn edge can be turned off under Einstellungen → Darstellung → Stempel. Seat badges reach only 2px over the seat edge
-and keep the small angles, as seats nearly touch. The completion check is a white stamp with a green frame, tilted
-by −6°. Only photos and the grade
-glyphs are round.
+and keep the small angles, as seats nearly touch. The completion check is a stamp in the surface colour with a green frame (lighter green in
+dark mode), tilted by −6°. Student photos are squares with the same worn edge (clip path
+`#stamp-photo`), with 4px corners when the edge is off. Only the grade glyphs are round.
 The nib remains the brand mark, the "Vorschlag" tool and the loading indicator.
 
 **Themes are inks on paper.** Each theme is a writing ink (the `action` colour) on its paper
@@ -193,7 +193,7 @@ raw palette classes.
 
 - White card stock on a cool gray canvas; colour reserved for action, class identity, grades and
   state.
-- Angular: 3, 4 and 6px corners for every control and surface; circles only for photos.
+- Angular: 3, 4 and 6px corners for every control and surface; no circles; photos are worn squares too.
 - Flat: 1px borders instead of shadows; a shadow only on floating things.
 - One font, Public Sans; titles semibold; tabular figures only in columns of numbers.
 - All UI text in German; every explainable element carries `data-help`.
@@ -345,7 +345,7 @@ gets a shadow.
 - **4px (`sm`):** buttons, icon buttons, the speed dial button, toggles and switches (square track and thumb), modes, inputs, seat
   tiles, lesson tiles, calendar selection, the "Vorschlag" tool.
 - **6px (`md`):** cards, the classroom floor, menus, popovers, dialogs, sheets (top corners only).
-- **Circle (`full`):** photos only.
+- **Circle (`full`):** none; photos are squares with the worn stamp edge.
 - **Stamp:** grade badges, exam marks, duty and warning symbols and the complete-lesson check
   are squares with a 3–4px corner and a worn edge, tilted −5° to +5° where they mark a student
   or lesson.
@@ -366,7 +366,7 @@ Borders are 1px; a thicker border appears only as the 2px focus ring.
   `action`. Undo and redo name the step.
 - **Cards:** level 1, `md` corners, 16px padding. Cards never contain cards.
 - **Seat tiles:** white, `sm` corners, no border, 1px apart, so the floor shows only between
-  seat groups. Round photo, name (`FitText`). All badges sit on the corners, 2px over the edge,
+  seat groups. Square photo with a worn edge, name (`FitText`). All badges sit on the corners, 2px over the edge,
   without a frame: duty and warning
   top left, grade top right, exam marks bottom left, comment bottom right. Without a photo the
   top padding keeps the name clear of the badges. *Ermahnt* and *Maßnahme* tint the tile; no
@@ -421,7 +421,7 @@ Borders are 1px; a thicker border appears only as the 2px focus ring.
 - No coloured stripe on one side of a box (`border-l-4` and similar); use a tint, a full border
   or a leading dot. The one exception is the 2px left border of the lesson tiles.
 - No border combined with a shadow on the same surface.
-- No corner above 6px and no pills for controls; circles only for photos.
+- No corner above 6px and no pills for controls; no circles, photos included.
 - No nested cards.
 - No text below 12px (except fitted seat names), no all-caps body text, no justified text.
 - No pulsing or looping animation except the sync ring on the speed dial button and the

@@ -1,6 +1,23 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { stampPath } from "../lib/stampShape";
 
+/** The photos' outline in units of 1/100 of their size: a square with a finely worn edge. */
+const PHOTO_BOX = { x: 1, y: 1, width: 98, height: 98, radius: 3 };
+
+/**
+ * Definitions shared by the whole app, rendered once: the clip path `#stamp-photo`, which gives
+ * the photos (`stamp-photo`, see `theme.css`) the worn edge of the stamps.
+ */
+export function StampDefs() {
+  return (
+    <svg width="0" height="0" className="absolute" aria-hidden>
+      <clipPath id="stamp-photo" clipPathUnits="objectBoundingBox">
+        <path transform="scale(0.01)" d={stampPath(5, PHOTO_BOX, 1.3)} />
+      </clipPath>
+    </svg>
+  );
+}
+
 type StampEdgeProps = {
   /** Fill of the stamp. */
   color: string;

@@ -335,7 +335,8 @@ function Seat({
               src={student.image}
               alt=""
               draggable={false}
-              className="pointer-events-none absolute inset-0 m-auto size-[min(100cqw,100cqh)] rounded-full object-cover"
+              // Square with the worn stamp edge, see `theme.css`
+              className="stamp-photo pointer-events-none absolute inset-0 m-auto size-[min(100cqw,100cqh)] object-cover"
             />
           )}
         </div>

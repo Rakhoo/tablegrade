@@ -212,7 +212,7 @@ async function renderBadge(svg: string, size: number) {
   }
 }
 
-/** Crops a photo to a centered circle, as a PNG data URL. */
+/** Crops a photo to a centered square with small round corners, like in the app, as a PNG data URL. */
 async function renderPhoto(source: string) {
   const image = new Image();
   image.src = source;
@@ -220,7 +220,7 @@ async function renderPhoto(source: string) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = PHOTO_PIXELS;
   const context = canvas.getContext("2d")!;
-  context.arc(PHOTO_PIXELS / 2, PHOTO_PIXELS / 2, PHOTO_PIXELS / 2, 0, 7);
+  context.roundRect(0, 0, PHOTO_PIXELS, PHOTO_PIXELS, PHOTO_PIXELS / 16);
   context.clip();
   const side = Math.min(image.naturalWidth, image.naturalHeight);
   context.drawImage(

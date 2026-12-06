@@ -14,7 +14,8 @@ header and its closing card.
 
 Visual system: the angular "Stempelkarte" described in [DESIGN.md](DESIGN.md). Flat white
 cards with 1px lines on a calm canvas, small radii (3–6 px), grades, duties and traits as
-square stamps, round only for photos and the grade symbols inside the stamps. One font for
+square stamps, round only for the grade symbols inside the stamps; photos are squares with the worn stamp
+edge. One font for
 everything, Public Sans (self-hosted in `src/assets/fonts/`, precached for offline use); titles
 are semibold. Text is at least 12 px,
 except names fitted into small seats. The themes are inks on paper: *Königsblau*
@@ -205,7 +206,9 @@ Nobody but the user can read the data or reset the recovery key.
     hyphens, then also splitting words with a hyphen; only if three lines would still be
     needed, the name is cut off with "…"
     ([src/components/FitText.tsx](src/components/FitText.tsx)). Photos are the largest
-    circle fitting the seat, so they keep the padding on all sides.
+    square fitting the seat, with the worn stamp edge (`StampDefs`, `stamp-photo`; also in the
+    table, the student card, the class editor and the name trainer; the PDF export uses small
+    round corners), so they keep the padding on all sides.
   - Seats nearly touch on a light floor whose dots mark the seat grid. Each seat shows the
     photo, the name and one small label per trait, tilted by its slot from −5° on the
     left to +5° on the right (its color, its first two letters in
@@ -686,8 +689,8 @@ the default:
   an offer to make a backup first, a checkbox and typing "LÖSCHEN", and fills in mock data of
   the current school year half: two subjects with their usual short forms (MA, BI) in 13 classes filling most of
   the week, made up multicultural names (shared first names get nicknames like "Lea O.", as on
-  importing a list), avatars (the face close up like a school photo, in varied skin and hair,
-  muted clothes only at the bottom edge), oral grades, absences, warnings, comments, exams with retakes, a project and
+  importing a list), avatars (the face fills most of the width like a school photo, in varied skin
+  and hair, the clothes hardly show), oral grades, absences, warnings, comments, exams with retakes, a project and
   a partial grade, traits and duties. Always the same data
   ([src/lib/mockData.ts](src/lib/mockData.ts), [src/services/mockData.ts](src/services/mockData.ts)).
 - **Konto und Sync**: one card

@@ -86,14 +86,19 @@ const shapes = new Map<string, string>();
 
 /**
  * SVG path of a stamp: the rounded rectangle with a slightly worn edge, like a real rubber
- * stamp. Only the outline varies, the area stays solid. The wear scales with the shorter side.
+ * stamp. Only the outline varies, the area stays solid. The wear scales with the shorter side,
+ * unless `wear` sets it.
  */
-export function stampPath(seed: number, box: StampBox = BADGE_BOX) {
-  const key = `${seed}:${box.x}:${box.y}:${box.width}:${box.height}:${box.radius}`;
+export function stampPath(
+  seed: number,
+  box: StampBox = BADGE_BOX,
+  wear = Math.min(box.width, box.height) / 21,
+) {
+  const key = `${seed}:${box.x}:${box.y}:${box.width}:${box.height}:${box.radius}:${wear}`;
   const cached = shapes.get(key);
   if (cached) return cached;
   const random = createRandom(seed * 7919 + 17);
-  const scale = Math.min(box.width, box.height) / 21;
+  const scale = wear;
   const perimeter =
     2 * (box.width + box.height - 4 * box.radius) + 2 * Math.PI * box.radius;
   const count = Math.max(24, Math.round(perimeter / (1.2 * scale)));

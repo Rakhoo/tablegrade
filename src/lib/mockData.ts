@@ -155,9 +155,9 @@ function createAvatar(random: Random) {
     `</defs>` +
     `<rect width="100" height="100" fill="${random.pick(WALLS)}"/>` +
     `<g filter="url(#b)">${roomShapes(random)}</g>` +
-    // Close to the face like a real school photo: neck and hair show, the clothes only at the
-    // bottom edge
-    `<g transform="translate(50 50) scale(1.6) translate(-50 -45)">` +
+    // Close to the face like a real school photo: the face fills most of the width, hair and
+    // neck show, the clothes hardly
+    `<g transform="translate(50 50) scale(2) translate(-50 -44)">` +
     backHair +
     `<path d="M16 100c0-19 15-30 34-30s34 11 34 30z" fill="${shirt}"/>` +
     `<path d="M16 100c0-19 15-30 34-30s34 11 34 30z" fill="url(#c)"/>` +
