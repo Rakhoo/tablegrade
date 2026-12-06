@@ -1,32 +1,57 @@
-/* Shared by the app (index.css) and the landing page (landing/src/landing.css) */
-/* Design tokens of the default theme; the selected theme overrides them, see useAppTheme */
+/* Shared by the app (index.css) and the landing page (landing/src/landing.css): the tokens of
+   the angular "Stempelkarte" design (DESIGN.md) in light Königsblau. In the app the selected
+   theme overrides the colors, see useAppTheme */
+
+/* Self-hosted variable font (OFL, latin subset), so neither site needs a font service */
+@font-face {
+  font-family: "Public Sans";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./assets/fonts/PublicSans.woff2") format("woff2");
+}
+
 @theme {
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui,
-    sans-serif;
+  --font-sans: "Public Sans", system-ui, sans-serif;
 
-  --color-canvas: #f5f2fb;
+  /* Light Königsblau (getThemeTokens), so the first frame before useAppTheme runs and the
+     landing page show the default theme */
+  --color-canvas: #ecf2fb;
   --color-surface: #ffffff;
-  --color-ink: #2b2540;
-  --color-muted: #7d7594;
-  --color-line: #ebe6f4;
+  --color-ink: #161d38;
+  --color-muted: #435174;
+  --color-line: #e9effa;
+  --color-brand-50: #eef3fc;
+  --color-brand-100: #dde7f8;
+  --color-brand-200: #bccff1;
+  --color-brand-300: #8fb0e6;
+  --color-brand-400: #5d89d6;
+  --color-brand-500: #3a68c2;
+  --color-brand-600: #2350a8;
+  --color-brand-700: #1b3d82;
+  /* Counter color of the theme for hints, ochre in Königsblau */
+  --color-accent-50: #fdf7ec;
+  --color-accent-100: #faecd2;
+  --color-accent-400: #d39a3a;
 
-  --color-brand-50: #f6f2ff;
-  --color-brand-100: #ede6ff;
-  --color-brand-200: #ddd0ff;
-  --color-brand-300: #c5b1fb;
-  --color-brand-400: #a68cf2;
-  --color-brand-500: #8a6be5;
-  --color-brand-600: #7352d0;
-  --color-brand-700: #5c3fae;
+  /* State colors; useAppTheme sets their dark variants */
+  --color-success: #1f6e43;
+  --color-caution: #b86e00;
+  --color-danger: #b42d1c;
+  --color-danger-text: #b42d1c;
+  --color-danger-tint: #fbe7e4;
 
-  --color-blush-50: #fff6fa;
-  --color-blush-100: #fde8f1;
-  --color-blush-400: #ec8ab4;
+  /* The radius scale is flattened, so every rounded-* is angular */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-2xl: 6px;
+  --radius-3xl: 6px;
+  --radius-card: 6px;
 
-  --radius-card: 1.5rem;
+  /* Flat: tiles stand out by a 1px line, only floating elements cast a soft shadow */
+  --shadow-tile: inset 0 0 0 1px var(--color-line);
   --shadow-card:
-    0 1px 2px rgb(43 37 64 / 0.04), 0 12px 32px -8px rgb(43 37 64 / 0.1);
-  --shadow-tile:
-    0 1px 2px rgb(43 37 64 / 0.06), 0 4px 12px -4px rgb(43 37 64 / 0.12);
+    inset 0 0 0 1px var(--color-line), 0 8px 24px -10px rgb(29 42 74 / 0.25);
 }

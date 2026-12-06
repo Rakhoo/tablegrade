@@ -280,3 +280,30 @@ export const SortOffIcon = (props: IconProps) => (
     <path d="M7 4v16M3 16l4 4 4-4M14 6h3M14 11h5M14 16h7M2 2l20 20" />
   </Icon>
 );
+
+/* Used by the landing site */
+
+export const PlayIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M7 4.5v15L19 12z" fill="currentColor" />
+  </Icon>
+);
+
+export const CloseIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </Icon>
+);
+
+export const LockIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <rect x="5" y="11" width="14" height="10" rx="2" />
+    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+  </Icon>
+);
+
+export const OfflineIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M2 2l20 20M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 4.2-2.6M14.8 10.3A10 10 0 0 1 19 12.9M2 9.4a15 15 0 0 1 3.6-2.4M10.7 5.1A15 15 0 0 1 22 9.4M12 20h.01" />
+  </Icon>
+);

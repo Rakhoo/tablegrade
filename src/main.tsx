@@ -27,7 +27,7 @@ function showFatalError(reason: unknown) {
     if (container.childElementCount > 0) return;
     const box = document.createElement("div");
     box.style.cssText =
-      "display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;height:100dvh;padding:24px;text-align:center;font-family:system-ui,sans-serif;color:#2b2540";
+      "display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;height:100dvh;padding:24px;text-align:center;font-family:system-ui,sans-serif;color:#161d38";
     const title = document.createElement("strong");
     title.textContent = "Notenfeder konnte nicht starten.";
     const detail = document.createElement("code");
@@ -39,7 +39,7 @@ function showFatalError(reason: unknown) {
     const button = document.createElement("button");
     button.textContent = "Neu laden";
     button.style.cssText =
-      "padding:10px 20px;border-radius:4px;border:0;background:#7352d0;color:white;font-weight:600";
+      "padding:10px 20px;border-radius:4px;border:0;background:#2350a8;color:white;font-weight:600";
     button.onclick = async () => {
       const registrations = await navigator.serviceWorker?.getRegistrations();
       await Promise.all(registrations?.map((item) => item.unregister()) ?? []);

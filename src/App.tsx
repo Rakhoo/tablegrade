@@ -32,7 +32,8 @@ import "./App.css";
  * school year to all pages.
  */
 export function App() {
-  const { settings, schoolYears, persistent } = useLoaderData<RootLoaderData>();
+  const { settings, schoolYears, hasClasses, persistent } =
+    useLoaderData<RootLoaderData>();
   const navigation = useNavigation();
   // Data from the first sync arrives with a reload of the route data, so the school years
   // are only known to be missing once that is done
@@ -49,6 +50,10 @@ export function App() {
   const missingYear = !syncLocked && schoolYears.length == 0;
   const [schoolSetup, setSchoolSetup] = useState(false);
   if (missingYear && !reloading && !schoolSetup) setSchoolSetup(true);
+  // The settings steps are for a fresh start only: data that arrives later from the account or
+  // a backup brings its own settings, so the setup ends and the timetable opens
+  if (schoolSetup && schoolYears.length > 0 && hasClasses)
+    setSchoolSetup(false);
 
   return (
     <StrictMode>

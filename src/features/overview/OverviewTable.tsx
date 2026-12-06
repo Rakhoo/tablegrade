@@ -247,7 +247,7 @@ export function OverviewTable({
     >
       {empty ?? (
         <table
-          className="border-separate border-spacing-0"
+          className="border-separate border-spacing-0 tabular-nums"
           style={compactTable ? COMPACT_SIZES : COMFORTABLE_SIZES}
         >
           <thead>

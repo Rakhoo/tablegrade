@@ -106,7 +106,7 @@ export function classroomDialEntries({
           noun: "Eigenschaften",
           icon: <TagIcon />,
           offIcon: <TagOffIcon />,
-          help: "Zeigt die Eigenschaften als farbige Punkte um die Fotos.",
+          help: "Zeigt die Eigenschaften als farbige Quadrate unter den Namen.",
         },
         options.traits,
       ),

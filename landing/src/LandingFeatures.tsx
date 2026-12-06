@@ -1,14 +1,19 @@
 import type { ReactNode } from "react";
 import {
-  CheckIcon,
   CommentIcon,
-  DownloadIcon,
+  EyeIcon,
   HelpIcon,
+  LockIcon,
+  OfflineIcon,
   RefreshIcon,
+  SettingsIcon,
+  TableIcon,
   TagIcon,
   UndoIcon,
   UploadIcon,
+  ZoomInIcon,
 } from "../../src/components/icons";
+import { CARD } from "./styles";
 
 /** One smaller feature of the app. */
 type Feature = { title: string; text: string; icon: ReactNode };
@@ -18,7 +23,7 @@ const FEATURES: Feature[] = [
   {
     title: "Offline",
     text: "Läuft auch ohne Internet im Klassenraum.",
-    icon: <CheckIcon />,
+    icon: <OfflineIcon />,
   },
   {
     title: "Alle Geräte",
@@ -28,12 +33,7 @@ const FEATURES: Feature[] = [
   {
     title: "Verschlüsselt",
     text: "Nur du kannst deine Daten lesen.",
-    icon: <TagIcon />,
-  },
-  {
-    title: "Export",
-    text: "Übersichten als PDF oder CSV.",
-    icon: <DownloadIcon />,
+    icon: <LockIcon />,
   },
   {
     title: "Rückgängig",
@@ -41,18 +41,43 @@ const FEATURES: Feature[] = [
     icon: <UndoIcon />,
   },
   {
+    title: "Merkmale und Dienste",
+    text: "Brille, Förderbedarf, Klassenbuch: als kleine Stempel am Platz.",
+    icon: <TagIcon />,
+  },
+  {
+    title: "Zoom",
+    text: "Große Klassen mit zwei Fingern vergrößern.",
+    icon: <ZoomInIcon />,
+  },
+  {
+    title: "Punkte",
+    text: "In der Oberstufe 0 bis 15 Punkte statt Noten.",
+    icon: <TableIcon />,
+  },
+  {
     title: "Kommentare",
-    text: "Notizen zu jeder Schülerin, jedem Schüler.",
+    text: "Notizen zur Stunde und für das ganze Halbjahr.",
     icon: <CommentIcon />,
   },
   {
+    title: "Farben für alle",
+    text: "Notenfarben von Blau bis Orange bei Rot-Grün-Schwäche.",
+    icon: <EyeIcon />,
+  },
+  {
     title: "WebUntis-Import",
-    text: "Klassenlisten direkt aus dem PDF.",
+    text: "Klassenlisten mit Fotos direkt aus dem PDF.",
     icon: <UploadIcon />,
   },
   {
+    title: "Schnell eingerichtet",
+    text: "Bundesland, Schuljahr und Einstellungen Schritt für Schritt.",
+    icon: <SettingsIcon />,
+  },
+  {
     title: "Hilfe eingebaut",
-    text: "Ein Tipp auf ? erklärt jede Seite.",
+    text: "Ein Tipp auf das Fragezeichen erklärt jede Seite.",
     icon: <HelpIcon />,
   },
 ];
@@ -60,24 +85,18 @@ const FEATURES: Feature[] = [
 /** The smaller features as a grid of cards that fades in on scroll. */
 export function LandingFeatures() {
   return (
-    <section className="landing-reveal flex flex-col gap-6">
-      <h2 className="text-center text-3xl font-bold tracking-tight">
-        Und noch viel mehr
-      </h2>
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {FEATURES.map(({ title, text, icon }) => (
-          <li
-            key={title}
-            className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-card ring-1 ring-brand-100 transition-transform duration-300 hover:-translate-y-1"
-          >
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-700">
-              {icon}
-            </span>
-            <h3 className="font-semibold text-ink">{title}</h3>
-            <p className="text-sm text-ink/75">{text}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <ul className="landing-reveal grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {FEATURES.map(({ title, text, icon }) => (
+        <li key={title} className={`${CARD} flex gap-3 p-4`}>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-700">
+            {icon}
+          </span>
+          <span className="flex flex-col gap-0.5">
+            <h3 className="font-semibold">{title}</h3>
+            <span className="text-sm text-muted">{text}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }

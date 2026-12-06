@@ -1,6 +1,6 @@
 /** The tabs of the settings, each with the cards of related topics. */
 export const TABS = [
-  { key: "sync", label: "Konto & Sync" },
+  { key: "sync", label: "Konto und Sync" },
   { key: "school", label: "Schule" },
   { key: "lessons", label: "Unterricht" },
   { key: "grading", label: "Benotung" },

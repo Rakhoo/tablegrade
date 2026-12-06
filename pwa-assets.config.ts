@@ -12,7 +12,7 @@ export default defineConfig({
     // The SVG is already a full-bleed square, iPadOS rounds the corners
     apple: { sizes: [180], padding: 0 },
     assetName: () => "apple-touch-icon.png",
-    // Full color instead of a reduced palette, so the gradients stay smooth
+    // Full color instead of a reduced palette, so the edges stay smooth
     png: { compressionLevel: 9, quality: 100, palette: false },
   },
   images: ["public/apple-touch-icon.svg"],

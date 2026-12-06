@@ -61,7 +61,7 @@ export function SyncDeviceLink() {
           className="text-sm"
           data-help="Einmal-Code für die Kopplung; er verfällt nach kurzer Zeit."
         >
-          Auf dem anderen Gerät unter „Konto & Synchronisierung“ auf „Gerät
+          Auf dem anderen Gerät unter „Konto und Synchronisierung“ auf „Gerät
           koppeln“ tippen und diesen Code eingeben:{" "}
           <span className="font-mono text-lg">{link.code}</span>
         </p>

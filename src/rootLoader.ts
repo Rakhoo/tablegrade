@@ -1,6 +1,7 @@
 import {
   getSchoolYears,
   getSettings,
+  hasSchoolClasses,
   isDatabasePersistent,
   waitForDatabase,
 } from "./db";
@@ -30,15 +31,19 @@ async function ensurePersistentStorage() {
   return new Promise<boolean>(() => undefined);
 }
 
-/** Loads what every page needs: the settings and the school years in use. */
+/**
+ * Loads what every page needs: the settings and the school years in use, and whether classes
+ * exist, which tells a device with data from one starting fresh.
+ */
 export async function rootLoader() {
   await waitForDatabase();
   const persistent = await ensurePersistentStorage();
-  const [settings, schoolYears] = await Promise.all([
+  const [settings, schoolYears, hasClasses] = await Promise.all([
     getSettings(),
     getSchoolYears(),
+    hasSchoolClasses(),
   ]);
-  return { settings, schoolYears, persistent };
+  return { settings, schoolYears, hasClasses, persistent };
 }
 
 export type RootLoaderData = Awaited<ReturnType<typeof rootLoader>>;

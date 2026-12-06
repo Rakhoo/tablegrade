@@ -12,7 +12,7 @@ export function OverviewTableSettings() {
     <SettingsSection
       help="Wie dicht die Übersichtstabellen sind."
       title="Übersichtstabelle"
-      hint="Kompakt passen mehr Stunden und Schüler auf einen Blick; Felder und Symbole werden dafür kleiner."
+      hint="Kompakt passen mehr Stunden und Schüler auf einen Blick. Felder und Symbole werden dafür kleiner. Gilt nur für dieses Gerät."
     >
       <FormControlLabel
         label="Kompakte Tabelle"

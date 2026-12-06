@@ -1,6 +1,7 @@
 import { Link, useLoaderData } from "react-router";
 import { SpeedDialLayout } from "../../components/SpeedDial";
 import { BackButton } from "../../components/BackButton";
+import { PageHeader } from "../../components/PageHeader";
 import { PlusIcon } from "../../components/icons";
 import type { SchoolClass } from "../../db";
 import { useSettings } from "../../hooks/useSettings";
@@ -44,10 +45,10 @@ export function ClassListPage() {
 
   return (
     <SpeedDialLayout entries={[]}>
-      <header className="flex items-center gap-3">
-        <BackButton target="timetable" />
-        <h1 className="text-xl font-bold tracking-tight">Übersichten</h1>
-      </header>
+      <PageHeader
+        back={<BackButton target="timetable" />}
+        title="Übersichten"
+      />
 
       <main
         className="card min-h-0 flex-1 overflow-auto p-5 compact:p-3"

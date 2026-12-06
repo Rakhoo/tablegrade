@@ -3,48 +3,6 @@
 @import "tailwindcss";
 @import "./theme.css";
 
-/* Self-hosted variable fonts (OFL, latin subset), so the app needs no font service */
-@font-face {
-  font-family: "Public Sans";
-  font-weight: 100 900;
-  font-display: swap;
-  src: url("./assets/fonts/PublicSans.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Literata";
-  font-weight: 400 900;
-  font-display: swap;
-  src: url("./assets/fonts/Literata.woff2") format("woff2");
-}
-
-/* App-only tokens of the angular "Stempelkarte" design (DESIGN.md); the landing page keeps
-   the shared ones of theme.css. The radius scale is flattened, so every rounded-* is angular */
-@theme {
-  --font-sans: "Public Sans", system-ui, sans-serif;
-  --font-display: "Literata", Georgia, serif;
-
-  /* State colors; useAppTheme sets their dark variants */
-  --color-success: #1f6e43;
-  --color-caution: #b86e00;
-  --color-danger: #b42d1c;
-  --color-danger-text: #b42d1c;
-  --color-danger-tint: #fbe7e4;
-
-  --radius-xs: 2px;
-  --radius-sm: 3px;
-  --radius-md: 4px;
-  --radius-lg: 4px;
-  --radius-xl: 6px;
-  --radius-2xl: 6px;
-  --radius-3xl: 6px;
-  --radius-card: 6px;
-
-  /* Flat: tiles stand out by a 1px line, only floating elements cast a soft shadow */
-  --shadow-tile: inset 0 0 0 1px var(--color-line);
-  --shadow-card:
-    inset 0 0 0 1px var(--color-line), 0 8px 24px -10px rgb(29 42 74 / 0.25);
-}
-
 /* Small screens like phones, in both orientations; matches COMPACT_QUERY in useCompact.ts */
 @custom-variant compact {
   @media (max-width: 599.98px) {
@@ -76,7 +34,6 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-  font-variant-numeric: tabular-nums;
   background: var(--color-canvas);
 }
 
@@ -87,6 +44,21 @@ body {
   [contenteditable] {
     -webkit-user-select: text;
     user-select: text;
+  }
+
+  /* Tailwind 4 gives buttons the default cursor; everything that reacts to a click shows the
+     pointer. MUI's own buttons set it themselves */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="option"],
+  select:not(:disabled),
+  summary,
+  label:has(> input:not(:disabled)),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="file"]:not(:disabled) {
+    cursor: pointer;
   }
 }
 

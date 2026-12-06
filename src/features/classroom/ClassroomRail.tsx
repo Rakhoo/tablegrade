@@ -85,7 +85,7 @@ export function ClassroomRail({
           >
             <div
               ref={titleSlide}
-              className="flex flex-wrap items-center justify-center gap-1.5 leading-tight font-bold tracking-tight"
+              className="flex flex-wrap items-center justify-center gap-1.5 leading-tight font-semibold tracking-tight"
             >
               {title}
             </div>
@@ -105,8 +105,9 @@ export function ClassroomRail({
         <div className="flex justify-center">{history}</div>
         {modes}
       </div>
-      {/* The lower three fifths center the mode's tools or hint */}
-      <div className="flex min-h-0 grow-3 basis-0 flex-col items-stretch justify-center gap-2 overflow-y-auto text-center text-sm text-muted">
+      {/* The lower three fifths hold the mode's tools or hint at their bottom, in reach of the
+          thumb and without a gap floating below the modes */}
+      <div className="flex min-h-0 grow-3 basis-0 flex-col items-stretch justify-end-safe gap-2 pb-2 overflow-y-auto text-center text-sm text-muted">
         {children}
       </div>
     </aside>

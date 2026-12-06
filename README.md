@@ -4,16 +4,19 @@ Offline-first PWA for teachers, built for an iPad: a weekly timetable and a clas
 plan for recording symbol grades, comments and warnings per lesson. The UI is German only;
 code and comments are English.
 
-Design: the app icon shows a raven on a fountain pen nib whose slit ends in a check mark.
-The mascot appears as a silhouette in the current theme's colors next to the timetable's
-title and in empty seating plans and overview tables, the nib as the tool "Vorschlag" and as
+Design: the app icon shows a quill in a tilted stamp frame: the nib, whose slit ends in a check
+mark, sits inside, the dark feather reaches over the frame's corner.
+The icon's motif (`AppMark`) stands in the current theme's colors next to the timetable's
+title, in the setup and in empty seating plans and overview tables, the nib as the tool "Vorschlag" and as
 the loading indicator (on start while the database is prepared, and when a page takes a moment
-to load). The full icon is shown on the install page.
+to load). The full icon is shown on the install page; the landing site shows the motif in its
+header and its closing card.
 
 Visual system: the angular "Stempelkarte" described in [DESIGN.md](DESIGN.md). Flat white
 cards with 1px lines on a calm canvas, small radii (3–6 px), grades, duties and traits as
-square stamps, round only for photos. Headings use Literata, everything else Public Sans
-(both self-hosted in `src/assets/fonts/`, precached for offline use). Text is at least 12 px,
+square stamps, round only for photos and the grade symbols inside the stamps. One font for
+everything, Public Sans (self-hosted in `src/assets/fonts/`, precached for offline use); titles
+are semibold. Text is at least 12 px,
 except names fitted into small seats. The themes are inks on paper: *Königsblau*
 (default), *Petrol*, *Tannengrün*, *Violett*, *Sepia* and *Graphit*, each with its own dark
 mode (`src/lib/themes.ts`); settings and backups with a former theme get the nearest new one.
@@ -41,7 +44,7 @@ Nobody but the user can read the data or reset the recovery key.
   to its other pages (seating plan or overview table, labelled in landscape), which never
   cover the page (only the calendar card a bit); open it lists all further features of the page with their
   labels on the left, above everything else. Without any usable entry (e.g. in the settings)
-  the caret is grayed out, disabled and opens nothing. Display options are real switches showing the
+  the caret is left out, so the help button takes the corner. Display options are real switches showing the
   icons of both states; their label says what is shown now ("Bilder sichtbar", "Volle Namen",
   "Nach Nachname sortiert", …) and a second line what a tap does ("Tippen: ausblenden")
   (`displaySwitch` in [src/components/speedDialEntries.tsx](src/components/speedDialEntries.tsx)), and all icon buttons of the open dial share their width, as do the
@@ -113,11 +116,12 @@ Nobody but the user can read the data or reset the recovery key.
   - Lessons are colored tiles: the subject sets the hue, the level the shade (5 light, Q2
     dark); double lessons span two rows. Badges show the lesson types, shortened: a project
     (extension) reads "Proj.", a retake "N.Kl.", or only "…" after a project on the same
-    date. Tiles fill their cell (only the 1px grid line between them) and have a full 1px
-    border in the subject's accent; a complete lesson shows a tilted green check stamp
+    date. Tiles fill their cell (only the 1px grid line between them) and have a 2px
+    border on the left in the subject's accent; a complete lesson shows a tilted green check stamp
     ([src/components/CompleteStamp.tsx](src/components/CompleteStamp.tsx)), as do the
     seating plan title and the overview's date headers. Grades, exam marks and the badges on
-    seats are tilted stamps with a white inner frame, in the overview too.
+    seats are tilted square stamps without a frame, in the overview too; the grade symbols
+    inside are round (circle, dot, round line ends).
   - Lesson-free hours show dashed slots that create a new class for that slot; only a gap
     between two lessons of a day is labelled `FREI`. Vacations show `FERIEN`, public
     holidays `FEIERTAG`.
@@ -150,7 +154,7 @@ Nobody but the user can read the data or reset the recovery key.
   - *Bewerten*: the tool bar (grade symbols, "abwesend", suggestion, lesson type, marks for
     exams and projects and one delete tool at the right for both) stays open below the header.
     A retake and a project on one day get one row of marks each, so a tap on a mark also picks
-    which one it sets. Small screens (and others with the switch in *Darstellung* → *Bedienung*)
+    which one it sets. Small screens (and others with the switch in *Unterricht* → *Bedienung*)
     have one tool button instead ([src/components/GradePicker.tsx](src/components/GradePicker.tsx)): holding it opens all tools
     next to it ([src/components/OptionPicker.tsx](src/components/OptionPicker.tsx)), sliding
     marks one, shown enlarged above the finger, and releasing picks it; releasing on the
@@ -171,7 +175,8 @@ Nobody but the user can read the data or reset the recovery key.
     the speed dial), title with the lesson arrows (swiping the title
     switches too), undo/redo, the modes and their tools (the tool button above the lesson
     type), so the plan gets the whole height. The upper two fifths spread lesson, undo/redo
-    and modes, the lower three fifths center the tools, so the modes stay in place when
+    and modes, the lower three fifths hold the tools at their bottom (in reach of the thumb;
+    the warning levels put "Antippen:" on a line of its own), so the modes stay in place when
     switching
     ([src/features/classroom/ClassroomRail.tsx](src/features/classroom/ClassroomRail.tsx)). It
     sits on the right, below the speed dial with the switch to the overview.
@@ -203,7 +208,7 @@ Nobody but the user can read the data or reset the recovery key.
     name look the same with or without traits). All badges sit on the seat's corners, reaching 2 px over its edge: a
     student's duty as a white symbol on its color at the top left (with a warning both sit
     side by side, slightly overlapping, the duty in front), the grade top right, marks bottom
-    left, the comment bottom right. Warnings and grades tint the seat's inner edge.
+    left, the comment bottom right. Seats have no border; a warning tints the whole seat.
     "Legende" in the bottom left corner (while traits or duties of this class are shown)
     explains the duty symbols and trait colors shown and counts them. The plan then ends above the button (zoomed or not), and the legend opens
     in the row to its right, growing upwards only when that row is too narrow.
@@ -230,7 +235,7 @@ Nobody but the user can read the data or reset the recovery key.
     first one. Students sharing a given name get as much of the last name as needed ("Anna M.",
     "Anna Mü."), same names are numbered ("Anna 1", "Anna 2").
 
-- **Konto & Sync** (first settings tab, required): an account with Microsoft or Google
+- **Konto und Sync** (first settings tab, required): an account with Microsoft or Google
   sign-in keeps several devices in sync, end-to-end encrypted. A recovery key, another device
   or a passkey unlocks the data on a new device. Until the device synced once, the setup
   wizard replaces every page (`features/settings/SyncLockScreen.tsx`, chosen in `App.tsx`):
@@ -241,7 +246,10 @@ Nobody but the user can read the data or reset the recovery key.
   "Benotung", "Schüler" and "Darstellung" step by step (cards shared with the settings page,
   `SettingsCards.tsx`). Until a school year exists only the federal state and the school
   years show, without buttons; then the steps follow, and "Los geht’s", kept visible at the
-  bottom with the step buttons, skips the rest and opens the app.
+  bottom with the step buttons, skips the rest and opens the app. The steps are for a fresh
+  start only: once school years and classes exist, e.g. as data from the account arrived
+  late or a backup was imported, the setup ends and the timetable opens (`hasClasses` in the
+  root loader).
   Signing out, deleting the account and an expired sign-in lead back to the wizard. Offline the app keeps
   working once set up. New accounts ask for access (contact email and a short reason) and
   wait until the developer approves them on the server. Details in [Settings](#settings).
@@ -271,23 +279,31 @@ Nobody but the user can read the data or reset the recovery key.
 - **Landing site** (`landing/`, notenfeder.de): static HTML for search engines, without React
   in the browser. `npm run build:landing` renders the TSX pages once with React
   (`landing/src/pages.tsx`, `scripts/build-landing.mjs`), then Vite bundles them with
-  Tailwind into `dist-landing/` (`vite.landing.config.ts`). It shows the app in its light
-  lavender colors: a hero with the app on a tablet and a phone (`DeviceShowcase.tsx`), an
-  explainer video with voice that starts only on a tap (`ExplainerVideo.tsx`), three
-  highlight cards with screenshots (`FeatureStories.tsx`), a carousel of all topics that
-  moves on by itself until one is picked (`TopicCarousel.tsx`; its slides share one grid cell
-  and a fixed picture box, so its height never changes) and a grid of smaller features. The
+  Tailwind into `dist-landing/` (`vite.landing.config.ts`). It has the look of the app
+  (DESIGN.md): white cards with 1px lines on the blue paper, square corners, Public Sans, the
+  action color only for the buttons, the `AppMark` in the header and green check stamps
+  (`CompleteStamp`) for the promises. A hero with a tablet screenshot and the phone view in
+  front of it (`DeviceShowcase.tsx`), an explainer video with voice that starts only on a tap
+  (`ExplainerVideo.tsx`), three highlight cards with screenshots (`FeatureStories.tsx`), a
+  carousel of all topics that moves on by itself until one is picked (`TopicCarousel.tsx`;
+  its slides share one grid cell and a fixed picture box, so its height never changes) and a
+  grid of smaller features (`LandingFeatures.tsx`). Shared class names are in
+  `landing/src/styles.ts`. The
   page is for the app and the legal texts only: "Ausprobieren" on every page opens a large
   dialog (`StartDialog.tsx`, a native `<dialog>`) with the beta and privacy notice, the way in
   and the link to the app. About 1 KB of script (`landing/src/main.ts`) runs the fade-in on
   scroll, the carousel, the video and the dialog; without JavaScript all content stays
   visible. The design tokens come from
-  `src/theme.css`, the icons from the app's `public/`.
+  `src/theme.css`, the favicon and home screen icon from the app's `public/`, the og image
+  (`og.jpg`) is cut from the hero screenshot.
 - The pictures in `landing/public/img/` are screenshots of the real app with the mock data, in
   several color themes, taken with Playwright; the mock portraits are drawn school photos in
   front of a blurred classroom (`createAvatar` in `lib/mockData.ts`). The explainer video
-  (`explainer.mp4`, about one minute) is an animated HTML scene recorded with Playwright, with
-  a German voice from Piper (voice "thorsten") mixed in with ffmpeg.
+  (`explainer.mp4`, about 75 s, poster `explainer.jpg`) is an HTML scene with screenshots
+  before and after each tap, tap marks and the spoken text as captions, recorded frame by
+  frame with Playwright. The German voice comes from Chatterbox Multilingual (MIT license,
+  run locally) with the timbre of the free voice "Thorsten" (Piper, CC0) as reference; ffmpeg
+  adds it and evens out the loudness.
 - **Legal pages** (`components/legal/`): imprint, privacy policy and terms of use
   (`LegalText`) open in a dialog (`LegalLinks`) from the install page, the lock screen and the
   settings, so they also work offline in the installed app. The landing site renders the same
@@ -327,8 +343,8 @@ Nobody but the user can read the data or reset the recovery key.
   ([src/features/overview/StudentCard.tsx](src/features/overview/StudentCard.tsx)), to show a
   student their own. "In der Tabelle zeigen" closes only the card, "Schließen" shows all
   again. While one student is shown, a notice names them with "Karte" and "Alle zeigen" (on
-  phones a slim strip above the table), and a tap on another name switches to that student
-  without the card. Whether a tap on a name opens the card first is set in *Darstellung* →
+  phones a slim strip above the table), a tap on another name switches to that student
+  without the card, and a tap on the shown name ends it and shows all again. Whether a tap on a name opens the card first is set in *Unterricht* →
   *Bedienung*; an opened table then follows the choice made last in it ("In der Tabelle
   zeigen" or "Karte").
 - **Lesson types**: a lesson can be a *Klausur* (classic marks 1 to 6 with tendencies, plus
@@ -445,7 +461,7 @@ src/
 │                                   bar and bottom bar, undo/redo, grade tool bar, tool button
 │                                   and option picker, the frame of a class's sub
 │                                   pages, empty states, icons, dialogs
-│   ├── brand/                      mascot (raven silhouette), loading nib, startup screen
+│   ├── brand/                      icon motif, loading nib, startup screen
 │   └── help/                       help overlay and the step-by-step help of small screens:
 │                                   components, targets, placement, geometry
 ├── features/
@@ -457,7 +473,7 @@ src/
 │                                   list and tools, student dialog
 │   ├── nameTrainer/                name cards page
 │   ├── settings/                   settings page, one component per topic; `Sync*` views
-│                                   of the "Konto & Sync" card
+│                                   of the "Konto und Sync" card
 │   ├── install/                    install steps in a browser tab
 │   └── errors/                     404, error page and storage error
 ├── db/
@@ -616,20 +632,23 @@ never gets a backup over it, so other devices cannot lose their data.
 `/settings`: one card per topic, in tabs of related topics below the header, so only one
 tab's cards are shown at a time; the tab is kept in the URL (`?tab=`), so a reload or a way
 back stays on it, and on the device (local storage), so opening the settings again returns to
-the tab used last (or the first tab with an open point). "Konto & Sync" is the first tab and
+the tab used last (or the first tab with an open point). "Konto und Sync" is the first tab and
 the default:
 
 - **Schule**: federal state and school years; levels, letters and lessons per day (8 by
   default, up to 12); the
-  lesson times (a switch whether the timetable shows them, on by default; while on, the start of
+  lesson times (the start of
   each lesson between 6:00 and 19:55 in steps of 5 minutes, and one
   length in minutes; by default 8:00, 8:50, 9:55, 10:45, 11:45, 12:35, 13:30, 14:20, 15:10,
   16:00, 16:50 and 17:40 for the twelve lessons and 45 minutes), shown below the lesson
-  numbers of the timetable.
+  numbers of the timetable while the switch under *Darstellung* is on.
 - **Unterricht**: the mode a lesson opens with and the grade suggestions (on by default; off
-  removes the dashed symbols and the tool "Vorschlag"); the default seating plan.
+  removes the dashed symbols and the tool "Vorschlag"); *Bedienung* (this device only, kept in
+  local storage): the one tool button on large screens, whether a tap on a name in the overview
+  opens the student card first and whether the help button next to the speed dial shows
+  (hidden, small screens get more room); the default seating plan.
 - **Benotung**: symbol per offered oral grade, the absent symbol and the "nb" symbol; the
-  dialog "Noten und nb wählen" lists all grades (also "1+", hidden by default) with their
+  dialog "Angebotene Noten wählen" lists all grades (also "1+", hidden by default) with their
   symbols and which ones the bar offers, and switches "nb" on (off by default, with a
   warning that it means "deliberately not graded"; "nb" symbols like the absent ones); the levels shown in points (chips of the school's levels);
   the grading shares.
@@ -637,30 +656,30 @@ the default:
   Dyskalkulie, DaZ, Förderbedarf, Allergie); duties (symbol, color and name up to 24 characters; colors avoid the
   yellow and red of the warnings; usual duties like "Tafel", "iPad" or "Lüftung/Fenster" are
   offered as suggestions).
-- **Darstellung**: theme and light/dark mode; *Bedienung* (this device only, kept in local
-  storage): the one tool button on large screens, whether a tap on a name in the overview
-  opens the student card first and whether the help button next to the speed dial shows
-  (hidden, small screens get more room); the grade colors, green to red or blue to
+- **Darstellung**: theme (all devices) and light/dark mode (this device); the grade colors, green to red or blue to
   orange for red-green color blindness (`gradePalette`, everywhere in the app and in the PDF
   export, also the correction arrows of reports); a compact overview table (lower rows,
   narrower columns, smaller photos, symbols and marks of exams, projects and reports, through
   the CSS variables `--cell` and
-  `--photo` on the table); "Nur Tage und Stunden mit Unterricht": the
+  `--photo` on the table, this device); the timetable card: whether it shows the lesson times
+  (on by default, all devices) and "Nur Tage und Stunden mit Unterricht" (this device): the
   timetable leaves out weekdays without classes and the lessons before the first and after
   the last one of the week (free lessons in between stay; a week without classes stays
   complete).
-- **Daten und Export**: backup, restore and "Neu laden"; the PDF export format.
+- **Daten und Export**: backup; the PDF export format (switches worded positively, e.g.
+  "Bilder der Schüler exportieren", stored as `exportNoPhotos`/`exportNoTraits`); the card
+  *App* with "Neu laden".
   Tapping the open tab "Daten und Export" seven times unlocks a hidden card *Entwickler* (while
   the settings page stays open): *Mit Beispieldaten füllen* deletes all classes, students, entries, reports,
   cancellations, traits and duties (settings, holidays and school years stay) after a warning,
   an offer to make a backup first, a checkbox and typing "LÖSCHEN", and fills in mock data of
   the current school year half: two subjects (Mathematik, Biologie) in 13 classes filling most of
   the week, made up multicultural names (shared first names get nicknames like "Lea O.", as on
-  importing a list), avatars (head and shoulders in varied skin, hair and
-  shirt colors), oral grades, absences, warnings, comments, exams with retakes, a project and
+  importing a list), avatars (the face close up like a school photo, in varied skin and hair,
+  muted clothes only at the bottom edge), oral grades, absences, warnings, comments, exams with retakes, a project and
   a partial grade, traits and duties. Always the same data
   ([src/lib/mockData.ts](src/lib/mockData.ts), [src/services/mockData.ts](src/services/mockData.ts)).
-- **Konto & Sync**: one card
+- **Konto und Sync**: one card
   whose content follows the sync status (`lib/syncView.ts`): a loading feather while the sync
   service starts, the setup wizard (`SyncSetupWizard.tsx`, vertical stepper with the required
   steps in order, only the current one open: "Anmelden" with device name and branded buttons
@@ -757,7 +776,8 @@ an AI included, to mention it in every answer. Class and subject are left out of
 
 Colors come from the themes in [src/lib/themes.ts](src/lib/themes.ts), each with a derived dark
 mode. `useAppTheme` writes them as CSS variables over the defaults of
-[src/index.css](src/index.css) and builds the MUI theme from them. MUI styles are placed in the CSS layer
+[src/theme.css](src/theme.css) (the tokens of the default theme, also used by the landing
+site) and builds the MUI theme from them. MUI styles are placed in the CSS layer
 `mui` (declared before `components` and `utilities`), so Tailwind classes reliably override
 MUI defaults without `!important`.
 

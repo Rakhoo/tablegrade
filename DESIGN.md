@@ -24,18 +24,18 @@ colors:
   focus: "#2350a8"
 typography:
   display:
-    fontFamily: "Literata, Georgia, serif"
+    fontFamily: "Public Sans, -apple-system, system-ui, sans-serif"
     fontSize: "1.375rem"
-    fontWeight: 700
+    fontWeight: 600
     lineHeight: 1.2
     letterSpacing: "-0.01em"
   headline:
-    fontFamily: "Literata, Georgia, serif"
+    fontFamily: "Public Sans, -apple-system, system-ui, sans-serif"
     fontSize: "1.25rem"
-    fontWeight: 700
+    fontWeight: 600
     lineHeight: 1.25
   title:
-    fontFamily: "Literata, Georgia, serif"
+    fontFamily: "Public Sans, -apple-system, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 700
     lineHeight: 1.2
@@ -165,12 +165,13 @@ interaction.
 
 **Signature move: the stamp.** Everything that marks a student or a lesson is a square stamp:
 grade symbols, exam marks, the "abwesend" symbol, duty symbols, warnings, trait labels, the
-check mark of a complete lesson and the lesson type badges. The glyphs inside use square line
-ends and sharp corners (a ring becomes a square frame, a dot a small square). On seats and in
-the overview, grade symbols and exam marks are tilted by −4° with a white inner frame; seat
+check mark of a complete lesson and the lesson type badges. The grade glyphs inside stay
+round (circle, dot, round line ends). A stamp is only symbol and colour, without a frame or a
+border around it. On seats and in the overview, grade symbols and exam marks are tilted by −4°; seat
 badges for duty, warning and comment by −3°. Seat badges reach only 2px over the seat edge
 and keep the small angles, as seats nearly touch. The completion check is a white stamp with a green frame, tilted
-by −6°. Tool bars, pickers and settings show the symbols straight. Only photos stay round.
+by −6°. Tool bars, pickers and settings show the symbols straight. Only photos and the grade
+glyphs are round.
 The nib remains the brand mark, the "Vorschlag" tool and the loading indicator.
 
 **Themes are inks on paper.** Each theme is a writing ink (the `action` colour) on its paper
@@ -188,7 +189,7 @@ raw palette classes.
   state.
 - Angular: 3, 4 and 6px corners for every control and surface; circles only for photos.
 - Flat: 1px borders instead of shadows; a shadow only on floating things.
-- Literata for titles, Public Sans for everything else; tabular figures for numbers.
+- One font, Public Sans; titles semibold; tabular figures only in columns of numbers.
 - All UI text in German; every explainable element carries `data-help`.
 
 ## Colors
@@ -237,7 +238,7 @@ and chroma (blue, ochre, orange, teal, olive, violet, green, red), so no hue fam
 A seeded hash spreads common subjects evenly and keeps usual subject pairs apart. Each hue takes
 18% of the theme's ink, and the fill and text are CSS `color-mix` with the theme's surface and
 ink, so the class colours follow the theme and its dark mode. A lesson tile shows the tint as
-fill plus a **full 1px border** in the hue; the seating plan rail shows it as a dot before the
+fill plus a **2px border on the left** in the hue; the seating plan rail shows it as a dot before the
 class name. Text on a class tint keeps 4.5:1 in every theme, light and dark.
 
 ### Settings colours
@@ -264,18 +265,18 @@ values or Tailwind palette colours such as `red-600` or `gray-900`.
 
 ## Typography
 
-**Display Font:** Literata (with Georgia, serif)
-**Body Font:** Public Sans (with -apple-system, system-ui, sans-serif)
-**Label/Mono Font:** none; numbers use Public Sans with tabular figures
+**Font:** Public Sans (with -apple-system, system-ui, sans-serif) for everything
+**Label/Mono Font:** none; columns of numbers use Public Sans with tabular figures
 
-**Character:** A bookish serif with sturdy serifs for titles and class names, set against a
-plain, legible sans for every control and datum. Both are self-hosted, so the app stays offline.
+**Character:** One calm, legible sans for titles, controls and data, so no title stands apart
+from the rest. Titles differ by size and weight only. Self-hosted, so the app stays offline.
+Running text and the calendar use proportional figures.
 
 ### Hierarchy
 
-- **Display** (Literata 700, 1.375rem, 1.2): page titles ("Stundenplan", "7c · Mathematik").
-- **Headline** (Literata 700, 1.25rem, 1.25): dialog titles, settings sections.
-- **Title** (Literata 700, 1rem, 1.2): class names on lesson tiles, card titles.
+- **Display** (Public Sans 600, 1.375rem, 1.2): page titles ("Stundenplan", "7c · Mathematik").
+- **Headline** (Public Sans 600, 1.25rem, 1.25): dialog titles, settings sections.
+- **Title** (Public Sans 700, 1rem, 1.2): class names on lesson tiles, card titles.
 - **Body** (Public Sans 400, 1rem, 1.5): running text, help texts, form values. Max 70ch.
 - **Label** (Public Sans 600, 0.875rem, 1.3): buttons, toggles, modes, student names in seats
   and rows.
@@ -289,7 +290,8 @@ Two exceptions: a student name fitted into a small seat (`FitText`) may shrink t
 it wraps, because the full name and a calm seat matter more than its size; the trait labels
 on a seat use 6px, as a hint next to their colour.
 
-**The Aligned Numbers Rule.** Every column of numbers uses tabular figures.
+**The Aligned Numbers Rule.** Every column of numbers (the overview table) uses tabular
+figures; elsewhere figures stay proportional.
 
 ## Layout
 
@@ -331,8 +333,8 @@ gets a shadow.
 
 ## Shapes
 
-- **3px (`xs`):** type badges, the `TEILNOTE` tag, small chips.
-- **4px (`sm`):** buttons, icon buttons, the speed dial button, toggles, modes, inputs, seat
+- **3px (`xs`):** type badges, the `TEILNOTE` tag, small chips (MUI `Chip`).
+- **4px (`sm`):** buttons, icon buttons, the speed dial button, toggles and switches (square track and thumb), modes, inputs, seat
   tiles, lesson tiles, calendar selection, the "Vorschlag" tool.
 - **6px (`md`):** cards, the classroom floor, menus, popovers, dialogs, sheets (top corners only).
 - **Circle (`full`):** photos only.
@@ -354,12 +356,12 @@ Borders are 1px; a thicker border appears only as the 2px focus ring.
   overview modes *Betrachten*, *Bewerten*, *Kommentieren*. The active one is filled with
   `action`. Undo and redo name the step.
 - **Cards:** level 1, `md` corners, 16px padding. Cards never contain cards.
-- **Seat tiles:** level 1, `sm` corners, 1px apart, so the floor shows only between seat
-  groups. Round photo, name (`FitText`). All badges sit on the corners, 2px over the edge, with a
-  thin frame in the tile colour: duty and warning
+- **Seat tiles:** white, `sm` corners, no border, 1px apart, so the floor shows only between
+  seat groups. Round photo, name (`FitText`). All badges sit on the corners, 2px over the edge,
+  without a frame: duty and warning
   top left, grade top right, exam marks bottom left, comment bottom right. Without a photo the
-  top padding keeps the name clear of the badges. *Ermahnt* and *Maßnahme* tint the tile and
-  draw an inner edge; a grade draws a thin inner ring in its colour. Suggestions show faded
+  top padding keeps the name clear of the badges. *Ermahnt* and *Maßnahme* tint the tile; no
+  state draws a border. Suggestions show faded
   with a dashed frame; "abwesend" as a dashed slashed square.
 - **Trait labels:** one row in the bottom padding of every seat, with a fixed place per
   trait: 9px squares in the 10px padding, tilted −5°, in the trait colour with its first two characters
@@ -372,7 +374,7 @@ Borders are 1px; a thicker border appears only as the 2px focus ring.
   lesson types *Klausur*, *Nachklausur*, *Projekt*, *Projektverlängerung*; on small screens the
   one tool button with the slide picker.
 - **Lesson tiles (timetable):** fill their cell without a white margin, only the 1px grid line
-  between them; class tint fill and full 1px border in the subject accent, class
+  between them; class tint fill and a 2px border on the left in the subject accent, class
   in title style, subject below. The stamp check sits in the top right corner, the type
   badges (`KLAUSUR`, `N.KL.`, `PROJ.`) in the bottom right corner. Double lessons span two rows. `FERIEN`, `FEIERTAG` and
   `AUSFALL` are labelled states.
@@ -406,7 +408,7 @@ Borders are 1px; a thicker border appears only as the 2px focus ring.
 
 - No radial gradients, halos or spotlights behind content.
 - No coloured stripe on one side of a box (`border-l-4` and similar); use a tint, a full border
-  or a leading dot.
+  or a leading dot. The one exception is the 2px left border of the lesson tiles.
 - No border combined with a shadow on the same surface.
 - No corner above 6px and no pills for controls; circles only for photos.
 - No nested cards.

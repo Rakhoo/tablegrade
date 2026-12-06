@@ -5,13 +5,12 @@ import { TraitRow } from "./TraitRow";
 import { ZoomControls } from "./ZoomControls";
 import { FitText } from "../../components/FitText";
 import { GradeIcon } from "../../components/GradeIcon";
-import { MarkBadge, STAMP_FRAME } from "../../components/MarkBadge";
+import { MarkBadge } from "../../components/MarkBadge";
 import { SuggestedGradeIcon } from "../../components/SuggestedGradeIcon";
 import { CommentIcon } from "../../components/icons";
 import type { Duty, GradeEntry, SeatedStudent, Trait } from "../../db";
 import { DutyBadge } from "../../components/dutySymbols";
 import { getCommentPreview, getStudentLabel } from "../../lib/formatters";
-import { useGradeColor } from "../../hooks/useGradeFormat";
 import {
   getZoomedArea,
   GRID_COLUMNS,
@@ -186,7 +185,11 @@ export function SeatGrid({
     <>
       <div
         ref={areaRef}
-        className="relative h-full touch-none overflow-hidden"
+        className={
+          "relative h-full touch-none overflow-hidden " +
+          // A zoomed plan pans by dragging
+          (zoom.pan ? "cursor-grabbing" : zoom.spot ? "cursor-grab" : "")
+        }
         {...zoom.handlers}
       >
         <div
@@ -280,7 +283,6 @@ function Seat({
   onHold,
 }: SeatProps) {
   const badge = small ? 18 : 24;
-  const getGradeColor = useGradeColor();
   const seatRef = useRef<HTMLDivElement>(null);
   const holdHandlers = useLongPress(() => {
     if (seatRef.current)
@@ -300,16 +302,8 @@ function Seat({
       : comments[0]?.color;
   const hasSymbol = grade != null || !!entry?.absent;
   const warning = WARNING_LEVELS[entry?.warnings ?? 0];
-  // Badges are framed 1.5px in the tile color like the grade symbol, so all have the same size
+  // Behind badges that are not opaque, so the seat edge does not show through
   const tileColor = warning?.background ?? "var(--color-surface)";
-  // All rings lie inside, as neighbouring seats touch: the warning at the edge, the grade
-  // ring in the symbol's color inside it, the 1px line beneath both
-  const rings = [
-    warning && `inset 0 0 0 3px ${warning.accent}`,
-    grade != null &&
-      `inset 0 0 0 ${warning ? 5 : 2}px ${getGradeColor(grade)}66`,
-    "var(--shadow-tile)",
-  ];
 
   return (
     <div
@@ -318,13 +312,12 @@ function Seat({
         "seat relative m-px flex flex-col items-center justify-center gap-0.5 rounded-md bg-surface p-2.5 text-center transition-[transform,opacity,background-color] active:scale-95 " +
         // Without a photo the top padding keeps the name clear of the corner badges
         (showPhoto ? "" : small ? "pt-5 " : "pt-6 ") +
-        (arranging ? "cursor-grab " : "") +
+        (arranging ? "cursor-grab " : "cursor-pointer ") +
         (isDragged ? "opacity-30" : isDimmed ? "opacity-40 grayscale" : "")
       }
       style={{
         ...seatArea(student as Position),
         backgroundColor: warning?.background,
-        boxShadow: rings.filter(Boolean).join(", "),
       }}
       data-student={student.id}
       {...(onHold ? holdHandlers : {})}
@@ -355,23 +348,16 @@ function Seat({
         // tilted stamps that reach 2px over the seat edge
         <span className="absolute -top-0.5 -left-0.5 z-10 flex -rotate-3">
           {duty && (
-            <DutyBadge
-              duty={duty}
-              size={badge}
-              className="relative z-1 border-[1.5px]"
-              style={{ borderColor: tileColor, boxShadow: STAMP_FRAME }}
-            />
+            <DutyBadge duty={duty} size={badge} className="relative z-1" />
           )}
           {warning && (
             <span
               className={
-                "flex items-center justify-center rounded-sm border-[1.5px] px-1 text-xs font-bold text-white " +
+                "flex items-center justify-center rounded-sm px-1 text-xs font-bold text-white " +
                 (duty ? "-ml-1.5" : "")
               }
               style={{
                 background: warning.accent,
-                borderColor: tileColor,
-                boxShadow: STAMP_FRAME,
                 height: badge,
                 minWidth: badge,
               }}
@@ -383,11 +369,8 @@ function Seat({
         </span>
       )}
       {hasSymbol && (
-        <span
-          className="absolute -top-0.5 -right-0.5 z-10 flex -rotate-4 rounded-sm"
-          style={{ background: tileColor }}
-        >
-          <GradeIcon grade={grade ?? undefined} size={badge} framed />
+        <span className="absolute -top-0.5 -right-0.5 z-10 flex -rotate-4">
+          <GradeIcon grade={grade ?? undefined} size={badge} />
         </span>
       )}
       {!hasSymbol && suggestion != null && (
@@ -401,19 +384,9 @@ function Seat({
       {(entry?.mark != null || entry?.projectMark != null) && (
         // Exam or retake mark and project mark side by side
         <span className="absolute -bottom-0.5 -left-0.5 z-10 flex gap-0.5">
-          {entry.mark != null && (
-            <MarkBadge
-              mark={entry.mark}
-              size={badge}
-              className="border-[1.5px]"
-            />
-          )}
+          {entry.mark != null && <MarkBadge mark={entry.mark} size={badge} />}
           {entry.projectMark != null && (
-            <MarkBadge
-              mark={entry.projectMark}
-              size={badge}
-              className="border-[1.5px]"
-            />
+            <MarkBadge mark={entry.projectMark} size={badge} />
           )}
         </span>
       )}

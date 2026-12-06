@@ -1,10 +1,17 @@
 import { WARNING_LEVELS } from "../../lib/warnings";
 
+type WarningLevelsProps = {
+  /** The label on its own line, for the narrow side bar, where the row would break. */
+  stacked: boolean;
+};
+
 /** Hint of the warning mode: the levels a tap cycles through. */
-export function WarningLevels() {
+export function WarningLevels({ stacked }: WarningLevelsProps) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-2 compact:gap-1">
-      <span className="compact:hidden">Antippen:</span>
+      <span className={stacked ? "w-full compact:hidden" : "compact:hidden"}>
+        Antippen:
+      </span>
       {WARNING_LEVELS.map((level) => (
         <span
           key={level?.label ?? "none"}

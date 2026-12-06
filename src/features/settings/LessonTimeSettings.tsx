@@ -1,4 +1,4 @@
-import { FormControlLabel, Switch, TextField } from "@mui/material";
+import { TextField } from "@mui/material";
 import { TimePicker } from "@mui/x-date-pickers";
 import { format, isValid, parse } from "date-fns";
 import { useSettings } from "../../hooks/useSettings";
@@ -21,34 +21,20 @@ function isAllowed(date: Date) {
   return minutes >= EARLIEST && minutes <= LATEST && minutes % STEP == 0;
 }
 
-/** Whether the timetable shows lesson times, and if so their start times and length. */
+/** Start times and length of the lessons; whether the timetable shows them is a display option. */
 export function LessonTimeSettings() {
-  const { showLessonTimes } = useSettings();
-  const save = useSaveSettings();
-
   return (
     <SettingsSection
       help="Beginn jeder Stunde und die Länge einer Stunde, für die Uhrzeiten im Stundenplan."
       title="Unterrichtszeiten"
-      hint="Erscheinen im Stundenplan neben den Stunden. Stunden ohne Beginn bleiben ohne Uhrzeit."
+      hint="Erscheinen im Stundenplan neben den Stunden, abschaltbar unter Darstellung. Stunden ohne Beginn bleiben ohne Uhrzeit."
     >
-      <FormControlLabel
-        label="Uhrzeiten im Stundenplan anzeigen"
-        control={
-          <Switch
-            checked={showLessonTimes}
-            onChange={(event) =>
-              save({ showLessonTimes: event.target.checked })
-            }
-          />
-        }
-      />
-      {showLessonTimes && <LessonTimeFields />}
+      <LessonTimeFields />
     </SettingsSection>
   );
 }
 
-/** Length of a lesson and the start of each lesson, shown while the times are switched on. */
+/** Length of a lesson and the start of each lesson. */
 function LessonTimeFields() {
   const settings = useSettings();
   const { lessonsPerDay, lessonStarts, lessonMinutes } = settings;

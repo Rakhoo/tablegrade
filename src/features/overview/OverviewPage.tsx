@@ -281,11 +281,12 @@ export function OverviewPage() {
     mode == "comment"
       ? "Zelle antippen: Kommentar der Stunde, Name antippen: Kommentar für alle Stunden"
       : shown
-        ? "Ein Tipp auf einen anderen Namen zeigt dessen Einträge"
+        ? "Ein Tipp auf einen anderen Namen zeigt dessen Einträge, auf denselben wieder alle"
         : "Ein Tipp auf einen Namen zeigt nur die Einträge des Schülers";
   /**
    * A tap on a name shows only that student's entries, with the card on top if it was used last;
-   * while one student is shown, another name switches to them and the shown name opens the card.
+   * while one student is shown, another name switches to them and the shown name shows all
+   * again. The card stays one tap away on the notice above the table.
    */
   const showStudent = (studentId: string) => {
     // While commenting a name opens the student's class comment
@@ -293,7 +294,8 @@ export function OverviewPage() {
       const student = students.find((one) => one.id == studentId);
       return student && setCommenting({ student });
     }
-    if (shown ? studentId == shown.id : cardFirst) openCard();
+    if (studentId == shown?.id) return showAll();
+    if (!shown && cardFirst) openCard();
     setShownStudent(studentId);
   };
   const openCard = () => {

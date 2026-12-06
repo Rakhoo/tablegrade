@@ -13,6 +13,7 @@ import { LessonTimeSettings } from "./LessonTimeSettings";
 import { LocationSettings } from "./LocationSettings";
 import { OverviewTableSettings } from "./OverviewTableSettings";
 import { PointSettings } from "./PointSettings";
+import { ReloadSettings } from "./ReloadSettings";
 import { SchoolSettings } from "./SchoolSettings";
 import { SeatLayoutSettings } from "./SeatLayoutSettings";
 import { SyncSettings } from "./SyncSettings";
@@ -51,6 +52,7 @@ export function SettingsCards({
       return (
         <>
           <LessonSettings />
+          <ControlSettings />
           <SeatLayoutSettings />
         </>
       );
@@ -73,7 +75,6 @@ export function SettingsCards({
       return (
         <>
           <AppearanceSettings />
-          <ControlSettings />
           <GradeColorSettings />
           <TimetableSettings />
           <OverviewTableSettings />
@@ -84,6 +85,7 @@ export function SettingsCards({
         <>
           <BackupSettings />
           <DataSettings />
+          <ReloadSettings />
           {devUnlocked && <DevSettings />}
         </>
       );

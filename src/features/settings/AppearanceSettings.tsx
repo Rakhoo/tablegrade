@@ -23,7 +23,8 @@ export function AppearanceSettings() {
   return (
     <SettingsSection
       help="Farbschema und heller oder dunkler Modus."
-      title="Darstellung"
+      title="Farbschema"
+      hint="Das Farbschema gilt auf allen Geräten. Hell oder Dunkel gilt nur für dieses Gerät."
     >
       <div className="flex flex-wrap gap-2">
         {(Object.keys(THEMES) as ThemeId[]).map((id) => {
@@ -40,7 +41,7 @@ export function AppearanceSettings() {
               }
             >
               <span className="flex">
-                {["brand-200", "brand-500", "blush-400"].map((token) => (
+                {["brand-200", "brand-500", "accent-400"].map((token) => (
                   <span
                     key={token}
                     className="-ml-1 h-5 w-5 rounded-sm first:ml-0"

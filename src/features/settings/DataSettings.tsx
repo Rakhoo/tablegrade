@@ -13,6 +13,7 @@ export function DataSettings() {
     <SettingsSection
       title="Export"
       help="Wie die Übersichtstabellen als PDF exportiert werden."
+      hint="Gilt für alle PDF-Exporte der Übersichtstabellen."
     >
       <FormControlLabel
         label="PDF-Export in Farbe"
@@ -33,20 +34,25 @@ export function DataSettings() {
         }
       />
       <FormControlLabel
-        label="Bilder nie exportieren"
+        label="Bilder der Schüler exportieren"
         control={
           <Switch
-            checked={exportNoPhotos}
-            onChange={(event) => save({ exportNoPhotos: event.target.checked })}
+            // Stored negated, as the option was once "never export pictures"
+            checked={!exportNoPhotos}
+            onChange={(event) =>
+              save({ exportNoPhotos: !event.target.checked })
+            }
           />
         }
       />
       <FormControlLabel
-        label="Eigenschaften nie exportieren"
+        label="Eigenschaften der Schüler exportieren"
         control={
           <Switch
-            checked={exportNoTraits}
-            onChange={(event) => save({ exportNoTraits: event.target.checked })}
+            checked={!exportNoTraits}
+            onChange={(event) =>
+              save({ exportNoTraits: !event.target.checked })
+            }
           />
         }
       />

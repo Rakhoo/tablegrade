@@ -21,7 +21,7 @@ export function GradeSymbolSettings() {
 
   return (
     <SettingsSection
-      help="Symbol jeder angebotenen mündlichen Note, von „nb“ und von abwesend. „Noten und nb wählen“ legt fest, was die Bewertungsleiste anbietet."
+      help="Symbol jeder angebotenen mündlichen Note, von „nb“ (nicht bewertet) und von abwesend. „Angebotene Noten wählen“ legt fest, was die Bewertungsleiste anbietet."
       title="Bewertungssymbole"
       hint="Nicht angebotene Noten fehlen in der Bewertungsleiste, bleiben aber bei vorhandenen Einträgen sichtbar."
     >
@@ -43,7 +43,7 @@ export function GradeSymbolSettings() {
         onClick={() => setConfiguring(true)}
         data-help="Alle Noten und „nb“: welche die Bewertungsleiste anbietet, mit ihren Symbolen."
       >
-        Noten und nb wählen
+        Angebotene Noten wählen
       </Button>
       {configuring && (
         <GradeSymbolDialog onClose={() => setConfiguring(false)} />

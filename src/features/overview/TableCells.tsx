@@ -59,7 +59,7 @@ export function NameCell({
     <th
       className="sticky left-0 z-10 border-r border-b border-line p-0 text-left font-semibold whitespace-nowrap"
       style={{
-        background: CELL_TINTS[rowIndex % 2][1],
+        background: CELL_TINTS[rowIndex % 2][0],
         // Safari leaves the full width button out of the column width, so the cell itself
         // gets it: padding (2 × 0.75rem), number (1.5rem), gaps (0.5rem each), photo and name
         minWidth: `calc(${nameWidth}px + 3.5rem${photoColumn ? " + var(--photo) + 0.5rem" : ""})`,
@@ -68,7 +68,7 @@ export function NameCell({
       <button
         type="button"
         aria-pressed={shown}
-        data-help="Name antippen zeigt nur die Einträge dieses Schülers, dazu eine Karte mit allen; ist schon einer gezeigt, wechselt der Tipp zu diesem Schüler. Im Modus Kommentieren öffnet er den Kommentar für alle Stunden."
+        data-help="Name antippen zeigt nur die Einträge dieses Schülers, dazu eine Karte mit allen; ist schon einer gezeigt, wechselt der Tipp zu diesem Schüler, ein Tipp auf den gezeigten zeigt wieder alle. Im Modus Kommentieren öffnet er den Kommentar für alle Stunden."
         data-help-repeat
         data-help-place="below"
         onClick={onTap}
@@ -287,7 +287,7 @@ export function LessonCell({
           (kind == "oral" ? (
             // Oral grades are tilted stamps like the marks
             <span className="flex -rotate-4">
-              <GradeIcon grade={value} size={iconSize} framed />
+              <GradeIcon grade={value} size={iconSize} />
             </span>
           ) : (
             <MarkBadge mark={value} size={markSizeOf(iconSize)} />

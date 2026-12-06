@@ -165,9 +165,9 @@ export function getThemeTokens(id: ThemeId, dark: boolean) {
     ...Object.fromEntries(
       BRAND_STEPS.map((step, index) => [`brand-${step}`, brandScale[index]]),
     ),
-    "blush-50": accentScale[0],
-    "blush-100": accentScale[1],
-    "blush-400": accent[2],
+    "accent-50": accentScale[0],
+    "accent-100": accentScale[1],
+    "accent-400": accent[2],
     "warning-1": dark ? mixColors("#e3a400", surface, 0.72) : "#fff3c4",
     "warning-2": dark ? mixColors("#d6455d", surface, 0.68) : "#ffdde3",
     // State colors, the same hues in every theme: fills carry white text, `danger-text` is
