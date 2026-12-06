@@ -24,8 +24,8 @@ export default defineConfig({
         scope: "/",
         // Stable app identity, equal to the previous default, so installs stay the same app
         id: "/",
-        theme_color: "#f5f2fb",
-        background_color: "#f5f2fb",
+        theme_color: "#ecf2fb",
+        background_color: "#ecf2fb",
         icons: [
           {
             src: "favicon.svg",

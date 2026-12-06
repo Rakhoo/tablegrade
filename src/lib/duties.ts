@@ -31,11 +31,11 @@ export const DUTY_COLORS = [
   "#7c3aed",
   "#0284c7",
   "#2563eb",
-  "#0891b2",
+  "#be123c",
   "#16a34a",
-  "#9333ea",
+  "#b45309",
   "#4d7c0f",
-  "#059669",
+  "#db2777",
   "#6b4f3a",
 ];
 
@@ -51,8 +51,8 @@ export const SUGGESTED_DUTIES: {
   { name: "Klassenbuch", symbol: "book", color: "#7c3aed" },
   { name: "Botengänge", symbol: "envelope", color: "#0284c7" },
   { name: "Medien", symbol: "monitor", color: "#2563eb" },
-  { name: "iPad", symbol: "tablet", color: "#059669" },
-  { name: "Lüftung/Fenster", symbol: "window", color: "#0891b2" },
+  { name: "iPad", symbol: "tablet", color: "#db2777" },
+  { name: "Lüftung/Fenster", symbol: "window", color: "#4d7c0f" },
   { name: "Blumen", symbol: "plant", color: "#16a34a" },
-  { name: "Energie/Licht", symbol: "bulb", color: "#9333ea" },
+  { name: "Energie/Licht", symbol: "bulb", color: "#b45309" },
 ];

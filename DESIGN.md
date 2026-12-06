@@ -331,8 +331,8 @@ gets a shadow.
 
 ## Shapes
 
-- **3px (`xs`):** type badges, the `TEILNOTE` tag, small chips.
-- **4px (`sm`):** buttons, icon buttons, the speed dial button, toggles, modes, inputs, seat
+- **3px (`xs`):** type badges, the `TEILNOTE` tag, small chips (MUI `Chip`).
+- **4px (`sm`):** buttons, icon buttons, the speed dial button, toggles and switches (square track and thumb), modes, inputs, seat
   tiles, lesson tiles, calendar selection, the "Vorschlag" tool.
 - **6px (`md`):** cards, the classroom floor, menus, popovers, dialogs, sheets (top corners only).
 - **Circle (`full`):** photos only.

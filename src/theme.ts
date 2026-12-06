@@ -1,6 +1,7 @@
 import { createTheme } from "@mui/material";
 import { deDE as coreDeDE } from "@mui/material/locale";
 import { deDE as pickersDeDE } from "@mui/x-date-pickers/locales";
+import type {} from "@mui/x-date-pickers/themeAugmentation";
 import { COMPACT_QUERY } from "./hooks/useCompact";
 import type { getThemeTokens } from "./lib/themes";
 
@@ -104,6 +105,22 @@ export const createAppTheme = (
         },
         MuiAlert: {
           styleOverrides: { root: { borderRadius: 4 } },
+        },
+        // Chips, switches and the picker's year and month buttons are pills by default
+        MuiChip: {
+          styleOverrides: { root: { borderRadius: 3 } },
+        },
+        MuiSwitch: {
+          styleOverrides: {
+            track: { borderRadius: 2 },
+            thumb: { borderRadius: 3 },
+          },
+        },
+        MuiYearCalendar: {
+          styleOverrides: { button: { borderRadius: 4 } },
+        },
+        MuiMonthCalendar: {
+          styleOverrides: { button: { borderRadius: 4 } },
         },
       },
     },

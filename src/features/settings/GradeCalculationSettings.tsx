@@ -63,7 +63,7 @@ export function GradeCalculationSettings() {
           type="number"
           size="small"
           label="Mindestanzahl Noten"
-          helperText="sonst „n.b.“"
+          helperText="sonst „n.b.“ (nicht bewertbar)"
           key={`min-${minAssessments}`}
           defaultValue={minAssessments}
           onBlur={(event) =>

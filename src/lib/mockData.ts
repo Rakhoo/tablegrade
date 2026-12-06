@@ -306,9 +306,9 @@ const TIMETABLE: {
 
 const TRAITS = [
   { name: "Brille", color: "#4f46e5" },
-  { name: "LRS", color: "#14b8a6" },
-  { name: "Förderbedarf", color: "#ec4899" },
-  { name: "Sitzt vorne", color: "#84cc16" },
+  { name: "LRS", color: "#0d9488" },
+  { name: "Förderbedarf", color: "#db2777" },
+  { name: "Sitzt vorne", color: "#4d7c0f" },
 ];
 
 const COMMENTS = [

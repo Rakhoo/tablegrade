@@ -23,6 +23,25 @@
   --font-sans: "Public Sans", system-ui, sans-serif;
   --font-display: "Literata", Georgia, serif;
 
+  /* Light Königsblau (getThemeTokens), so the startup screen and the first frame before
+     useAppTheme runs already show the default theme instead of the landing page's colors */
+  --color-canvas: #ecf2fb;
+  --color-surface: #ffffff;
+  --color-ink: #161d38;
+  --color-muted: #435174;
+  --color-line: #e9effa;
+  --color-brand-50: #eef3fc;
+  --color-brand-100: #dde7f8;
+  --color-brand-200: #bccff1;
+  --color-brand-300: #8fb0e6;
+  --color-brand-400: #5d89d6;
+  --color-brand-500: #3a68c2;
+  --color-brand-600: #2350a8;
+  --color-brand-700: #1b3d82;
+  --color-blush-50: #fdf7ec;
+  --color-blush-100: #faecd2;
+  --color-blush-400: #d39a3a;
+
   /* State colors; useAppTheme sets their dark variants */
   --color-success: #1f6e43;
   --color-caution: #b86e00;

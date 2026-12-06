@@ -1,3 +1,4 @@
+import { withCurrent } from "../../lib/colors";
 import { Button, Chip, IconButton, TextField } from "@mui/material";
 import { useState } from "react";
 import { useRevalidator } from "react-router";
@@ -11,24 +12,24 @@ const MAX_NAME_LENGTH = 12;
 /** Most traits that fit as squares into the trait row of a seat. */
 const MAX_TRAITS = 12;
 
-/** Colors for the dots, chosen to be easy to tell apart. */
+/** Colors for the squares: distinct hues, dark enough for their white letters. */
 const TRAIT_COLORS = [
   "#4f46e5",
-  "#38bdf8",
-  "#14b8a6",
+  "#0284c7",
+  "#0d9488",
   "#475569",
-  "#ec4899",
-  "#a855f7",
-  "#84cc16",
+  "#db2777",
+  "#9333ea",
+  "#4d7c0f",
   "#b45309",
-  "#0ea5e9",
-  "#10b981",
-  "#f472b6",
-  "#7c3aed",
-  "#65a30d",
+  "#dc2626",
+  "#059669",
+  "#ca8a04",
+  "#1d4ed8",
+  "#c2410c",
   "#92400e",
-  "#0f766e",
-  "#be185d",
+  "#0891b2",
+  "#1e293b",
 ];
 
 /** Usual traits, offered with one tap; each fits `MAX_NAME_LENGTH`. */
@@ -82,7 +83,7 @@ export function TraitSettings({ traits }: TraitSettingsProps) {
     <SettingsSection
       help="Eigenschaften, die Schülern zugewiesen werden können, mit ihren Farben."
       title="Schülereigenschaften"
-      hint="Erscheinen als farbige Punkte im Sitzplan. Jede Farbe gibt es nur einmal."
+      hint="Erscheinen als farbige Quadrate mit Anfangsbuchstaben im Sitzplan. Jede Farbe gibt es nur einmal."
     >
       {traits.map((trait) => (
         <div key={trait.id} className="flex flex-wrap items-center gap-2">
@@ -99,7 +100,7 @@ export function TraitSettings({ traits }: TraitSettingsProps) {
             }}
           />
           <div className="flex flex-wrap gap-1">
-            {TRAIT_COLORS.map((color) => (
+            {withCurrent(TRAIT_COLORS, trait.color).map((color) => (
               <button
                 key={color}
                 type="button"

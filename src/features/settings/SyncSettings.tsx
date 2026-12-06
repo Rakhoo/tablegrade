@@ -64,7 +64,7 @@ export function SyncSettings() {
   };
   return (
     <SettingsSection
-      title="Konto & Synchronisierung"
+      title="Konto und Synchronisierung"
       hint={HINTS[view]}
       help="Konto für den verschlüsselten Abgleich der Daten zwischen eigenen Geräten: einrichten, Gerät hinzufügen, Status."
     >

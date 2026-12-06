@@ -23,7 +23,8 @@ export function AppearanceSettings() {
   return (
     <SettingsSection
       help="Farbschema und heller oder dunkler Modus."
-      title="Darstellung"
+      title="Farbschema"
+      hint="Das Farbschema gilt auf allen Geräten. Hell oder Dunkel gilt nur für dieses Gerät."
     >
       <div className="flex flex-wrap gap-2">
         {(Object.keys(THEMES) as ThemeId[]).map((id) => {

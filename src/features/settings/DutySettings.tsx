@@ -1,3 +1,4 @@
+import { withCurrent } from "../../lib/colors";
 import { Button, Chip, IconButton, Menu, TextField } from "@mui/material";
 import { useState } from "react";
 import { useRevalidator } from "react-router";
@@ -84,7 +85,7 @@ export function DutySettings({ duties }: DutySettingsProps) {
             }}
           />
           <div className="flex flex-wrap gap-1">
-            {DUTY_COLORS.map((color) => (
+            {withCurrent(DUTY_COLORS, duty.color).map((color) => (
               <button
                 key={color}
                 type="button"

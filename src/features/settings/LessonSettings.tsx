@@ -13,6 +13,7 @@ export function LessonSettings() {
     <SettingsSection
       help="Womit eine Stunde im Sitzplan öffnet und ob beim Bewerten Noten vorgeschlagen werden."
       title="In der Stunde"
+      hint="Gilt auf allen Geräten. Vorschläge markieren beim Bewerten die Note, die zu den bisherigen Einträgen eines Schülers passt."
     >
       <TextField
         select

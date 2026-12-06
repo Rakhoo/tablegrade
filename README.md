@@ -4,8 +4,9 @@ Offline-first PWA for teachers, built for an iPad: a weekly timetable and a clas
 plan for recording symbol grades, comments and warnings per lesson. The UI is German only;
 code and comments are English.
 
-Design: the app icon shows a raven on a fountain pen nib whose slit ends in a check mark.
-The mascot appears as a silhouette in the current theme's colors next to the timetable's
+Design: the app icon shows a quill in a tilted stamp frame: the nib, whose slit ends in a check
+mark, sits inside, the raven feather reaches over the frame's corner.
+The raven mascot appears as a silhouette in the current theme's colors next to the timetable's
 title and in empty seating plans and overview tables, the nib as the tool "Vorschlag" and as
 the loading indicator (on start while the database is prepared, and when a page takes a moment
 to load). The full icon is shown on the install page.
@@ -150,7 +151,7 @@ Nobody but the user can read the data or reset the recovery key.
   - *Bewerten*: the tool bar (grade symbols, "abwesend", suggestion, lesson type, marks for
     exams and projects and one delete tool at the right for both) stays open below the header.
     A retake and a project on one day get one row of marks each, so a tap on a mark also picks
-    which one it sets. Small screens (and others with the switch in *Darstellung* → *Bedienung*)
+    which one it sets. Small screens (and others with the switch in *Unterricht* → *Bedienung*)
     have one tool button instead ([src/components/GradePicker.tsx](src/components/GradePicker.tsx)): holding it opens all tools
     next to it ([src/components/OptionPicker.tsx](src/components/OptionPicker.tsx)), sliding
     marks one, shown enlarged above the finger, and releasing picks it; releasing on the
@@ -171,7 +172,8 @@ Nobody but the user can read the data or reset the recovery key.
     the speed dial), title with the lesson arrows (swiping the title
     switches too), undo/redo, the modes and their tools (the tool button above the lesson
     type), so the plan gets the whole height. The upper two fifths spread lesson, undo/redo
-    and modes, the lower three fifths center the tools, so the modes stay in place when
+    and modes, the lower three fifths hold the tools at their bottom (in reach of the thumb;
+    the warning levels put "Antippen:" on a line of its own), so the modes stay in place when
     switching
     ([src/features/classroom/ClassroomRail.tsx](src/features/classroom/ClassroomRail.tsx)). It
     sits on the right, below the speed dial with the switch to the overview.
@@ -230,7 +232,7 @@ Nobody but the user can read the data or reset the recovery key.
     first one. Students sharing a given name get as much of the last name as needed ("Anna M.",
     "Anna Mü."), same names are numbered ("Anna 1", "Anna 2").
 
-- **Konto & Sync** (first settings tab, required): an account with Microsoft or Google
+- **Konto und Sync** (first settings tab, required): an account with Microsoft or Google
   sign-in keeps several devices in sync, end-to-end encrypted. A recovery key, another device
   or a passkey unlocks the data on a new device. Until the device synced once, the setup
   wizard replaces every page (`features/settings/SyncLockScreen.tsx`, chosen in `App.tsx`):
@@ -331,7 +333,7 @@ Nobody but the user can read the data or reset the recovery key.
   student their own. "In der Tabelle zeigen" closes only the card, "Schließen" shows all
   again. While one student is shown, a notice names them with "Karte" and "Alle zeigen" (on
   phones a slim strip above the table), a tap on another name switches to that student
-  without the card, and a tap on the shown name ends it and shows all again. Whether a tap on a name opens the card first is set in *Darstellung* →
+  without the card, and a tap on the shown name ends it and shows all again. Whether a tap on a name opens the card first is set in *Unterricht* →
   *Bedienung*; an opened table then follows the choice made last in it ("In der Tabelle
   zeigen" or "Karte").
 - **Lesson types**: a lesson can be a *Klausur* (classic marks 1 to 6 with tendencies, plus
@@ -460,7 +462,7 @@ src/
 │                                   list and tools, student dialog
 │   ├── nameTrainer/                name cards page
 │   ├── settings/                   settings page, one component per topic; `Sync*` views
-│                                   of the "Konto & Sync" card
+│                                   of the "Konto und Sync" card
 │   ├── install/                    install steps in a browser tab
 │   └── errors/                     404, error page and storage error
 ├── db/
@@ -619,20 +621,23 @@ never gets a backup over it, so other devices cannot lose their data.
 `/settings`: one card per topic, in tabs of related topics below the header, so only one
 tab's cards are shown at a time; the tab is kept in the URL (`?tab=`), so a reload or a way
 back stays on it, and on the device (local storage), so opening the settings again returns to
-the tab used last (or the first tab with an open point). "Konto & Sync" is the first tab and
+the tab used last (or the first tab with an open point). "Konto und Sync" is the first tab and
 the default:
 
 - **Schule**: federal state and school years; levels, letters and lessons per day (8 by
   default, up to 12); the
-  lesson times (a switch whether the timetable shows them, on by default; while on, the start of
+  lesson times (the start of
   each lesson between 6:00 and 19:55 in steps of 5 minutes, and one
   length in minutes; by default 8:00, 8:50, 9:55, 10:45, 11:45, 12:35, 13:30, 14:20, 15:10,
   16:00, 16:50 and 17:40 for the twelve lessons and 45 minutes), shown below the lesson
-  numbers of the timetable.
+  numbers of the timetable while the switch under *Darstellung* is on.
 - **Unterricht**: the mode a lesson opens with and the grade suggestions (on by default; off
-  removes the dashed symbols and the tool "Vorschlag"); the default seating plan.
+  removes the dashed symbols and the tool "Vorschlag"); *Bedienung* (this device only, kept in
+  local storage): the one tool button on large screens, whether a tap on a name in the overview
+  opens the student card first and whether the help button next to the speed dial shows
+  (hidden, small screens get more room); the default seating plan.
 - **Benotung**: symbol per offered oral grade, the absent symbol and the "nb" symbol; the
-  dialog "Noten und nb wählen" lists all grades (also "1+", hidden by default) with their
+  dialog "Angebotene Noten wählen" lists all grades (also "1+", hidden by default) with their
   symbols and which ones the bar offers, and switches "nb" on (off by default, with a
   warning that it means "deliberately not graded"; "nb" symbols like the absent ones); the levels shown in points (chips of the school's levels);
   the grading shares.
@@ -640,19 +645,19 @@ the default:
   Dyskalkulie, DaZ, Förderbedarf, Allergie); duties (symbol, color and name up to 24 characters; colors avoid the
   yellow and red of the warnings; usual duties like "Tafel", "iPad" or "Lüftung/Fenster" are
   offered as suggestions).
-- **Darstellung**: theme and light/dark mode; *Bedienung* (this device only, kept in local
-  storage): the one tool button on large screens, whether a tap on a name in the overview
-  opens the student card first and whether the help button next to the speed dial shows
-  (hidden, small screens get more room); the grade colors, green to red or blue to
+- **Darstellung**: theme (all devices) and light/dark mode (this device); the grade colors, green to red or blue to
   orange for red-green color blindness (`gradePalette`, everywhere in the app and in the PDF
   export, also the correction arrows of reports); a compact overview table (lower rows,
   narrower columns, smaller photos, symbols and marks of exams, projects and reports, through
   the CSS variables `--cell` and
-  `--photo` on the table); "Nur Tage und Stunden mit Unterricht": the
+  `--photo` on the table, this device); the timetable card: whether it shows the lesson times
+  (on by default, all devices) and "Nur Tage und Stunden mit Unterricht" (this device): the
   timetable leaves out weekdays without classes and the lessons before the first and after
   the last one of the week (free lessons in between stay; a week without classes stays
   complete).
-- **Daten und Export**: backup, restore and "Neu laden"; the PDF export format.
+- **Daten und Export**: backup; the PDF export format (switches worded positively, e.g.
+  "Bilder der Schüler exportieren", stored as `exportNoPhotos`/`exportNoTraits`); the card
+  *App* with "Neu laden".
   Tapping the open tab "Daten und Export" seven times unlocks a hidden card *Entwickler* (while
   the settings page stays open): *Mit Beispieldaten füllen* deletes all classes, students, entries, reports,
   cancellations, traits and duties (settings, holidays and school years stay) after a warning,
@@ -663,7 +668,7 @@ the default:
   shirt colors), oral grades, absences, warnings, comments, exams with retakes, a project and
   a partial grade, traits and duties. Always the same data
   ([src/lib/mockData.ts](src/lib/mockData.ts), [src/services/mockData.ts](src/services/mockData.ts)).
-- **Konto & Sync**: one card
+- **Konto und Sync**: one card
   whose content follows the sync status (`lib/syncView.ts`): a loading feather while the sync
   service starts, the setup wizard (`SyncSetupWizard.tsx`, vertical stepper with the required
   steps in order, only the current one open: "Anmelden" with device name and branded buttons

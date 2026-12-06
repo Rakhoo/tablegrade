@@ -39,7 +39,7 @@ export function ModeTools({
   onToggleType,
   hint,
 }: ModeToolsProps) {
-  if (mode == "warn") return <WarningLevels />;
+  if (mode == "warn") return <WarningLevels stacked={layout == "rail"} />;
   if (mode != "grade") return hint;
   if (!oneButton) {
     return (
@@ -99,13 +99,16 @@ export function LessonTitle({
 }: LessonTitleProps) {
   return (
     <>
-      <span
-        className="h-3 w-3 shrink-0 rounded-sm"
-        style={{ background: accent }}
-      />
-      {/* Small screens wrap the title instead of cutting it */}
+      {/* Small screens wrap the title instead of cutting it, but keep the color with the class */}
       <span className="truncate compact:whitespace-normal">
-        {formatClassName(schoolClass)} · {schoolClass.subject}
+        <span className="whitespace-nowrap">
+          <span
+            className="mr-2 inline-block h-3 w-3 rounded-sm align-baseline compact:mr-1.5"
+            style={{ background: accent }}
+          />
+          {formatClassName(schoolClass)}
+        </span>{" "}
+        · {schoolClass.subject}
       </span>
       {badges}
       {complete && <CompleteStamp size={24} />}

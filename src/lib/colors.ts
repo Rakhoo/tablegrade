@@ -12,3 +12,10 @@ export function mixColors(from: string, to: string, amount: number) {
   );
   return `#${mixed.join("")}`;
 }
+
+/**
+ * A palette of choices with `current` in front when it is not part of it, e.g. a color from
+ * an earlier palette, so the stored choice stays visible and selected.
+ */
+export const withCurrent = (palette: readonly string[], current: string) =>
+  palette.includes(current) ? palette : [current, ...palette];
