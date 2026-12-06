@@ -282,7 +282,8 @@ Nobody but the user can read the data or reset the recovery key.
   Tailwind into `dist-landing/` (`vite.landing.config.ts`). It has the look of the app
   (DESIGN.md): white cards with 1px lines on the blue paper, square corners, Public Sans, the
   action color only for the buttons, the `AppMark` in the header and green check stamps
-  (`CompleteStamp`) for the promises. A hero with a tablet screenshot and the phone view in
+  (`CompleteStamp`) for the promises, tilted like in the app. The sticky header links to the
+  four sections on wide screens; app components are scanned by Tailwind via `@source`. A hero with a tablet screenshot and the phone view in
   front of it (`DeviceShowcase.tsx`), an explainer video with voice that starts only on a tap
   (`ExplainerVideo.tsx`), three highlight cards with screenshots (`FeatureStories.tsx`), a
   carousel of all topics that moves on by itself until one is picked (`TopicCarousel.tsx`;

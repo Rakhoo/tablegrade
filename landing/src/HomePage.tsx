@@ -26,6 +26,8 @@ function CallToAction() {
 }
 
 type SectionProps = {
+  /** Anchor for the links in the header. */
+  id: string;
   title: string;
   /** Lead text below the title. */
   lead: string;
@@ -33,9 +35,12 @@ type SectionProps = {
 };
 
 /** One section of the page: centered title and lead text above its content. */
-function Section({ title, lead, children }: SectionProps) {
+function Section({ id, title, lead, children }: SectionProps) {
   return (
-    <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-16 md:py-20">
+    <section
+      id={id}
+      className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-16 md:py-20"
+    >
       <div className="flex flex-col items-center gap-3 text-center">
         <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
           {title}
@@ -85,6 +90,7 @@ export function HomePage() {
       </section>
 
       <Section
+        id="video"
         title="So arbeitest du mit Notenfeder"
         lead="Gut eine Minute mit Ton: vom Stundenplan über den Sitzplan bis zur fertigen Halbjahresnote."
       >
@@ -94,6 +100,7 @@ export function HomePage() {
       </Section>
 
       <Section
+        id="alltag"
         title="Spart Zeit, wo es zählt"
         lead="Im Unterricht, am Schreibtisch und zum Schuljahresstart."
       >
@@ -101,6 +108,7 @@ export function HomePage() {
       </Section>
 
       <Section
+        id="bereiche"
         title="Entdecke die ganze App"
         lead="Tippe dich durch alle Bereiche, in den Farbthemen der App."
       >
@@ -108,6 +116,7 @@ export function HomePage() {
       </Section>
 
       <Section
+        id="mehr"
         title="Und noch viel mehr"
         lead="Kleine Dinge, die den Schulalltag leichter machen."
       >
