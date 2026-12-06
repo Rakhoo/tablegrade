@@ -59,8 +59,9 @@
 /* Stamp settings (useStampStyle): tilted stamps carry `stamp-tilt`, stamps draw a worn
    outline (`stamp-worn`) and a plain one (`stamp-plain`) of which only one shows */
 :root[data-stamp-straight] .stamp-tilt {
-  rotate: none !important;
   transform: none !important;
+  /* "unset", as the minifier drops "rotate: none" and turns "rotate: 0deg" into a transform */
+  rotate: unset !important;
 }
 .stamp-plain,
 :root[data-stamp-plain] .stamp-worn {
