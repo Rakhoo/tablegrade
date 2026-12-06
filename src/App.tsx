@@ -17,6 +17,7 @@ import {
 import { LoadingFeather } from "./components/brand/LoadingFeather";
 import { StorageErrorPage } from "./features/errors/StorageErrorPage";
 import { UpdateBanner } from "./components/UpdateBanner";
+import { useStampStyle } from "./hooks/useStampStyle";
 import { useAppTheme } from "./hooks/useAppTheme";
 import { useSyncEngine } from "./hooks/useSyncEngine";
 import { useSyncStatus } from "./hooks/useSyncStatus";
@@ -39,6 +40,7 @@ export function App() {
   // are only known to be missing once that is done
   const reloading = useRevalidator().state == "loading";
   const theme = useAppTheme(settings.theme, settings.colorMode);
+  useStampStyle(settings.stampTilt, settings.stampEdge);
   useSyncEngine();
   const syncStatus = useSyncStatus();
   // An account is required: until the device synced once, the setup replaces every page

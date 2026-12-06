@@ -138,10 +138,35 @@ export function GradeBadge({
       role="img"
       aria-label={label}
     >
-      <g transform={stamped ? `rotate(${stampTilt(value)} 12 12)` : undefined}>
-        {stamped && <path d={stampPath(stampSeed(value))} fill={color} />}
-        {plain && !monochrome && (
-          <rect x="1.5" y="1.5" width="21" height="21" rx="2.5" fill={color} />
+      <g
+        className={stamped ? "stamp-tilt" : undefined}
+        style={
+          stamped
+            ? {
+                transform: `rotate(${stampTilt(value)}deg)`,
+                transformOrigin: "12px 12px",
+              }
+            : undefined
+        }
+      >
+        {stamped && (
+          <path
+            className="stamp-worn"
+            d={stampPath(stampSeed(value))}
+            fill={color}
+          />
+        )}
+        {/* The plain square for the exports, or when the settings turn the worn edge off */}
+        {!monochrome && (
+          <rect
+            className={stamped ? "stamp-plain" : undefined}
+            x="1.5"
+            y="1.5"
+            width="21"
+            height="21"
+            rx="2.5"
+            fill={color}
+          />
         )}
         {monochrome
           ? // Without its color a blank badge would vanish, so it shows the value

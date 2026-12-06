@@ -173,7 +173,8 @@ slightly worn like a rubber stamp, one fixed outline per grade, while the area s
 exports draw them straight and clean. Every other stamp has the same worn edge too: duty,
 warning and comment badges (tilted −3°), trait labels, lesson type badges, the completion
 check, and on the landing page the beta stamp, step numbers and feature icons (`StampEdge`).
-Trait labels tilt by their slot, from −5° in the first to +5° in the last, like the grades. Seat badges reach only 2px over the seat edge
+Trait labels tilt by their slot, from −5° in the first to +5° in the last, like the grades.
+Both the tilt and the worn edge can be turned off under Einstellungen → Darstellung → Stempel. Seat badges reach only 2px over the seat edge
 and keep the small angles, as seats nearly touch. The completion check is a white stamp with a green frame, tilted
 by −6°. Only photos and the grade
 glyphs are round.

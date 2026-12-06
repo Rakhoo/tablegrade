@@ -665,7 +665,11 @@ the default:
   offered as suggestions).
 - **Darstellung**: theme (all devices) and light/dark mode (this device); the grade colors, green to red or blue to
   orange for red-green color blindness (`gradePalette`, everywhere in the app and in the PDF
-  export, also the correction arrows of reports); a compact overview table (lower rows,
+  export, also the correction arrows of reports); the stamps: tilted or straight
+  (`stampTilt`) and with a worn or a clean edge (`stampEdge`), both on by default and for all
+  devices; `useStampStyle` sets `data-stamp-straight` and `data-stamp-plain` on the root, which
+  `theme.css` reads for every stamp (`stamp-tilt`, `stamp-worn`, `stamp-plain`), the PDF export
+  stays straight and clean; a compact overview table (lower rows,
   narrower columns, smaller photos, symbols and marks of exams, projects and reports, through
   the CSS variables `--cell` and
   `--photo` on the table, this device); the timetable card: whether it shows the lesson times

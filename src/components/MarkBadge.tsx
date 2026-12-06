@@ -28,7 +28,7 @@ export function MarkBadge({ mark, size = 24, className = "" }: MarkBadgeProps) {
   }
   return (
     <span
-      className={`relative isolate inline-flex shrink-0 items-center justify-center font-bold tracking-tighter whitespace-nowrap text-white ${className}`}
+      className={`stamp-tilt relative isolate inline-flex shrink-0 items-center justify-center font-bold tracking-tighter whitespace-nowrap text-white ${className}`}
       style={{
         width: size,
         height: size,
