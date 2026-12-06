@@ -236,9 +236,10 @@ The subject sets the hue and the level the shade (5 light, Q2 dark), see
 `src/lib/subjectColors.ts`. Each theme has six class hues at equal OKLCH lightness, spread
 over an arc of its spectrum around the main colour (`classes` in `src/lib/themes.ts`), so the
 timetable never clashes with the theme. A theme change can give a class another hue.
-A seeded hash spreads common subjects evenly and keeps usual subject pairs apart. The fill and
-text are CSS `color-mix` with the theme's surface and
-ink, so the class colours follow the theme and its dark mode. A lesson tile shows the tint as
+The device's subjects share out the six hues: each takes its hashed hue if it is free,
+otherwise the free hue farthest from the taken ones, so up to six subjects never share a hue,
+whether written out or short (MA, MU, KU, KULT). The fill and text are CSS `color-mix` with the
+theme's surface and ink, so the class colours follow the theme and its dark mode. A lesson tile shows the tint as
 fill plus a **2px border on the left** in the hue; the seating plan rail shows it as a dot before the
 class name. Text on a class tint keeps 4.5:1 in every theme, light and dark.
 
@@ -404,6 +405,8 @@ Borders are 1px; a thicker border appears only as the 2px focus ring.
 - Check every new text colour for 4.5:1 (3:1 for icons, borders of controls and large text) in
   light and dark mode.
 - Design dark mode as its own set of surfaces, then verify contrast per theme.
+- Use the usual short forms of subjects (MA, DE, MU, KU) in examples on the landing site and
+  in screenshots, so subject names do not fill half of a phone screen.
 
 **Don't**
 

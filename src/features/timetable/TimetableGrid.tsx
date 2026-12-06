@@ -22,9 +22,9 @@ import {
   type SchoolCalendar,
   WEEKDAY_NAMES,
 } from "../../lib/schoolYear";
-import { getClassColor } from "../../lib/subjectColors";
 import { useLongPress } from "../../hooks/useLongPress";
 import { useSettings } from "../../hooks/useSettings";
+import { useClassColor } from "../../hooks/useClassColor";
 import "./TimetableGrid.css";
 import { paths } from "../../lib/paths";
 
@@ -121,7 +121,7 @@ function LessonTile({
   isCancelled,
   onLongPress,
 }: LessonTileProps) {
-  const { levels } = useSettings();
+  const classColor = useClassColor();
   const pressHandlers = useLongPress(onLongPress);
   const className =
     "relative flex min-h-0 flex-1 flex-col justify-center overflow-hidden rounded-md border-l-2 px-3 py-1 select-none short:px-2 short:py-0 ";
@@ -150,7 +150,7 @@ function LessonTile({
       </div>
     );
   }
-  const color = getClassColor(schoolClass, levels);
+  const color = classColor(schoolClass);
   return (
     <Link
       to={paths.seating(schoolClass.id, toIsoDate(date))}
