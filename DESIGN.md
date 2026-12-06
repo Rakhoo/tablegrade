@@ -276,7 +276,7 @@ Running text and the calendar use proportional figures.
 
 ### Hierarchy
 
-- **Display** (Public Sans 600, 1.375rem, 1.2): page titles ("Stundenplan", "7c · Mathematik").
+- **Display** (Public Sans 600, 1.375rem, 1.2): page titles ("Stundenplan", "7c · MA").
 - **Headline** (Public Sans 600, 1.25rem, 1.25): dialog titles, settings sections.
 - **Title** (Public Sans 700, 1rem, 1.2): class names on lesson tiles, card titles.
 - **Body** (Public Sans 400, 1rem, 1.5): running text, help texts, form values. Max 70ch.
