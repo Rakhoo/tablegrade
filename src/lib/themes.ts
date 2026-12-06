@@ -1,4 +1,4 @@
-import { mixColors } from "./colors";
+import { mixColors, oklchToHex } from "./colors";
 
 export type ColorMode = "light" | "dark" | "system";
 
@@ -8,6 +8,11 @@ type ThemePalette = {
   brand: string[];
   /** Accent color (50, 100, 400). */
   accent: string[];
+  /**
+   * Arc of the class hues in OKLCH degrees around the main color, and their chroma, so the
+   * timetable stays in the theme's spectrum.
+   */
+  classes: { from: number; to: number; chroma: number };
 };
 
 /**
@@ -29,6 +34,7 @@ export const THEMES = {
       "#1b3d82",
     ],
     accent: ["#fdf7ec", "#faecd2", "#d39a3a"],
+    classes: { from: 185, to: 335, chroma: 0.12 },
   },
   petrol: {
     label: "Petrol",
@@ -43,6 +49,7 @@ export const THEMES = {
       "#18525b",
     ],
     accent: ["#fdf4f1", "#fae4dc", "#d8775a"],
+    classes: { from: 135, to: 285, chroma: 0.1 },
   },
   green: {
     label: "Tannengrün",
@@ -57,6 +64,7 @@ export const THEMES = {
       "#20523e",
     ],
     accent: ["#fbf8ee", "#f3ecd2", "#b9973e"],
+    classes: { from: 85, to: 235, chroma: 0.1 },
   },
   violet: {
     label: "Violett",
@@ -71,6 +79,7 @@ export const THEMES = {
       "#4a2d7e",
     ],
     accent: ["#fdf3f6", "#f9e3ea", "#cf6f8f"],
+    classes: { from: 235, to: 385, chroma: 0.12 },
   },
   sepia: {
     label: "Sepia",
@@ -85,6 +94,7 @@ export const THEMES = {
       "#5a3e2a",
     ],
     accent: ["#f2f6f8", "#e2ebf0", "#5f8aa3"],
+    classes: { from: 10, to: 120, chroma: 0.09 },
   },
   graphite: {
     label: "Graphit",
@@ -99,6 +109,7 @@ export const THEMES = {
       "#383e4b",
     ],
     accent: ["#f2f6fb", "#e3ecf6", "#4f7cc0"],
+    classes: { from: 0, to: 300, chroma: 0.06 },
   },
 } satisfies Record<string, ThemePalette>;
 
@@ -127,9 +138,26 @@ export const toThemeId = (id: string): ThemeId =>
 
 const BRAND_STEPS = [50, 100, 200, 300, 400, 500, 600, 700];
 
+/** Number of class hues per theme; the subject hash in `subjectColors.ts` picks one. */
+export const CLASS_HUE_COUNT = 6;
+
+/** OKLCH lightness of the class hues; the text shares in `subjectColors.ts` keep 4.5:1. */
+const CLASS_LIGHTNESS = 0.6;
+
+/** The class hues of a theme, evenly spread over its arc, as `#rrggbb`. */
+function getClassHues({ from, to, chroma }: ThemePalette["classes"]) {
+  return Array.from({ length: CLASS_HUE_COUNT }, (_, index) =>
+    oklchToHex(
+      CLASS_LIGHTNESS,
+      chroma,
+      from + ((to - from) * index) / (CLASS_HUE_COUNT - 1),
+    ),
+  );
+}
+
 /** Colors of a theme as CSS variable values; the names match the tokens in `index.css`. */
 export function getThemeTokens(id: ThemeId, dark: boolean) {
-  const { brand, accent } = THEMES[id];
+  const { brand, accent, classes } = THEMES[id];
   const main = brand[5];
   const canvas = dark
     ? mixColors(brand[7], "#0e0e14", 0.82)
@@ -168,6 +196,10 @@ export function getThemeTokens(id: ThemeId, dark: boolean) {
     "accent-50": accentScale[0],
     "accent-100": accentScale[1],
     "accent-400": accent[2],
+    // Class hues, mixed with surface and ink per level in `subjectColors.ts`
+    ...Object.fromEntries(
+      getClassHues(classes).map((hue, index) => [`class-${index}`, hue]),
+    ),
     "warning-1": dark ? mixColors("#e3a400", surface, 0.72) : "#fff3c4",
     "warning-2": dark ? mixColors("#d6455d", surface, 0.68) : "#ffdde3",
     // State colors, the same hues in every theme: fills carry white text, `danger-text` is

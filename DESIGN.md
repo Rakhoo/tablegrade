@@ -233,10 +233,11 @@ State is never colour alone: every state also has an icon, a symbol or a word.
 ### Class colours
 
 The subject sets the hue and the level the shade (5 light, Q2 dark), see
-`src/lib/subjectColors.ts`. Eight hues sit evenly around the colour wheel at equal lightness
-and chroma (blue, ochre, orange, teal, olive, violet, green, red), so no hue family dominates.
-A seeded hash spreads common subjects evenly and keeps usual subject pairs apart. Each hue takes
-18% of the theme's ink, and the fill and text are CSS `color-mix` with the theme's surface and
+`src/lib/subjectColors.ts`. Each theme has six class hues at equal OKLCH lightness, spread
+over an arc of its spectrum around the main colour (`classes` in `src/lib/themes.ts`), so the
+timetable never clashes with the theme. A theme change can give a class another hue.
+A seeded hash spreads common subjects evenly and keeps usual subject pairs apart. The fill and
+text are CSS `color-mix` with the theme's surface and
 ink, so the class colours follow the theme and its dark mode. A lesson tile shows the tint as
 fill plus a **2px border on the left** in the hue; the seating plan rail shows it as a dot before the
 class name. Text on a class tint keeps 4.5:1 in every theme, light and dark.
