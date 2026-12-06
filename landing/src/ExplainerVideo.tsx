@@ -1,10 +1,14 @@
+import { PlayIcon } from "../../src/components/icons";
+import { FLOATING, PRIMARY_BUTTON } from "./styles";
+
 /**
- * The explainer video with sound. It starts only on a tap, because it has a voice; the poster
- * shows a big play button until then. `main.ts` starts it (`data-play`).
+ * The explainer video with sound and its text shown in the picture. It starts only on a tap,
+ * because it has a voice; the poster shows a play button until then. `main.ts` starts it
+ * (`data-play`).
  */
 export function ExplainerVideo() {
   return (
-    <div className="relative overflow-hidden rounded-3xl shadow-[0_30px_70px_-25px_rgb(43_37_64/0.5)] ring-1 ring-black/5">
+    <div className={`relative overflow-hidden rounded-card ${FLOATING}`}>
       <video
         src="/img/explainer.mp4"
         poster="/img/explainer.jpg"
@@ -16,12 +20,10 @@ export function ExplainerVideo() {
         type="button"
         data-play
         aria-label="Video mit Ton abspielen"
-        className="group absolute inset-0 flex items-center justify-center bg-ink/25"
+        className="group absolute inset-0 flex items-center justify-center bg-ink/20"
       >
-        <span className="flex items-center gap-3 rounded-full bg-white py-3 pr-6 pl-4 text-lg font-bold text-brand-700 shadow-card transition-transform group-hover:scale-105">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-600 text-white">
-            ▶
-          </span>
+        <span className={`${PRIMARY_BUTTON} group-hover:bg-brand-700`}>
+          <PlayIcon />
           Video ansehen
         </span>
       </button>

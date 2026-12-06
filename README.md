@@ -5,11 +5,12 @@ plan for recording symbol grades, comments and warnings per lesson. The UI is Ge
 code and comments are English.
 
 Design: the app icon shows a quill in a tilted stamp frame: the nib, whose slit ends in a check
-mark, sits inside, the raven feather reaches over the frame's corner.
+mark, sits inside, the dark feather reaches over the frame's corner.
 The icon's motif (`AppMark`) stands in the current theme's colors next to the timetable's
 title, in the setup and in empty seating plans and overview tables, the nib as the tool "Vorschlag" and as
 the loading indicator (on start while the database is prepared, and when a page takes a moment
-to load). The full icon is shown on the install page.
+to load). The full icon is shown on the install page; the landing site shows the motif in its
+header and its closing card.
 
 Visual system: the angular "Stempelkarte" described in [DESIGN.md](DESIGN.md). Flat white
 cards with 1px lines on a calm canvas, small radii (3–6 px), grades, duties and traits as
@@ -278,23 +279,31 @@ Nobody but the user can read the data or reset the recovery key.
 - **Landing site** (`landing/`, notenfeder.de): static HTML for search engines, without React
   in the browser. `npm run build:landing` renders the TSX pages once with React
   (`landing/src/pages.tsx`, `scripts/build-landing.mjs`), then Vite bundles them with
-  Tailwind into `dist-landing/` (`vite.landing.config.ts`). It shows the app in its light
-  lavender colors: a hero with the app on a tablet and a phone (`DeviceShowcase.tsx`), an
-  explainer video with voice that starts only on a tap (`ExplainerVideo.tsx`), three
-  highlight cards with screenshots (`FeatureStories.tsx`), a carousel of all topics that
-  moves on by itself until one is picked (`TopicCarousel.tsx`; its slides share one grid cell
-  and a fixed picture box, so its height never changes) and a grid of smaller features. The
+  Tailwind into `dist-landing/` (`vite.landing.config.ts`). It has the look of the app
+  (DESIGN.md): white cards with 1px lines on the blue paper, square corners, Public Sans, the
+  action color only for the buttons, the `AppMark` in the header and green check stamps
+  (`CompleteStamp`) for the promises. A hero with a tablet screenshot and the phone view in
+  front of it (`DeviceShowcase.tsx`), an explainer video with voice that starts only on a tap
+  (`ExplainerVideo.tsx`), three highlight cards with screenshots (`FeatureStories.tsx`), a
+  carousel of all topics that moves on by itself until one is picked (`TopicCarousel.tsx`;
+  its slides share one grid cell and a fixed picture box, so its height never changes) and a
+  grid of smaller features (`LandingFeatures.tsx`). Shared class names are in
+  `landing/src/styles.ts`. The
   page is for the app and the legal texts only: "Ausprobieren" on every page opens a large
   dialog (`StartDialog.tsx`, a native `<dialog>`) with the beta and privacy notice, the way in
   and the link to the app. About 1 KB of script (`landing/src/main.ts`) runs the fade-in on
   scroll, the carousel, the video and the dialog; without JavaScript all content stays
   visible. The design tokens come from
-  `src/theme.css`, the icons from the app's `public/`.
+  `src/theme.css`, the favicon and home screen icon from the app's `public/`, the og image
+  (`og.jpg`) is cut from the hero screenshot.
 - The pictures in `landing/public/img/` are screenshots of the real app with the mock data, in
   several color themes, taken with Playwright; the mock portraits are drawn school photos in
   front of a blurred classroom (`createAvatar` in `lib/mockData.ts`). The explainer video
-  (`explainer.mp4`, about one minute) is an animated HTML scene recorded with Playwright, with
-  a German voice from Piper (voice "thorsten") mixed in with ffmpeg.
+  (`explainer.mp4`, about 75 s, poster `explainer.jpg`) is an HTML scene with screenshots
+  before and after each tap, tap marks and the spoken text as captions, recorded frame by
+  frame with Playwright. The German voice comes from Chatterbox Multilingual (MIT license,
+  run locally) with the timbre of the free voice "Thorsten" (Piper, CC0) as reference; ffmpeg
+  adds it and evens out the loudness.
 - **Legal pages** (`components/legal/`): imprint, privacy policy and terms of use
   (`LegalText`) open in a dialog (`LegalLinks`) from the install page, the lock screen and the
   settings, so they also work offline in the installed app. The landing site renders the same
@@ -767,7 +776,8 @@ an AI included, to mention it in every answer. Class and subject are left out of
 
 Colors come from the themes in [src/lib/themes.ts](src/lib/themes.ts), each with a derived dark
 mode. `useAppTheme` writes them as CSS variables over the defaults of
-[src/index.css](src/index.css) and builds the MUI theme from them. MUI styles are placed in the CSS layer
+[src/theme.css](src/theme.css) (the tokens of the default theme, also used by the landing
+site) and builds the MUI theme from them. MUI styles are placed in the CSS layer
 `mui` (declared before `components` and `utilities`), so Tailwind classes reliably override
 MUI defaults without `!important`.
 

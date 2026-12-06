@@ -1,35 +1,45 @@
 import type { ReactNode } from "react";
+import { AppMark } from "../../src/components/brand/AppMark";
 import { StartDialog } from "./StartDialog";
 
 type LayoutProps = {
   children: ReactNode;
 };
 
+/** "Beta" as a small tilted stamp next to the name. */
+function BetaStamp() {
+  return (
+    <span className="-rotate-3 rounded-xs bg-accent-100 px-1.5 py-0.5 text-xs font-bold text-ink">
+      Beta
+    </span>
+  );
+}
+
 /** Header with the one action, footer with the legal links and the start dialog, on every page. */
 export function Layout({ children }: LayoutProps) {
   return (
-    <div className="min-h-dvh overflow-x-hidden bg-white text-ink">
-      <header className="sticky top-0 z-10 border-b border-brand-100 bg-white/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
-          <a href="/" className="flex items-center gap-3">
-            <img src="/favicon.svg" alt="" className="h-8 w-8" />
-            <span className="text-lg font-bold tracking-tight">Notenfeder</span>
+    <div className="min-h-dvh overflow-x-hidden bg-canvas text-ink">
+      <header className="sticky top-0 z-10 border-b border-line bg-surface">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5">
+          <a href="/" className="flex items-center gap-2.5">
+            <AppMark className="h-9" />
+            <span className="text-lg font-semibold tracking-tight">
+              Notenfeder
+            </span>
           </a>
-          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">
-            Beta
-          </span>
+          <BetaStamp />
           <span className="flex-1" />
           <button
             type="button"
             data-open-start
-            className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+            className="h-10 rounded-md bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
           >
             Ausprobieren
           </button>
         </div>
       </header>
       {children}
-      <footer className="flex flex-col items-center gap-2 border-t border-brand-100 px-4 py-8 text-center text-sm text-ink/70">
+      <footer className="flex flex-col items-center gap-2 border-t border-line bg-surface px-4 py-8 text-center text-sm text-muted">
         Notenfeder · Beta · ein Projekt eines einzelnen Entwicklers
         <nav className="flex flex-wrap justify-center gap-x-4 gap-y-1">
           <a href="/impressum" className="hover:text-brand-700">

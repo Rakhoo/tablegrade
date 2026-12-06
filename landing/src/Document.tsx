@@ -37,7 +37,7 @@ export function Document({
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
         <meta property="og:url" content={url} />
-        <meta property="og:image" content={`${SITE_URL}/img/grading.jpg`} />
+        <meta property="og:image" content={`${SITE_URL}/img/og.jpg`} />
         {/* Before the first paint, so sections that fade in do not flash first */}
         <script
           dangerouslySetInnerHTML={{
