@@ -28,6 +28,8 @@ export function useAppTheme(themeId: ThemeId, colorMode: ColorMode) {
       root.style.setProperty(`--color-${name}`, value);
     }
     root.style.colorScheme = dark ? "dark" : "light";
+    // The check's green stays readable on the dark surface
+    root.style.setProperty("--color-stamp-green", dark ? "#5cb88a" : "#1f6e43");
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute("content", tokens.canvas);

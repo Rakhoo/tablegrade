@@ -91,7 +91,7 @@ export function NameCell({
               src={student.image}
               alt=""
               draggable={false}
-              className="size-(--photo) shrink-0 rounded-full object-cover"
+              className="stamp-photo size-(--photo) shrink-0 object-cover"
             />
           ) : (
             <span className="size-(--photo) shrink-0" />

@@ -69,6 +69,8 @@ export function RosterList({
               src={row.image ?? undefined}
               alt=""
               sx={{ width: 40, height: 40 }}
+              variant="square"
+              className="stamp-photo"
             />
             <span className="min-w-0">
               <span className="block truncate font-semibold">

@@ -12,6 +12,8 @@
 
 @theme {
   --font-sans: "Public Sans", system-ui, sans-serif;
+  /* Green of the completion check; lighter in dark mode (useAppTheme) */
+  --color-stamp-green: #1f6e43;
 
   /* Light Königsblau (getThemeTokens), so the first frame before useAppTheme runs and the
      landing page show the default theme */
@@ -69,4 +71,12 @@
 }
 :root[data-stamp-plain] .stamp-plain {
   display: inline;
+}
+/* Student photos: squares with the worn edge (`StampDefs`), plain with small corners */
+.stamp-photo {
+  clip-path: url(#stamp-photo);
+}
+:root[data-stamp-plain] .stamp-photo {
+  clip-path: none;
+  border-radius: 4px;
 }

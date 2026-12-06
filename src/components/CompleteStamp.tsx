@@ -1,8 +1,8 @@
 import { CheckIcon } from "./icons";
 import { StampEdge } from "./StampEdge";
 
-/** Green of the completion stamp, the same in every theme. */
-const STAMP_GREEN = "#1f6e43";
+/** Green of the completion stamp, the same in every theme, lighter in dark mode. */
+const STAMP_GREEN = "var(--color-stamp-green)";
 
 type CompleteStampProps = {
   /** Side length in pixels. */
@@ -19,7 +19,8 @@ export function CompleteStamp({ size, className = "" }: CompleteStampProps) {
       aria-label="Vollständig bewertet"
     >
       <StampEdge
-        color="#ffffff"
+        // The surface, so in dark mode the stamp is dark inside instead of a bright spot
+        color="var(--color-surface)"
         seed={size}
         frame={{ color: STAMP_GREEN, width: 2 }}
         radius={3}

@@ -75,6 +75,8 @@ export function NameTrainer({ students }: NameTrainerProps) {
                     src={card.image ?? undefined}
                     alt=""
                     sx={{ width: 220, height: 220 }}
+                    variant="square"
+                    className="stamp-photo"
                   />
                 </span>
                 <span

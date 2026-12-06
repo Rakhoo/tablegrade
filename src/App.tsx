@@ -17,6 +17,7 @@ import {
 import { LoadingFeather } from "./components/brand/LoadingFeather";
 import { StorageErrorPage } from "./features/errors/StorageErrorPage";
 import { UpdateBanner } from "./components/UpdateBanner";
+import { StampDefs } from "./components/StampEdge";
 import { useStampStyle } from "./hooks/useStampStyle";
 import { useAppTheme } from "./hooks/useAppTheme";
 import { useSyncEngine } from "./hooks/useSyncEngine";
@@ -66,6 +67,7 @@ export function App() {
           <CssBaseline enableColorScheme={false} />
           <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={de}>
             <div className="app">
+              <StampDefs />
               {!persistent ? (
                 <StorageErrorPage />
               ) : syncLocked ? (

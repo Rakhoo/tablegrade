@@ -126,7 +126,7 @@ export function StudentCard({
           <img
             src={student.image}
             alt=""
-            className="h-12 w-12 shrink-0 rounded-full object-cover"
+            className="stamp-photo h-12 w-12 shrink-0 object-cover"
           />
         )}
         <div className="min-w-0">

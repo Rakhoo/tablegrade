@@ -66,6 +66,8 @@ export function StudentDialog({
               src={form.image ?? undefined}
               alt=""
               sx={{ width: 112, height: 112 }}
+              variant="square"
+              className="stamp-photo"
             />
             <Button component="label" size="small">
               Bild wählen
