@@ -236,7 +236,7 @@ function SpeedDial({ entries, links = NO_LINKS, guard }: SpeedDialProps) {
   // Folding back takes as long as the last entry's delay plus its transition
   const closeMs = 200 + (entries.length + 1) * STAGGER_MS;
   const all = [...entries, settings];
-  // Without a usable entry the dial stays closed and empty, its button visibly disabled
+  // Without a usable entry (in the settings) the dial and its button are left out
   const usable = all.some((entry) => !entry.disabled);
   const open = openState && usable;
   const shown = usable ? all : [];
@@ -267,39 +267,34 @@ function SpeedDial({ entries, links = NO_LINKS, guard }: SpeedDialProps) {
               <HelpIcon />
             </button>
           )}
-          <button
-            type="button"
-            aria-label={open ? "Menü schließen" : "Menü öffnen"}
-            aria-expanded={open}
-            disabled={!usable}
-            className={
-              "relative " +
-              (usable
-                ? `${ROUND_BUTTON} bg-brand-600 text-white`
-                : `${ICON_BUTTON} bg-line text-muted`) +
-              // A running sync only tints the ring, so it stays unobtrusive
-              (syncing ? " animate-pulse ring-2 ring-brand-300" : "")
-            }
-            data-help={
-              usable
-                ? "Öffnet das Menü mit allen weiteren Funktionen. Ein Punkt zeigt, dass in den Einstellungen etwas zu tun ist; ein pulsierender Rand, dass gerade abgeglichen wird."
-                : "Hier gibt es gerade keine weiteren Funktionen."
-            }
-            onClick={() => setOpen(!open)}
-          >
-            {/* Points left while closed and down while open */}
-            <ChevronDownIcon
+          {usable && (
+            <button
+              type="button"
+              aria-label={open ? "Menü schließen" : "Menü öffnen"}
+              aria-expanded={open}
               className={
-                "transition-transform duration-200 " + (open ? "" : "rotate-90")
+                `relative ${ROUND_BUTTON} bg-brand-600 text-white` +
+                // A running sync only tints the ring, so it stays unobtrusive
+                (syncing ? " animate-pulse ring-2 ring-brand-300" : "")
               }
-            />
-            {attention && !open && (
-              <AttentionDot
-                tone={attention}
-                className="absolute -top-0.5 -right-0.5"
+              data-help="Öffnet das Menü mit allen weiteren Funktionen. Ein Punkt zeigt, dass in den Einstellungen etwas zu tun ist; ein pulsierender Rand, dass gerade abgeglichen wird."
+              onClick={() => setOpen(!open)}
+            >
+              {/* Points left while closed and down while open */}
+              <ChevronDownIcon
+                className={
+                  "transition-transform duration-200 " +
+                  (open ? "" : "rotate-90")
+                }
               />
-            )}
-          </button>
+              {attention && !open && (
+                <AttentionDot
+                  tone={attention}
+                  className="absolute -top-0.5 -right-0.5"
+                />
+              )}
+            </button>
+          )}
         </div>
         {/* Always rendered, so closing can be animated as well; hidden once the entries are */}
         <nav
