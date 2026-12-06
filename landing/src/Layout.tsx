@@ -15,10 +15,18 @@ function BetaStamp() {
   );
 }
 
+/** Links to the sections of the start page, shown in the header on wide screens. */
+const SECTIONS = [
+  { href: "/#video", label: "Video" },
+  { href: "/#alltag", label: "Im Alltag" },
+  { href: "/#bereiche", label: "Alle Bereiche" },
+  { href: "/#mehr", label: "Mehr" },
+];
+
 /** Header with the one action, footer with the legal links and the start dialog, on every page. */
 export function Layout({ children }: LayoutProps) {
   return (
-    <div className="min-h-dvh overflow-x-hidden bg-canvas text-ink">
+    <div className="min-h-dvh overflow-x-clip bg-canvas text-ink">
       <header className="sticky top-0 z-10 border-b border-line bg-surface">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5">
           <a href="/" className="flex items-center gap-2.5">
@@ -28,7 +36,18 @@ export function Layout({ children }: LayoutProps) {
             </span>
           </a>
           <BetaStamp />
-          <span className="flex-1" />
+          <nav className="ml-6 hidden flex-1 gap-1 md:flex">
+            {SECTIONS.map(({ href, label }) => (
+              <a
+                key={href}
+                href={href}
+                className="flex h-10 items-center rounded-md px-3 text-sm font-semibold text-muted hover:bg-brand-50 hover:text-ink"
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+          <span className="flex-1 md:hidden" />
           <button
             type="button"
             data-open-start
