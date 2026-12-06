@@ -195,7 +195,7 @@ const TIMETABLE: {
   slots: Slot[];
 }[] = [
   {
-    subject: "Mathematik",
+    subject: "MA",
     number: "5",
     letter: "a",
     slots: [
@@ -204,7 +204,7 @@ const TIMETABLE: {
     ],
   },
   {
-    subject: "Mathematik",
+    subject: "MA",
     number: "6",
     letter: "b",
     slots: [
@@ -213,7 +213,7 @@ const TIMETABLE: {
     ],
   },
   {
-    subject: "Mathematik",
+    subject: "MA",
     number: "7",
     letter: "c",
     slots: [
@@ -222,7 +222,7 @@ const TIMETABLE: {
     ],
   },
   {
-    subject: "Mathematik",
+    subject: "MA",
     number: "8",
     letter: "a",
     slots: [
@@ -231,7 +231,7 @@ const TIMETABLE: {
     ],
   },
   {
-    subject: "Mathematik",
+    subject: "MA",
     number: "9",
     letter: "b",
     slots: [
@@ -240,7 +240,7 @@ const TIMETABLE: {
     ],
   },
   {
-    subject: "Mathematik",
+    subject: "MA",
     number: "10",
     letter: "a",
     slots: [
@@ -249,7 +249,7 @@ const TIMETABLE: {
     ],
   },
   {
-    subject: "Mathematik",
+    subject: "MA",
     number: "Q1",
     letter: null,
     slots: [
@@ -258,7 +258,7 @@ const TIMETABLE: {
     ],
   },
   {
-    subject: "Biologie",
+    subject: "BI",
     number: "5",
     letter: "b",
     slots: [
@@ -267,7 +267,7 @@ const TIMETABLE: {
     ],
   },
   {
-    subject: "Biologie",
+    subject: "BI",
     number: "6",
     letter: "a",
     slots: [
@@ -276,7 +276,7 @@ const TIMETABLE: {
     ],
   },
   {
-    subject: "Biologie",
+    subject: "BI",
     number: "7",
     letter: "a",
     slots: [
@@ -285,7 +285,7 @@ const TIMETABLE: {
     ],
   },
   {
-    subject: "Biologie",
+    subject: "BI",
     number: "8",
     letter: "c",
     slots: [
@@ -294,7 +294,7 @@ const TIMETABLE: {
     ],
   },
   {
-    subject: "Biologie",
+    subject: "BI",
     number: "EF",
     letter: null,
     slots: [
@@ -302,7 +302,7 @@ const TIMETABLE: {
       [5, 6, false],
     ],
   },
-  { subject: "Biologie", number: "Q2", letter: null, slots: [[2, 7, true]] },
+  { subject: "BI", number: "Q2", letter: null, slots: [[2, 7, true]] },
 ];
 
 const TRAITS = [

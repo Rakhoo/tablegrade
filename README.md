@@ -676,7 +676,7 @@ the default:
   the settings page stays open): *Mit Beispieldaten füllen* deletes all classes, students, entries, reports,
   cancellations, traits and duties (settings, holidays and school years stay) after a warning,
   an offer to make a backup first, a checkbox and typing "LÖSCHEN", and fills in mock data of
-  the current school year half: two subjects (Mathematik, Biologie) in 13 classes filling most of
+  the current school year half: two subjects with their usual short forms (MA, BI) in 13 classes filling most of
   the week, made up multicultural names (shared first names get nicknames like "Lea O.", as on
   importing a list), avatars (the face close up like a school photo, in varied skin and hair,
   muted clothes only at the bottom edge), oral grades, absences, warnings, comments, exams with retakes, a project and
