@@ -87,19 +87,16 @@ const HAIR_COLORS = [
   "#d9b26f",
   "#8c2f1b",
 ];
+/** Muted clothes, as only a hint of them shows below the face. */
 const SHIRT_COLORS = [
-  "#ef4444",
-  "#f97316",
-  "#eab308",
-  "#22c55e",
-  "#14b8a6",
-  "#0ea5e9",
-  "#6366f1",
-  "#a855f7",
-  "#ec4899",
-  "#64748b",
-  "#84cc16",
-  "#f43f5e",
+  "#5b6472",
+  "#7a6a58",
+  "#4f5d73",
+  "#6b7a6a",
+  "#8a7f74",
+  "#3f4652",
+  "#9a8f86",
+  "#6d5f6b",
 ];
 /** Wall colors of the blurred room behind a portrait, like a school photo. */
 const WALLS = [
@@ -120,12 +117,12 @@ function roomShapes(random: Random) {
     `<rect x="${windowX + 18}" y="-5" width="2" height="52" fill="#b9c2cc"/>` +
     `<rect x="${boardX}" y="${random.between(8, 20)}" width="${random.between(40, 70)}" height="34" rx="2" fill="#3f5a4c" opacity=".55"/>` +
     `<rect x="${random.between(55, 85)}" y="${random.between(30, 50)}" width="24" height="40" fill="#8a6a4a" opacity=".5"/>` +
-    `<rect x="${random.between(5, 70)}" y="${random.between(5, 30)}" width="14" height="18" fill="${random.pick(SHIRT_COLORS)}" opacity=".45"/>`
+    `<rect x="${random.between(5, 70)}" y="${random.between(5, 30)}" width="14" height="18" fill="${random.pick(WALLS)}" opacity=".8"/>`
   );
 }
 
 /**
- * A portrait like a school photo: head and shoulders with shading in front of a blurred
+ * A portrait like a school photo: the face close up with shading in front of a blurred
  * classroom, with random skin tone, hair, eyes and clothes. Drawn, so it never shows a real
  * person. Width and height are set, so browsers know its size when drawing it (PDF export).
  */
@@ -158,6 +155,9 @@ function createAvatar(random: Random) {
     `</defs>` +
     `<rect width="100" height="100" fill="${random.pick(WALLS)}"/>` +
     `<g filter="url(#b)">${roomShapes(random)}</g>` +
+    // Close to the face like a real school photo: neck and hair show, the clothes only at the
+    // bottom edge
+    `<g transform="translate(50 50) scale(1.6) translate(-50 -45)">` +
     backHair +
     `<path d="M16 100c0-19 15-30 34-30s34 11 34 30z" fill="${shirt}"/>` +
     `<path d="M16 100c0-19 15-30 34-30s34 11 34 30z" fill="url(#c)"/>` +
@@ -175,6 +175,7 @@ function createAvatar(random: Random) {
     `<path d="M45 ${55.5 - smile / 2}q5 ${smile * 1.5} 10 0" fill="none" stroke="#8a3b3b" stroke-opacity=".7" stroke-width="1.2" stroke-linecap="round"/>` +
     `<g fill="#e88" opacity=".18"><circle cx="40" cy="51" r="3"/><circle cx="60" cy="51" r="3"/></g>` +
     frontHair +
+    `</g>` +
     `<rect width="100" height="100" fill="url(#v)"/>` +
     `</svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;

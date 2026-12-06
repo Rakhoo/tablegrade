@@ -329,7 +329,7 @@ export function LessonTypeButton({
       <button
         type="button"
         className={
-          "flex shrink-0 items-center justify-center gap-1 rounded-2xl bg-blush-100 px-2.5 text-xs leading-tight font-semibold text-ink transition-transform active:scale-95 " +
+          "flex shrink-0 items-center justify-center gap-1 rounded-2xl bg-accent-100 px-2.5 text-xs leading-tight font-semibold text-ink transition-transform active:scale-95 " +
           (wide ? "min-h-8 flex-wrap" : "flex-col")
         }
         data-help="Typ der Stunde, z. B. Klausur oder Projekt."

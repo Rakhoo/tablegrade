@@ -1,7 +1,6 @@
 import { createTheme } from "@mui/material";
 import { deDE as coreDeDE } from "@mui/material/locale";
 import { deDE as pickersDeDE } from "@mui/x-date-pickers/locales";
-import type {} from "@mui/x-date-pickers/themeAugmentation";
 import { COMPACT_QUERY } from "./hooks/useCompact";
 import type { getThemeTokens } from "./lib/themes";
 
@@ -21,7 +20,7 @@ export const createAppTheme = (
       palette: {
         mode: dark ? "dark" : "light",
         primary: { main: tokens["brand-600"], light: tokens["brand-100"] },
-        secondary: { main: tokens["blush-400"] },
+        secondary: { main: tokens["accent-400"] },
         error: { main: tokens["danger-text"] },
         text: { primary: tokens.ink, secondary: tokens.muted },
         background: { default: tokens.canvas, paper: tokens.surface },
@@ -52,7 +51,7 @@ export const createAppTheme = (
             paper: {
               borderRadius: 6,
               backgroundImage: "none",
-              boxShadow: "0 24px 64px -16px rgb(43 37 64 / 0.3)",
+              boxShadow: "0 24px 64px -16px rgb(29 42 74 / 0.3)",
               [NARROW]: {
                 margin: 0,
                 width: "100%",
@@ -67,8 +66,7 @@ export const createAppTheme = (
         MuiDialogTitle: {
           styleOverrides: {
             root: {
-              fontFamily: '"Literata", Georgia, serif',
-              fontWeight: 700,
+              fontWeight: 600,
               fontSize: "1.375rem",
               padding: "24px 28px 8px",
             },
@@ -85,7 +83,7 @@ export const createAppTheme = (
             paper: {
               borderRadius: 6,
               backgroundImage: "none",
-              boxShadow: "0 16px 48px -12px rgb(43 37 64 / 0.28)",
+              boxShadow: "0 16px 48px -12px rgb(29 42 74 / 0.28)",
             },
           },
         },
@@ -106,7 +104,7 @@ export const createAppTheme = (
         MuiAlert: {
           styleOverrides: { root: { borderRadius: 4 } },
         },
-        // Chips, switches and the picker's year and month buttons are pills by default
+        // Chips and switches are pills by default
         MuiChip: {
           styleOverrides: { root: { borderRadius: 3 } },
         },
@@ -115,12 +113,6 @@ export const createAppTheme = (
             track: { borderRadius: 2 },
             thumb: { borderRadius: 3 },
           },
-        },
-        MuiYearCalendar: {
-          styleOverrides: { button: { borderRadius: 4 } },
-        },
-        MuiMonthCalendar: {
-          styleOverrides: { button: { borderRadius: 4 } },
         },
       },
     },

@@ -90,7 +90,7 @@ export function PageHeader({
           {...(arrows ? swipe : {})}
           className="min-w-56 touch-pan-y text-center portrait:min-w-44 compact:flex compact:min-h-10 compact:min-w-0 compact:flex-1 compact:flex-col compact:justify-center"
         >
-          <div className="flex items-center justify-center gap-2 font-display text-xl font-bold tracking-tight compact:flex-wrap compact:gap-x-1.5 compact:gap-y-0 compact:text-[0.9375rem] compact:leading-tight">
+          <div className="flex items-center justify-center gap-2 text-xl font-semibold tracking-tight compact:flex-wrap compact:gap-x-1.5 compact:gap-y-0 compact:text-[0.9375rem] compact:leading-tight">
             {title}
           </div>
           {subtitle && (

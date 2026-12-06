@@ -13,8 +13,9 @@ to load). The full icon is shown on the install page.
 
 Visual system: the angular "Stempelkarte" described in [DESIGN.md](DESIGN.md). Flat white
 cards with 1px lines on a calm canvas, small radii (3–6 px), grades, duties and traits as
-square stamps, round only for photos. Headings use Literata, everything else Public Sans
-(both self-hosted in `src/assets/fonts/`, precached for offline use). Text is at least 12 px,
+square stamps, round only for photos and the grade symbols inside the stamps. One font for
+everything, Public Sans (self-hosted in `src/assets/fonts/`, precached for offline use); titles
+are semibold. Text is at least 12 px,
 except names fitted into small seats. The themes are inks on paper: *Königsblau*
 (default), *Petrol*, *Tannengrün*, *Violett*, *Sepia* and *Graphit*, each with its own dark
 mode (`src/lib/themes.ts`); settings and backups with a former theme get the nearest new one.
@@ -114,11 +115,12 @@ Nobody but the user can read the data or reset the recovery key.
   - Lessons are colored tiles: the subject sets the hue, the level the shade (5 light, Q2
     dark); double lessons span two rows. Badges show the lesson types, shortened: a project
     (extension) reads "Proj.", a retake "N.Kl.", or only "…" after a project on the same
-    date. Tiles fill their cell (only the 1px grid line between them) and have a full 1px
-    border in the subject's accent; a complete lesson shows a tilted green check stamp
+    date. Tiles fill their cell (only the 1px grid line between them) and have a 2px
+    border on the left in the subject's accent; a complete lesson shows a tilted green check stamp
     ([src/components/CompleteStamp.tsx](src/components/CompleteStamp.tsx)), as do the
     seating plan title and the overview's date headers. Grades, exam marks and the badges on
-    seats are tilted stamps with a white inner frame, in the overview too.
+    seats are tilted square stamps without a frame, in the overview too; the grade symbols
+    inside are round (circle, dot, round line ends).
   - Lesson-free hours show dashed slots that create a new class for that slot; only a gap
     between two lessons of a day is labelled `FREI`. Vacations show `FERIEN`, public
     holidays `FEIERTAG`.
@@ -205,7 +207,7 @@ Nobody but the user can read the data or reset the recovery key.
     name look the same with or without traits). All badges sit on the seat's corners, reaching 2 px over its edge: a
     student's duty as a white symbol on its color at the top left (with a warning both sit
     side by side, slightly overlapping, the duty in front), the grade top right, marks bottom
-    left, the comment bottom right. Warnings and grades tint the seat's inner edge.
+    left, the comment bottom right. Seats have no border; a warning tints the whole seat.
     "Legende" in the bottom left corner (while traits or duties of this class are shown)
     explains the duty symbols and trait colors shown and counts them. The plan then ends above the button (zoomed or not), and the legend opens
     in the row to its right, growing upwards only when that row is too narrow.
@@ -664,8 +666,8 @@ the default:
   an offer to make a backup first, a checkbox and typing "LÖSCHEN", and fills in mock data of
   the current school year half: two subjects (Mathematik, Biologie) in 13 classes filling most of
   the week, made up multicultural names (shared first names get nicknames like "Lea O.", as on
-  importing a list), avatars (head and shoulders in varied skin, hair and
-  shirt colors), oral grades, absences, warnings, comments, exams with retakes, a project and
+  importing a list), avatars (the face close up like a school photo, in varied skin and hair,
+  muted clothes only at the bottom edge), oral grades, absences, warnings, comments, exams with retakes, a project and
   a partial grade, traits and duties. Always the same data
   ([src/lib/mockData.ts](src/lib/mockData.ts), [src/services/mockData.ts](src/services/mockData.ts)).
 - **Konto und Sync**: one card

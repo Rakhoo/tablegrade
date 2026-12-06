@@ -111,7 +111,7 @@ export function StudentCard({
         {value != null &&
           (column.kind == "oral" ? (
             <span className="flex -rotate-4">
-              <GradeIcon grade={value} size={26} framed />
+              <GradeIcon grade={value} size={26} />
             </span>
           ) : (
             <MarkBadge mark={value} />

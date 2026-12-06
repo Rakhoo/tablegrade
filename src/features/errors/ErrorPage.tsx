@@ -20,7 +20,7 @@ function EmptySeatIllustration() {
         y="0"
         width="220"
         height="16"
-        rx="8"
+        rx="3"
         fill="var(--color-brand-200)"
       />
       {desks.map(([column, row]) => (
@@ -30,9 +30,10 @@ function EmptySeatIllustration() {
           y={44 + row * 84}
           width="92"
           height="60"
-          rx="16"
-          fill="white"
-          style={{ filter: "drop-shadow(0 4px 8px rgb(43 37 64 / 0.12))" }}
+          rx="4"
+          fill="var(--color-surface)"
+          stroke="var(--color-line)"
+          strokeWidth="2"
         />
       ))}
       {/* The missing seat */}
@@ -41,19 +42,23 @@ function EmptySeatIllustration() {
         y="46"
         width="88"
         height="56"
-        rx="15"
+        rx="4"
         fill="none"
         stroke="var(--color-brand-300)"
         strokeWidth="4"
         strokeDasharray="10 8"
       />
-      <circle
-        cx="300"
-        cy="44"
-        r="30"
-        fill="var(--color-blush-400)"
-        stroke="white"
-        strokeWidth="7"
+      {/* A tilted stamp, like the badges on the seats */}
+      <rect
+        x="270"
+        y="14"
+        width="60"
+        height="60"
+        rx="4"
+        fill="var(--color-accent-400)"
+        stroke="var(--color-surface)"
+        strokeWidth="6"
+        transform="rotate(-6 300 44)"
       />
       <text
         x="300"

@@ -85,7 +85,7 @@ export function ClassroomRail({
           >
             <div
               ref={titleSlide}
-              className="flex flex-wrap items-center justify-center gap-1.5 font-display leading-tight font-bold tracking-tight"
+              className="flex flex-wrap items-center justify-center gap-1.5 leading-tight font-semibold tracking-tight"
             >
               {title}
             </div>

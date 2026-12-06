@@ -124,7 +124,7 @@ function LessonTile({
   const { levels } = useSettings();
   const pressHandlers = useLongPress(onLongPress);
   const className =
-    "relative flex min-h-0 flex-1 flex-col justify-center overflow-hidden rounded-md border px-3 py-1 select-none short:px-2 short:py-0 ";
+    "relative flex min-h-0 flex-1 flex-col justify-center overflow-hidden rounded-md border-l-2 px-3 py-1 select-none short:px-2 short:py-0 ";
   const texts = (
     <>
       <span className="truncate text-base leading-tight font-bold short:text-sm">

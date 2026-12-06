@@ -28,7 +28,7 @@ export function Document({
         <title>{title}</title>
         <meta name="description" content={description} />
         <link rel="canonical" href={url} />
-        <meta name="theme-color" content="#f5f2fb" />
+        <meta name="theme-color" content="#ecf2fb" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <meta property="og:type" content="website" />

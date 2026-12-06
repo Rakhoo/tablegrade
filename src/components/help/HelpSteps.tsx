@@ -70,7 +70,7 @@ export function HelpSteps({ scope, inside, onClose }: HelpStepsProps) {
       {visible ? (
         // The frame darkens everything around the element with its shadow
         <div
-          className="absolute rounded-xl ring-2 ring-blush-400 transition-all duration-200"
+          className="absolute rounded-xl ring-2 ring-accent-400 transition-all duration-200"
           style={{
             left: rect.left - 4,
             top: rect.top - 4,
