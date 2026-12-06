@@ -7,7 +7,7 @@ code and comments are English.
 Design: the app icon shows a quill in a tilted stamp frame: the nib, whose slit ends in a check
 mark, sits inside, the raven feather reaches over the frame's corner.
 The icon's motif (`AppMark`) stands in the current theme's colors next to the timetable's
-title. The raven mascot appears as a silhouette in empty seating plans and overview tables, the nib as the tool "Vorschlag" and as
+title, in the setup and in empty seating plans and overview tables, the nib as the tool "Vorschlag" and as
 the loading indicator (on start while the database is prepared, and when a page takes a moment
 to load). The full icon is shown on the install page.
 
@@ -450,7 +450,7 @@ src/
 │                                   bar and bottom bar, undo/redo, grade tool bar, tool button
 │                                   and option picker, the frame of a class's sub
 │                                   pages, empty states, icons, dialogs
-│   ├── brand/                      icon motif, mascot (raven silhouette), loading nib, startup screen
+│   ├── brand/                      icon motif, loading nib, startup screen
 │   └── help/                       help overlay and the step-by-step help of small screens:
 │                                   components, targets, placement, geometry
 ├── features/

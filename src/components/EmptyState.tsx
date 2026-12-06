@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Raven } from "./brand/Raven";
+import { AppMark } from "./brand/AppMark";
 
 type EmptyStateProps = {
   title: string;
@@ -7,11 +7,11 @@ type EmptyStateProps = {
   children: ReactNode;
 };
 
-/** Placeholder of an empty page area: the mascot with a title and a hint. */
+/** Placeholder of an empty page area: the icon motif with a title and a hint. */
 export function EmptyState({ title, children }: EmptyStateProps) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-1 p-6 text-center text-muted">
-      <Raven className="mb-3 h-36 text-brand-300" />
+      <AppMark className="mb-3 h-28" />
       <span className="text-lg font-semibold text-ink">{title}</span>
       {children}
     </div>
