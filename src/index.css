@@ -88,6 +88,21 @@ body {
     -webkit-user-select: text;
     user-select: text;
   }
+
+  /* Tailwind 4 gives buttons the default cursor; everything that reacts to a click shows the
+     pointer. MUI's own buttons set it themselves */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="option"],
+  select:not(:disabled),
+  summary,
+  label:has(> input:not(:disabled)),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="file"]:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
 @layer components {

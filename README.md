@@ -241,7 +241,10 @@ Nobody but the user can read the data or reset the recovery key.
   "Benotung", "Schüler" and "Darstellung" step by step (cards shared with the settings page,
   `SettingsCards.tsx`). Until a school year exists only the federal state and the school
   years show, without buttons; then the steps follow, and "Los geht’s", kept visible at the
-  bottom with the step buttons, skips the rest and opens the app.
+  bottom with the step buttons, skips the rest and opens the app. The steps are for a fresh
+  start only: once school years and classes exist, e.g. as data from the account arrived
+  late or a backup was imported, the setup ends and the timetable opens (`hasClasses` in the
+  root loader).
   Signing out, deleting the account and an expired sign-in lead back to the wizard. Offline the app keeps
   working once set up. New accounts ask for access (contact email and a short reason) and
   wait until the developer approves them on the server. Details in [Settings](#settings).
@@ -327,8 +330,8 @@ Nobody but the user can read the data or reset the recovery key.
   ([src/features/overview/StudentCard.tsx](src/features/overview/StudentCard.tsx)), to show a
   student their own. "In der Tabelle zeigen" closes only the card, "Schließen" shows all
   again. While one student is shown, a notice names them with "Karte" and "Alle zeigen" (on
-  phones a slim strip above the table), and a tap on another name switches to that student
-  without the card. Whether a tap on a name opens the card first is set in *Darstellung* →
+  phones a slim strip above the table), a tap on another name switches to that student
+  without the card, and a tap on the shown name ends it and shows all again. Whether a tap on a name opens the card first is set in *Darstellung* →
   *Bedienung*; an opened table then follows the choice made last in it ("In der Tabelle
   zeigen" or "Karte").
 - **Lesson types**: a lesson can be a *Klausur* (classic marks 1 to 6 with tendencies, plus

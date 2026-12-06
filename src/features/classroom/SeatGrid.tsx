@@ -186,7 +186,11 @@ export function SeatGrid({
     <>
       <div
         ref={areaRef}
-        className="relative h-full touch-none overflow-hidden"
+        className={
+          "relative h-full touch-none overflow-hidden " +
+          // A zoomed plan pans by dragging
+          (zoom.pan ? "cursor-grabbing" : zoom.spot ? "cursor-grab" : "")
+        }
         {...zoom.handlers}
       >
         <div
@@ -318,7 +322,7 @@ function Seat({
         "seat relative m-px flex flex-col items-center justify-center gap-0.5 rounded-md bg-surface p-2.5 text-center transition-[transform,opacity,background-color] active:scale-95 " +
         // Without a photo the top padding keeps the name clear of the corner badges
         (showPhoto ? "" : small ? "pt-5 " : "pt-6 ") +
-        (arranging ? "cursor-grab " : "") +
+        (arranging ? "cursor-grab " : "cursor-pointer ") +
         (isDragged ? "opacity-30" : isDimmed ? "opacity-40 grayscale" : "")
       }
       style={{

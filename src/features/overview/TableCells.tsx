@@ -68,7 +68,7 @@ export function NameCell({
       <button
         type="button"
         aria-pressed={shown}
-        data-help="Name antippen zeigt nur die Einträge dieses Schülers, dazu eine Karte mit allen; ist schon einer gezeigt, wechselt der Tipp zu diesem Schüler. Im Modus Kommentieren öffnet er den Kommentar für alle Stunden."
+        data-help="Name antippen zeigt nur die Einträge dieses Schülers, dazu eine Karte mit allen; ist schon einer gezeigt, wechselt der Tipp zu diesem Schüler, ein Tipp auf den gezeigten zeigt wieder alle. Im Modus Kommentieren öffnet er den Kommentar für alle Stunden."
         data-help-repeat
         data-help-place="below"
         onClick={onTap}

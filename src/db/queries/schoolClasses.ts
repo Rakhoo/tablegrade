@@ -38,6 +38,15 @@ export const getSchoolClasses = () =>
     .from(schoolClasses)
     .orderBy(asc(schoolClasses.day), asc(schoolClasses.hour));
 
+/** Whether any class exists, e.g. once data came from the account or a backup. */
+export async function hasSchoolClasses() {
+  const rows = await db
+    .select({ id: schoolClasses.id })
+    .from(schoolClasses)
+    .limit(1);
+  return rows.length > 0;
+}
+
 /** Returns a single class or `undefined`. */
 export async function getSchoolClass(id: string) {
   const [cls] = await db
