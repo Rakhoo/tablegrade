@@ -4,10 +4,9 @@ import { BackButton } from "../../components/BackButton";
 import { PageHeader } from "../../components/PageHeader";
 import { PlusIcon } from "../../components/icons";
 import type { SchoolClass } from "../../db";
-import { useSettings } from "../../hooks/useSettings";
+import { useClassColor } from "../../hooks/useClassColor";
 import { formatClassName, formatSchoolYear } from "../../lib/formatters";
 import { SCHOOL_YEAR_PART_LABELS } from "../../lib/schoolYear";
-import { getClassColor } from "../../lib/subjectColors";
 import { useRememberMainPage } from "../../hooks/useRememberMainPage";
 import { rememberCurrentPageFor } from "../../lib/returnPage";
 import type { ClassListLoaderData } from "./classListLoader";
@@ -40,7 +39,7 @@ function groupClasses(classes: SchoolClass[]) {
 /** All classes (`/classes`), one tile per class and school year half, leading to its overview. */
 export function ClassListPage() {
   const { schoolClasses } = useLoaderData<ClassListLoaderData>();
-  const { levels } = useSettings();
+  const classColor = useClassColor();
   useRememberMainPage("overview");
 
   return (
@@ -65,7 +64,7 @@ export function ClassListPage() {
             </h2>
             <div className="grid grid-cols-4 gap-2 portrait:grid-cols-3">
               {classes.map((cls) => {
-                const color = getClassColor(cls, levels);
+                const color = classColor(cls);
                 return (
                   <Link
                     key={cls.id}

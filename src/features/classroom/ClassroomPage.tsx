@@ -23,6 +23,7 @@ import { PointsContext } from "../../hooks/useGradeFormat";
 import { useEditHistory } from "../../hooks/useEditHistory";
 import { useLessonTypeChange } from "../../hooks/useLessonTypeChange";
 import { useSettings } from "../../hooks/useSettings";
+import { useClassColor } from "../../hooks/useClassColor";
 import { formatStudentName } from "../../lib/formatters";
 import { fromPickKey, type GradeTarget } from "../../lib/gradeTools";
 import {
@@ -33,7 +34,6 @@ import {
 import { paths } from "../../lib/paths";
 import { getZoomedArea } from "../../lib/seating";
 import { usesPoints, type ClassroomMode } from "../../lib/settings";
-import { getClassColor } from "../../lib/subjectColors";
 import { nextWarningLevel } from "../../lib/warnings";
 import { classroomDialEntries } from "./classroomDialEntries";
 import { MODES } from "./classroomModes";
@@ -70,6 +70,7 @@ export function ClassroomPage() {
   } = useLoaderData<ClassroomLoaderData>();
   const { revalidate } = useRevalidator();
   const settings = useSettings();
+  const classColor = useClassColor();
   const points = usesPoints(settings, cls);
   const [mode, setMode] = useState<ClassroomMode>(settings.startMode);
   const [tool, setTool] = useState<GradeTool>(DEFAULT_GRADE_TOOL);
@@ -229,7 +230,7 @@ export function ClassroomPage() {
   const title = (
     <LessonTitle
       schoolClass={cls}
-      accent={getClassColor(cls, settings.levels).accent}
+      accent={classColor(cls).accent}
       badges={lessonTypes.map((type) => (
         <LessonTypeBadge
           key={type}

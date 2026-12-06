@@ -115,7 +115,8 @@ Nobody but the user can read the data or reset the recovery key.
   lesson times are set; optionally only the days and lessons with classes (see Settings).
   - Lessons are colored tiles: the subject picks one of six hues from the theme's spectrum
     (`classes` in `themes.ts`, so a theme change can change a class's hue), the level sets
-    the shade (5 light, Q2 dark); double lessons span two rows. Badges show the lesson types, shortened: a project
+    the shade (5 light, Q2 dark). Up to six subjects of the device never share a hue
+    (`assignClassHues`, the subjects come with the root loader); double lessons span two rows. Badges show the lesson types, shortened: a project
     (extension) reads "Proj.", a retake "N.Kl.", or only "…" after a project on the same
     date. Tiles fill their cell (only the 1px grid line between them) and have a 2px
     border on the left in the subject's accent; a complete lesson shows a tilted green check stamp

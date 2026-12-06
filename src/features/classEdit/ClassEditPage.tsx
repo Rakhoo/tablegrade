@@ -93,9 +93,12 @@ export function ClassEditPage() {
           await deleteSchoolClass(cls!.id);
           // Back to the class list if opened from there, as all pages of the class are gone
           const { url } = getReturnPage(pathname, paths.timetable(date));
-          navigate(/^\/classes\/\d/.test(url) ? paths.timetable(date) : url, {
-            replace: true,
-          });
+          await navigate(
+            /^\/classes\/\d/.test(url) ? paths.timetable(date) : url,
+            { replace: true },
+          );
+          // The root loader keeps the subjects for the class colors
+          revalidate();
         }}
         onCreate={async (form, students) => {
           const id = await saveSchoolClass(form, students);
@@ -104,9 +107,11 @@ export function ClassEditPage() {
             !!date &&
             (presetDate.getDay() == form.day ||
               presetDate.getDay() == form.day2);
-          navigate(paths.seating(id, keepDate ? date : null), {
+          await navigate(paths.seating(id, keepDate ? date : null), {
             replace: true,
           });
+          // The root loader keeps the subjects for the class colors
+          revalidate();
         }}
       />
       <ConfirmDialog

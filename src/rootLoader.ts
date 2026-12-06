@@ -1,6 +1,7 @@
 import {
   getSchoolYears,
   getSettings,
+  getSubjects,
   hasSchoolClasses,
   isDatabasePersistent,
   waitForDatabase,
@@ -32,18 +33,20 @@ async function ensurePersistentStorage() {
 }
 
 /**
- * Loads what every page needs: the settings and the school years in use, and whether classes
- * exist, which tells a device with data from one starting fresh.
+ * Loads what every page needs: the settings, the school years in use and the subjects (for the
+ * class colors), and whether classes exist, which tells a device with data from one starting
+ * fresh.
  */
 export async function rootLoader() {
   await waitForDatabase();
   const persistent = await ensurePersistentStorage();
-  const [settings, schoolYears, hasClasses] = await Promise.all([
+  const [settings, schoolYears, subjects, hasClasses] = await Promise.all([
     getSettings(),
     getSchoolYears(),
+    getSubjects(),
     hasSchoolClasses(),
   ]);
-  return { settings, schoolYears, hasClasses, persistent };
+  return { settings, schoolYears, subjects, hasClasses, persistent };
 }
 
 export type RootLoaderData = Awaited<ReturnType<typeof rootLoader>>;
