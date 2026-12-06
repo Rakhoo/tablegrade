@@ -9,6 +9,33 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+@layer base {
+  /* Controls show the pointer and are not selected by a double tap or a drag over them;
+     Tailwind 4 gives buttons the default cursor */
+  button:not(:disabled),
+  a[href],
+  [role="button"],
+  summary {
+    cursor: pointer;
+  }
+
+  button,
+  [role="button"],
+  summary,
+  header,
+  nav,
+  img,
+  video {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  img {
+    -webkit-user-drag: none;
+  }
+}
+
 /* Sections fade in when they scroll into view, see `main.ts`; only with JavaScript */
 .js .landing-reveal {
   opacity: 0;
