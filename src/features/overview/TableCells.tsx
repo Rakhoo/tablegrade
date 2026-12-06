@@ -285,10 +285,7 @@ export function LessonCell({
       >
         {value != null &&
           (kind == "oral" ? (
-            // Oral grades are tilted stamps like the marks
-            <span className="flex -rotate-4">
-              <GradeIcon grade={value} size={iconSize} />
-            </span>
+            <GradeIcon grade={value} size={iconSize} />
           ) : (
             <MarkBadge mark={value} size={markSizeOf(iconSize)} />
           ))}

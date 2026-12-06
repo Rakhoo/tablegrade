@@ -8,6 +8,7 @@ import { GradeIcon } from "../../components/GradeIcon";
 import { MarkBadge } from "../../components/MarkBadge";
 import { SuggestedGradeIcon } from "../../components/SuggestedGradeIcon";
 import { CommentIcon } from "../../components/icons";
+import { StampEdge } from "../../components/StampEdge";
 import type { Duty, GradeEntry, SeatedStudent, Trait } from "../../db";
 import { DutyBadge } from "../../components/dutySymbols";
 import { getCommentPreview, getStudentLabel } from "../../lib/formatters";
@@ -17,6 +18,7 @@ import {
   GRID_ROWS,
   SEAT_SIZE,
 } from "../../lib/seating";
+import { textSeed } from "../../lib/stampShape";
 import { WARNING_LEVELS } from "../../lib/warnings";
 
 type SeatGridProps = {
@@ -353,29 +355,30 @@ function Seat({
           {warning && (
             <span
               className={
-                "flex items-center justify-center rounded-sm px-1 text-xs font-bold text-white " +
+                "relative isolate flex items-center justify-center px-1 text-xs font-bold text-white " +
                 (duty ? "-ml-1.5" : "")
               }
-              style={{
-                background: warning.accent,
-                height: badge,
-                minWidth: badge,
-              }}
+              style={{ height: badge, minWidth: badge }}
               title={warning.label}
             >
+              <StampEdge
+                color={warning.accent}
+                seed={textSeed(warning.mark)}
+                radius={3}
+              />
               {warning.mark}
             </span>
           )}
         </span>
       )}
       {hasSymbol && (
-        <span className="absolute -top-0.5 -right-0.5 z-10 flex -rotate-4">
+        <span className="absolute -top-0.5 -right-0.5 z-10 flex">
           <GradeIcon grade={grade ?? undefined} size={badge} />
         </span>
       )}
       {!hasSymbol && suggestion != null && (
         <span
-          className="absolute -top-0.5 -right-0.5 z-10 flex -rotate-4 rounded-sm"
+          className="absolute -top-0.5 -right-0.5 z-10 flex rounded-sm"
           style={{ background: tileColor }}
         >
           <SuggestedGradeIcon grade={suggestion} size={badge + 4} />
@@ -404,16 +407,21 @@ function Seat({
       )}
       {comments.length > 0 && !showComment && (
         <span
-          className="absolute -right-0.5 -bottom-0.5 z-10 flex -rotate-3 rounded-sm border-2 p-0.5"
+          className="absolute -right-0.5 -bottom-0.5 z-10 flex -rotate-3 isolate p-1"
           style={{
-            borderColor: tileColor,
-            background: commentBackground,
             color: entry?.comment
               ? "var(--color-brand-600)"
               : "var(--color-note-600)",
           }}
           title={commentText}
         >
+          {/* The frame in the seat's color cuts the badge off the seat */}
+          <StampEdge
+            color={commentBackground}
+            seed={5}
+            frame={{ color: tileColor, width: 2 }}
+            radius={3}
+          />
           <CommentIcon size={14} />
         </span>
       )}

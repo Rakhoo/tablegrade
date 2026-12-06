@@ -1,5 +1,7 @@
 import { useGradeColor, useGradeFormat } from "../hooks/useGradeFormat";
 import { NOT_GRADED } from "../lib/grades";
+import { stampSeed, stampTilt } from "../lib/stampShape";
+import { StampEdge } from "./StampEdge";
 import { GradeIcon } from "./GradeIcon";
 
 type MarkBadgeProps = {
@@ -10,8 +12,8 @@ type MarkBadgeProps = {
 };
 
 /**
- * Small square stamp with a mark like "2+", or its points in classes using points: slightly
- * tilted. Always a square, also with a tendency: two characters at
+ * Small square stamp with a mark like "2+", or its points in classes using points: tilted by
+ * its value, with a slightly worn edge. Always a square, also with a tendency: two characters at
  * half the side length fit without padding. "nb" shows its symbol from the settings.
  */
 export function MarkBadge({ mark, size = 24, className = "" }: MarkBadgeProps) {
@@ -26,14 +28,20 @@ export function MarkBadge({ mark, size = 24, className = "" }: MarkBadgeProps) {
   }
   return (
     <span
-      className={`inline-flex shrink-0 -rotate-4 items-center justify-center rounded-sm font-bold tracking-tighter whitespace-nowrap text-white ${className}`}
+      className={`relative isolate inline-flex shrink-0 items-center justify-center font-bold tracking-tighter whitespace-nowrap text-white ${className}`}
       style={{
         width: size,
         height: size,
         fontSize: size / 2,
-        background: getGradeColor(mark),
+        transform: `rotate(${stampTilt(mark)}deg)`,
       }}
     >
+      <StampEdge
+        color={getGradeColor(mark)}
+        seed={stampSeed(mark)}
+        radius={size / 8}
+        size={{ width: size, height: size }}
+      />
       {formatGrade(mark).replace("-", "−")}
     </span>
   );

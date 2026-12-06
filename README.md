@@ -4,7 +4,7 @@ Offline-first PWA for teachers, built for an iPad: a weekly timetable and a clas
 plan for recording symbol grades, comments and warnings per lesson. The UI is German only;
 code and comments are English.
 
-Design: the app icon shows a quill in a tilted stamp frame: the nib, whose slit ends in a check
+Design: the app icon shows a quill in a tilted stamp frame with a slightly worn edge: the nib, whose slit ends in a check
 mark, sits inside, the dark feather reaches over the frame's corner.
 The icon's motif (`AppMark`) stands in the current theme's colors next to the timetable's
 title, in the setup and in empty seating plans and overview tables, the nib as the tool "Vorschlag" and as
@@ -122,8 +122,11 @@ Nobody but the user can read the data or reset the recovery key.
     border on the left in the subject's accent; a complete lesson shows a tilted green check stamp
     ([src/components/CompleteStamp.tsx](src/components/CompleteStamp.tsx)), as do the
     seating plan title and the overview's date headers. Grades, exam marks and the badges on
-    seats are tilted square stamps without a frame, in the overview too; the grade symbols
-    inside are round (circle, dot, round line ends).
+    seats are tilted square stamps without a frame, in the overview too; grades tilt by their
+    value (1+ −5°, 3 straight, 6 +5°) and have a slightly worn stamp edge, also in the tool bar,
+    the picker and the settings; all other stamps (duty, warning, comment, traits, lesson types,
+    completion check) share that edge; the grade symbols inside are round (circle, dot, round line
+    ends).
   - Lesson-free hours show dashed slots that create a new class for that slot; only a gap
     between two lessons of a day is labelled `FREI`. Vacations show `FERIEN`, public
     holidays `FEIERTAG`.
@@ -204,7 +207,8 @@ Nobody but the user can read the data or reset the recovery key.
     ([src/components/FitText.tsx](src/components/FitText.tsx)). Photos are the largest
     circle fitting the seat, so they keep the padding on all sides.
   - Seats nearly touch on a light floor whose dots mark the seat grid. Each seat shows the
-    photo, the name and one small tilted label per trait (its color, its first two letters in
+    photo, the name and one small label per trait, tilted by its slot from −5° on the
+    left to +5° on the right (its color, its first two letters in
     white with a dark halo) in a row in its bottom padding
     (fixed slot per trait, colors in the settings; every seat keeps this padding, so photo and
     name look the same with or without traits). All badges sit on the seat's corners, reaching 2 px over its edge: a

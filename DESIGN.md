@@ -167,10 +167,15 @@ interaction.
 grade symbols, exam marks, the "abwesend" symbol, duty symbols, warnings, trait labels, the
 check mark of a complete lesson and the lesson type badges. The grade glyphs inside stay
 round (circle, dot, round line ends). A stamp is only symbol and colour, without a frame or a
-border around it. On seats and in the overview, grade symbols and exam marks are tilted by −4°; seat
-badges for duty, warning and comment by −3°. Seat badges reach only 2px over the seat edge
+border around it. Grade symbols and exam marks tilt by their value, everywhere: 1+ by −5°, 3
+straight, 6 by +5°, linear in between (`stampTilt` in `src/lib/stampShape.ts`). Their edge is
+slightly worn like a rubber stamp, one fixed outline per grade, while the area stays solid;
+exports draw them straight and clean. Every other stamp has the same worn edge too: duty,
+warning and comment badges (tilted −3°), trait labels, lesson type badges, the completion
+check, and on the landing page the beta stamp, step numbers and feature icons (`StampEdge`).
+Trait labels tilt by their slot, from −5° in the first to +5° in the last, like the grades. Seat badges reach only 2px over the seat edge
 and keep the small angles, as seats nearly touch. The completion check is a white stamp with a green frame, tilted
-by −6°. Tool bars, pickers and settings show the symbols straight. Only photos and the grade
+by −6°. Only photos and the grade
 glyphs are round.
 The nib remains the brand mark, the "Vorschlag" tool and the loading indicator.
 
@@ -341,7 +346,8 @@ gets a shadow.
 - **6px (`md`):** cards, the classroom floor, menus, popovers, dialogs, sheets (top corners only).
 - **Circle (`full`):** photos only.
 - **Stamp:** grade badges, exam marks, duty and warning symbols and the complete-lesson check
-  are squares with a 3–4px corner, tilted −3° to −6° where they mark a student or lesson.
+  are squares with a 3–4px corner and a worn edge, tilted −5° to +5° where they mark a student
+  or lesson.
   Trait labels are small tilted stamps too.
 
 Borders are 1px; a thicker border appears only as the 2px focus ring.
@@ -366,7 +372,7 @@ Borders are 1px; a thicker border appears only as the 2px focus ring.
   state draws a border. Suggestions show faded
   with a dashed frame; "abwesend" as a dashed slashed square.
 - **Trait labels:** one row in the bottom padding of every seat, with a fixed place per
-  trait: 9px squares in the 10px padding, tilted −5°, in the trait colour with its first two characters
+  trait: 9px squares in the 10px padding, tilted by slot from −5° to +5°, in the trait colour with its first two characters
   in white as SVG text that scales with the square (the same on every device, squeezed only
   when too wide, e.g. "WM" or emoji) with a
   dark 1px halo. They shrink when many traits share a narrow seat. Every seat keeps this

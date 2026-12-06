@@ -1,4 +1,6 @@
+import { StampEdge } from "../../components/StampEdge";
 import type { Trait } from "../../db";
+import { rowTilt, textSeed } from "../../lib/stampShape";
 
 type TraitRowProps = {
   traits: Trait[];
@@ -7,8 +9,9 @@ type TraitRowProps = {
 };
 
 /**
- * Small tilted labels in the seat's bottom padding with the first two letters of each trait,
- * one fixed slot per trait, so a trait is also recognizable by its position. Every seat has
+ * Small tilted stamps in the seat's bottom padding with the first two letters of each trait,
+ * one fixed slot per trait, so a trait is also recognizable by its position and its tilt: from
+ * -5° in the first slot to +5° in the last, like the grades. Every seat has
  * this padding, so photo and name do not move.
  */
 export function TraitRow({ traits, traitIds }: TraitRowProps) {
@@ -16,16 +19,23 @@ export function TraitRow({ traits, traitIds }: TraitRowProps) {
   return (
     // 9px squares in the 10px bottom padding; they shrink when many traits share a narrow seat
     <span className="pointer-events-none absolute inset-x-2 bottom-px flex justify-center gap-px">
-      {traits.map((trait) => (
+      {traits.map((trait, index) => (
         <span
           key={trait.id}
           title={trait.name}
           className={
-            "flex aspect-square max-w-[9px] min-w-0 flex-1 -rotate-5 overflow-hidden rounded-[1px] " +
+            "relative isolate flex aspect-square max-w-[9px] min-w-0 flex-1 " +
             (traitIds.includes(trait.id) ? "" : "invisible")
           }
-          style={{ background: trait.color }}
+          style={{ rotate: `${rowTilt(index, traits.length)}deg` }}
         >
+          {/* Drawn in the letters' 18 units, as the square scales with the seat */}
+          <StampEdge
+            color={trait.color}
+            seed={textSeed(trait.id)}
+            radius={2}
+            size={{ width: 18, height: 18 }}
+          />
           <TraitLetters text={firstLetters(trait.name)} />
         </span>
       ))}

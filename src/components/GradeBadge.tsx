@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { formatMark } from "../lib/grades";
+import { stampPath, stampSeed, stampTilt } from "../lib/stampShape";
 import type {
   AbsentSymbol,
   GradeSymbol,
@@ -109,9 +110,14 @@ type GradeBadgeProps = {
   monochrome?: boolean;
   /** Text of the value symbol, e.g. points; by default the mark ("2+"). */
   label?: string;
+  /** Straight square without the worn stamp edge, for the exports. */
+  plain?: boolean;
 };
 
-/** Square stamp of a grade, independent of the settings. The exports use it as a separate image. */
+/**
+ * Square stamp of a grade, independent of the settings: tilted by its value and with a slightly
+ * worn edge. The exports use it plain as a separate image.
+ */
 export function GradeBadge({
   symbol,
   value,
@@ -119,8 +125,10 @@ export function GradeBadge({
   size,
   monochrome = false,
   label: text = formatMark(value),
+  plain = false,
 }: GradeBadgeProps) {
   const label = text.replace("-", "−");
+  const stamped = !plain && !monochrome;
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -130,13 +138,16 @@ export function GradeBadge({
       role="img"
       aria-label={label}
     >
-      {!monochrome && (
-        <rect x="1.5" y="1.5" width="21" height="21" rx="2.5" fill={color} />
-      )}
-      {monochrome
-        ? // Without its color a blank badge would vanish, so it shows the value
-          getGlyph(symbol == "blank" ? "value" : symbol, "#000000", label)
-        : getGlyph(symbol, "#ffffff", label)}
+      <g transform={stamped ? `rotate(${stampTilt(value)} 12 12)` : undefined}>
+        {stamped && <path d={stampPath(stampSeed(value))} fill={color} />}
+        {plain && !monochrome && (
+          <rect x="1.5" y="1.5" width="21" height="21" rx="2.5" fill={color} />
+        )}
+        {monochrome
+          ? // Without its color a blank badge would vanish, so it shows the value
+            getGlyph(symbol == "blank" ? "value" : symbol, "#000000", label)
+          : getGlyph(symbol, "#ffffff", label)}
+      </g>
     </svg>
   );
 }

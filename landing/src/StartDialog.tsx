@@ -1,3 +1,4 @@
+import { StampEdge } from "../../src/components/StampEdge";
 import { CloseIcon } from "../../src/components/icons";
 import { APP_URL } from "../../src/lib/site";
 import { FLOATING, ICON_BUTTON, PRIMARY_BUTTON } from "./styles";
@@ -77,7 +78,13 @@ export function StartDialog() {
           <ol className="flex flex-col gap-3">
             {WAY_IN.map((text, index) => (
               <li key={text} className="flex gap-3">
-                <span className="flex h-7 w-7 shrink-0 -rotate-3 items-center justify-center rounded-sm bg-brand-600 text-sm font-bold text-white">
+                <span className="relative isolate flex h-7 w-7 shrink-0 -rotate-3 items-center justify-center text-sm font-bold text-white">
+                  <StampEdge
+                    color="var(--color-brand-600)"
+                    seed={index + 1}
+                    radius={3}
+                    size={{ width: 28, height: 28 }}
+                  />
                   {index + 1}
                 </span>
                 <span className="pt-0.5">{text}</span>

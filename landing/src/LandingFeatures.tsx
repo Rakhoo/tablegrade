@@ -1,3 +1,5 @@
+import { StampEdge } from "../../src/components/StampEdge";
+import { textSeed } from "../../src/lib/stampShape";
 import type { ReactNode } from "react";
 import {
   CommentIcon,
@@ -88,7 +90,13 @@ export function LandingFeatures() {
     <ul className="landing-reveal grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {FEATURES.map(({ title, text, icon }) => (
         <li key={title} className={`${CARD} flex gap-3 p-4`}>
-          <span className="flex h-10 w-10 shrink-0 -rotate-3 items-center justify-center rounded-md bg-brand-50 text-brand-700">
+          <span className="relative isolate flex h-10 w-10 shrink-0 -rotate-3 items-center justify-center text-brand-700">
+            <StampEdge
+              color="var(--color-brand-50)"
+              seed={textSeed(title)}
+              radius={6}
+              size={{ width: 40, height: 40 }}
+            />
             {icon}
           </span>
           <span className="flex flex-col gap-0.5">

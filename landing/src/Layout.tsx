@@ -1,3 +1,4 @@
+import { StampEdge } from "../../src/components/StampEdge";
 import type { ReactNode } from "react";
 import { AppMark } from "../../src/components/brand/AppMark";
 import { StartDialog } from "./StartDialog";
@@ -9,7 +10,12 @@ type LayoutProps = {
 /** "Beta" as a small tilted stamp next to the name. */
 function BetaStamp() {
   return (
-    <span className="-rotate-3 rounded-xs bg-accent-100 px-1.5 py-0.5 text-xs font-bold text-ink">
+    <span className="relative isolate flex h-5 w-10 -rotate-3 items-center justify-center text-xs font-bold text-ink">
+      <StampEdge
+        color="var(--color-accent-100)"
+        seed={1}
+        size={{ width: 40, height: 20 }}
+      />
       Beta
     </span>
   );

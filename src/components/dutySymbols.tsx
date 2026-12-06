@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Duty } from "../db";
 import type { DutySymbolKey } from "../lib/duties";
+import { textSeed } from "../lib/stampShape";
+import { StampEdge } from "./StampEdge";
 
 /** The strokes of each duty symbol on a 24 × 24 grid. */
 const SYMBOL_PATHS: Record<DutySymbolKey, ReactNode> = {
@@ -69,10 +71,16 @@ export function DutyBadge({
 }: DutyBadgeProps) {
   return (
     <span
-      className={`flex shrink-0 items-center justify-center rounded-sm text-white ${className}`}
-      style={{ width: size, height: size, background: duty.color, ...style }}
+      className={`relative isolate flex shrink-0 items-center justify-center text-white ${className}`}
+      style={{ width: size, height: size, ...style }}
       title={duty.name}
     >
+      <StampEdge
+        color={duty.color}
+        seed={textSeed(duty.name)}
+        radius={3}
+        size={{ width: size, height: size }}
+      />
       <DutySymbol symbol={duty.symbol} size={Math.round(size * 0.6)} />
     </span>
   );
